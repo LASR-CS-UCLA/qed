@@ -1,4 +1,3 @@
-LPRng|1049917686
 balsa|1048487198
 bash|1049893356
 bash-doc|1049893356
@@ -15,6 +14,7 @@ foomatic|1053512510
 ghostscript|1053254955
 ghostscript-devel|1053254955
 glibc|1049754952
+glibc|1049758185
 glibc-common|1049754952
 glibc-debug|1049754952
 glibc-devel|1049754952
@@ -35,8 +35,13 @@ kdegraphics-devel|1049809078
 kdelibs|1049753271
 kdelibs-devel|1049753271
 kernel|1054214948
+kernel|1054207411
+kernel|1054206912
+kernel-bigmem|1054206912
 kernel-BOOT|1054214948
 kernel-doc|1054214948
+kernel-smp|1054207411
+kernel-smp|1054206912
 kernel-source|1054214948
 kon2|1049964552
 kon2-fonts|1049964552
@@ -44,6 +49,7 @@ krb5-devel|1049165580
 krb5-libs|1049165580
 krb5-server|1049165580
 krb5-workstation|1049165580
+LPRng|1049917686
 lv|1051534318
 mod_ssl|1053440546
 mutt|1048126797
@@ -51,12 +57,14 @@ mysql|1051723941
 mysql-devel|1051723941
 mysql-server|1051723941
 nfs-utils|1056158595
+nptl-devel|1049758185
 nscd|1049754952
-openssl|1048105070
-openssl-devel|1048105070
-openssl-perl|1048105070
 openssl096|1048106437
 openssl096b|1048104441
+openssl|1048105070
+openssl|1048104792
+openssl-devel|1048105070
+openssl-perl|1048105070
 php|1056919095
 php-devel|1056919095
 php-imap|1056919095
@@ -67,6 +75,7 @@ php-odbc|1056919095
 php-pgsql|1056919095
 php-snmp|1056919095
 printman|1049056106
+redhat-config-date|1056567912
 redhat-config-printer|1056492858
 redhat-config-printer-gui|1056492858
 rhn-applet|1046951976
@@ -78,6 +87,7 @@ sendmail|1048690569
 sendmail-cf|1048690569
 sendmail-devel|1048690569
 sendmail-doc|1048690569
+squirrelmail|1048507023
 tcpdump|1052833480
 unzip|1055451152
 vsftpd|1046460096
@@ -88,13 +98,3 @@ xpdf-chinese-traditional|1054925421
 xpdf-japanese|1054925421
 xpdf-korean|1054925421
 ypserv|1051737194
-kernel|1054207411
-kernel-smp|1054207411
-glibc|1049758185
-kernel|1054206912
-kernel-bigmem|1054206912
-kernel-smp|1054206912
-nptl-devel|1049758185
-openssl|1048104792
-redhat-config-date|1056567912
-squirrelmail|1048507023

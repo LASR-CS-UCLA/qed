@@ -181,8 +181,15 @@ public class EDExaminer implements Runnable {
       while (resend != 0) {
 	System.out.print(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
 	writeOut(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+//	is.read(new byte[1]);
 	os.flush();
-	os.write(modBytes, 0, modBytes.length);
+//	Thread.sleep(3000);	
+	os.write(modBytes);
+//	for (int i =0; i < modBytes.length; i++) {
+//		System.out.println("sending byte " + i + " as " + modBytes[i]);
+//		os.write(modBytes,i,1);
+//	}
+	//os.write(modBytes, 0, modBytes.length );
 	os.flush();
 	
 	line = bin.readLine();
