@@ -30,7 +30,7 @@ close DIR;
 my %nameHash;
 for (my $i = 0; $i < @rpms; $i++) {
   my $temp = $rpms[$i];
-  $temp =~ /(.+?)\-[0-9]+.*/;
+  $temp =~ /(.+?)\-[0-9]+\..*/;
   if (_remove($1)) {
     print "deleting $rpms[$i]\n";
     unlink "$pathname/$rpms[$i]";
