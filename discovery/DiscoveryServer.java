@@ -14,7 +14,7 @@ public class DiscoveryServer implements Runnable  {
   private static final int WAITTIME = 2000;
 
   private boolean _die = false;
-  private String panapolyBeacon = "panapoly";
+  private String panapolyBeacon = "panapoly:MYUUIDGOESHERE";
   private static final int SRCPORT = 4999;
   private static final String BCAST = "255.255.255.255";
   private static final String DESTHOST = BCAST;
@@ -34,7 +34,7 @@ public class DiscoveryServer implements Runnable  {
       // ServiceEntry stuff...
       //
 			
-      panapolyBeacon = panapolyBeacon + "\nAllService module:All:Full\n";
+      //      panapolyBeacon = panapolyBeacon + "\nAllService module:All:Full\n";
       
       DatagramSocket ds = new DatagramSocket(SRCPORT);
       //ds.setBroadcast(true);
