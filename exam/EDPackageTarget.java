@@ -141,7 +141,7 @@ public class EDPackageTarget extends EDModule {
     while (st.hasMoreTokens()) {
       String name = st.nextToken();
       comparePackage += name + " ";
-      hm.put(name, Integer.valueOf(st.nextToken()));
+      hm.put(name, new Integer(st.nextToken()));
     }
 
     // next get the rpminfo out and do the compare
@@ -152,7 +152,7 @@ public class EDPackageTarget extends EDModule {
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
       String pName;
       while ((pName = in.readLine()) != null) {
-	if (Integer.valueOf(in.readLine()).compareTo(hm.get(pName)) < 0) {
+	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
 	  returnResult += pName + " ";
 	}
       }
