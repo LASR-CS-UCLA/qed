@@ -1,4 +1,6 @@
+package qed.exam;
 
+import qed.client.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;

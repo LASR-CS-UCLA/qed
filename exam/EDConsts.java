@@ -1,4 +1,4 @@
-
+package qed.exam;
 /**
  * Constants for the ED Framework and ED Modules
  *

@@ -1,4 +1,4 @@
-
+package qed.exam;
 
 /**
  * This is used by the QED Client, and by the EDTargetProcessor to

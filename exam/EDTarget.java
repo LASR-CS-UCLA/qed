@@ -1,7 +1,8 @@
-
+package qed.exam;
 
 import java.net.*;
 import java.util.*;
+import qed.client.*;
 
 /**
  * EDTarget is run on the target by ???. It listens for connections

@@ -1,3 +1,5 @@
+package qed.exam;
+
 import java.io.*;
 import java.util.*;
 
