@@ -18,7 +18,7 @@ public class DiscoveryServer implements Runnable  {
     public int beaconvar = 0;
     private boolean _die = false;
     private static final int SRCPORT = 4999;
-    private static final String BCAST = "255.255.255.255";
+    private static final String BCAST = "131.179.188.255"; //
     private static final String DESTHOST = BCAST;
     private static final String iface = "eth0"; //pull this out of QED.properties
     private static Network localnet;

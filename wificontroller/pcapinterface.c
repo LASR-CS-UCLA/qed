@@ -178,6 +178,7 @@ void got_packet(unsigned char *args,
   int foundnd = 0;
   int id = 0;
   int length = 0;
+  int frameMainType, frameSubType, frameType;
   eh = (struct ether_header*) (packet+60);
   ih = (struct ip*) (packet + sizeof(struct ether_header));
   //  printf("\n");
@@ -193,9 +194,9 @@ void got_packet(unsigned char *args,
   printf("\n");
   */
   
-  int frameMainType = (packet[0] & 0x0c) >> 2;
-  int frameSubType = (packet[0] & 0xf0) >> 4;
-  int frameType = (frameMainType << 4) | frameSubType;
+  frameMainType = (packet[0] & 0x0c) >> 2;
+  frameSubType = (packet[0] & 0xf0) >> 4;
+  frameType = (frameMainType << 4) | frameSubType;
   if(frameType == 0x08) { //802.11 Managemnt Beacon
     bcopy(packet+4,src,6);
     bcopy(packet+10,dest,6);

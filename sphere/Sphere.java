@@ -1,5 +1,12 @@
 package qed.sphere;
 
+import java.net.*;
+import java.util.*;
+
+import qed.discovery.*;
+import qed.network.*;
+
+
 public class Sphere implements Runnable {
 
     
@@ -18,9 +25,13 @@ public class Sphere implements Runnable {
     Sphere spheremgr; //who manages this sphere and sphere security
     
 
+    private DiscoveryServer ds;
+    private String iface = new String("eth1"); //read from properties, 
+                                               //or autodetect
+
     public Sphere(String spherename) {
 	myname = spherename;
-	System.out.println("Sphere " + myname + " started.");
+
 	
 	//identify if sphere already exists, and if so, join it
        	//find the Sphere Manager, if one exists
@@ -47,13 +58,30 @@ public class Sphere implements Runnable {
 	//SecurityManager sm = new SecurityManager();
 	//sm.start();            //start security manager
 	//if a physical sphere, start heartbeat
+	if(physical) {
+	    try {
+		NetworkInterface nic = NetworkInterface.getByName(iface);
+		Enumeration addresses = nic.getInetAddresses();
+		InetAddress localadd = (InetAddress) addresses.nextElement();
+		Network localnet = new Network(0,myname,3);
+		localnet.setManaged(false);
+		localnet.setWEP(false);
+		localnet.setIPSecGateway(localadd);
+		System.out.println("Running Beacon");
+		Thread t = new Thread(new DiscoveryServer(localnet.writeOut(),localadd));
+		t.start();
+
+	    } catch (SocketException se) {se.printStackTrace();}
+	}
+
 	//identify other local spheres
 	//register with other spheres as appropriate
 	//wait for incoming connections
+	System.out.println((physical == true ? "Physical " : "" )+"Sphere " + myname + " started.");
     }
 
     public void run() {
-
+	System.out.println("Sphere running");
 
 
     }
@@ -61,9 +89,9 @@ public class Sphere implements Runnable {
     public static void main(String args[]) { //boot strap a sphere
 
 	Sphere me = new Sphere(args[0]);
-	if(args[1].equals("physical")) me.physical = true;
+	if(args.length > 1 && args[1].equals("physical")) me.physical = true;
 	me.start();
-	
+	me.run();
     }
 }
 
