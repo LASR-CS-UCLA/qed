@@ -248,45 +248,16 @@ public class QEDClient implements EventListener {
       }
 
       
-
-      /* Create the session table */
-      //SessionTable sessionTable = new SessionTable();
-
-      /* Initialize main components */
-      //Path.initialize(isEdgeNode);
-      //IOManager.initialize(sessionTable);
-      //SecurityCoordinator.initialize();
-
-      /* Get ready to handle planning paths */
-      //PlanCommMgr pcm = new PlanCommMgr(sessionTable);
-      //Path.setPlanCommMgr(pcm);
-
-      /* Get ready to monitor conditions */
-      //EnvMonitor envMonitor = EnvMonitor.createMonitor();
-      //ConductorIO.setEnvMonitor(envMonitor);
-      //Path.setEnvMonitor(envMonitor);
-
-      /* Start accepting streams from other Conductor nodes */
-      //ConductorServer.createAndStart();
-
-      /* If the user specified one or more ports, start intercepting */
-      /*
-	for (int i = 0; i < args.length ; i++) {
-         if (args[i].startsWith("-")) {   // it's an option, skip it
-            continue;
-         }
-
-         int port = ExternalInfo.getServicePort(args[i]);
-         if (port != -1) {
-	   Interceptor.createAndStart(port, sessionTable);
-         } else {
-            Debug.println(Debug.WARNING, "WARNING: unknown port " + args[i] +
-			  ", not intercepting");
-         }
-      }
-      */
-
-
+      System.out.println("Starting EDTarget");
+      QEDClient qedc = new QEDClient();
+      // argv is the platform string. see exam.conf ...
+      EDTarget ed = new EDTarget(getProperty("Distribution"));
+      ed.addListener(qedc);
+      Thread thread = new Thread(ed);
+      //try {
+	  thread.start();
+	  //thread.join();
+      //} catch (InterruptedException ie) {ie.printStackTrace();}
       
    }
 
@@ -311,16 +282,6 @@ public class QEDClient implements EventListener {
       }
 
       Interface.createAndStart();
-
-      QEDClient qedc = new QEDClient();
-      // argv is the platform string. see exam.conf ...
-      EDTarget ed = new EDTarget(getProperty("Distribution"));
-      ed.addListener(qedc);
-      Thread thread = new Thread(ed);
-      try {
-	  thread.start();
-	  thread.join();
-      } catch (InterruptedException ie) {ie.printStackTrace();}
       // now just chill and wait for an event
    }
 

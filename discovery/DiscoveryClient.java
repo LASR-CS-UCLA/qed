@@ -84,9 +84,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
   /**
    * Implements the PacketListener interface.
    */
-  public void packetArrived(Packet packet) {
+    public void packetArrived(Packet packet) {
     // we know it must be a UDP packet because of the filter.
-
+	
     UDPPacket udpP = (UDPPacket) packet;
     byte[] data = new byte[udpP.getUDPData().length -20];
     System.arraycopy( udpP.getUDPData(), 20, data, 0, data.length);
@@ -103,39 +103,39 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     if (spheres.get(sphere) == null) {
       System.out.println("\nNew network (" + sphere + ") detected, notifying client...");
       spheres.put(sphere,l);
-			disMsg.set(new Vector(justSpheres));
-			notifyListeners();
-			connectedNetworks = disMsg.get();
+      disMsg.set(new Vector(justSpheres));
+      notifyListeners();
+      connectedNetworks = disMsg.get();
     }
     else if ( !connectedNetworks.contains(sphere) &&
 	      (t - ((Long) spheres.get(sphere)).longValue() >= sphereRenotification))  {
-      System.out.println("\nSeen the same network... > than " + sphereRenotification + " mili-seconds... notifying listerns");
-      spheres.put(sphere,l);
-			disMsg.set(new Vector(justSpheres));
-			notifyListeners();
-			connectedNetworks = disMsg.get();
+	System.out.println("\nSeen the same network... > than " + sphereRenotification + " mili-seconds... notifying listerns");
+	spheres.put(sphere,l);
+	disMsg.set(new Vector(justSpheres));
+	notifyListeners();
+	connectedNetworks = disMsg.get();
     }
 
 
 		// clean up spheres list
 		// NEED TO OPTIMIZE THE BELOW!!!  TOO MUCH OVERHEAD!!!
-		try {
-			Vector removeMe = new Vector();
-			Object [] sa = justSpheres.toArray();
-			for (int i = 0; i < sa.length; i++) {
-				if (t-((Long) spheres.get((String) sa[i])).longValue() > sphereTimeout &&
-						!connectedNetworks.contains((String) sa[i])) {
-					removeMe.add(sa[i]);
-				}
-			}
-			for (int i = 0; i < removeMe.size(); i++) {
-				spheres.remove(removeMe.elementAt(i));
-			}
-		}
-		catch (Exception e) {
-			e.printStackTrace();
-		}
-
+    try {
+	Vector removeMe = new Vector();
+	Object [] sa = justSpheres.toArray();
+	for (int i = 0; i < sa.length; i++) {
+	    if (t-((Long) spheres.get((String) sa[i])).longValue() > sphereTimeout &&
+		!connectedNetworks.contains((String) sa[i])) {
+		removeMe.add(sa[i]);
+	    }
+	}
+	for (int i = 0; i < removeMe.size(); i++) {
+	    spheres.remove(removeMe.elementAt(i));
+	}
+    }
+    catch (Exception e) {
+	e.printStackTrace();
+    }
+    
 
 
 		 System.out.print(".");

@@ -49,7 +49,8 @@ public class CommandLineInterface extends Interface {
    public CommandLineInterface(InputStream in, PrintStream out) {
       this.in = new BufferedReader(new InputStreamReader(in));
       this.out = out;
-   }
+      System.out.println("CLI initialized."); 
+  }
 
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
@@ -60,5 +61,13 @@ public class CommandLineInterface extends Interface {
 
    protected void runInterface() {
       setupThread(Thread.currentThread());
+	try {
+	while(true) {
+	out.print("QED-Client> ");
+	out.flush();
+	String s = in.readLine();
+        if (s.equals("shutdown")) System.exit(0);
+	}
+	} catch(Exception e){e.printStackTrace();}		
    }
 }

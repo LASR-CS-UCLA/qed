@@ -28,7 +28,7 @@ public class DiscoveryTest implements EventListener {
 			// now, just prints them
 			//
 			for (int i = 0; i < allSeenSpheres.size(); i++) {
-				System.out.println("QEDClient avaiable network: " + allSeenSpheres.elementAt(i));
+			    System.out.println("QEDClient avaiable network: " + allSeenSpheres.elementAt(i));
 			}
 			
 

@@ -45,7 +45,7 @@ import qed.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class Interface {
@@ -59,9 +59,8 @@ public class Interface {
     * @return No return value.  May not return.
     */
    public static void createAndStart() {
-      String interfaceName = null;//Conductor.getProperty("InterfaceClass");
+      String interfaceName = qed.client.QEDClient.getProperty("InterfaceClass");
       Interface iface = null;
-
       if (interfaceName == null) {
          iface = new Interface();
       } else {
