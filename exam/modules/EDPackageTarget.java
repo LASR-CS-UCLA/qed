@@ -249,7 +249,7 @@ public class EDPackageTarget extends EDModule {
       //    BufferedReader in = new BufferedReader(new InputStreamReader(in_bufs));
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
       writeOut(EDConsts.modID + " " + EDConsts.gotNamesOK + "\n");
-      proc.waitFor();
+      //proc.waitFor();
       
       
 
