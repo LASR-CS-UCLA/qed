@@ -92,22 +92,24 @@ public class EDPackageExaminer extends EDModule {
       return mError + " Error reading file of packagesnames in PackageExaminer";
     }
 
+    System.out.println("Going to send:\n" + new String(fileBytes));
+    
 
     //
     // send the package info and wait for OK
     //
     try { 
       int retry = sendRetry;
-      while (!response.equals(modID + " " + gotAllOK) || retry != 0) {
+      while (!(response.startsWith(modID + " " + gotAllOK) || retry == 0)) {
 	writeOut(modID + " " + sendingAll + " " + length + "\n");
 	os.write(fileBytes);
 	response = br.readLine();
 	retry--;
       }
-      if (retry == 0) {
-	System.out.println(mError + " Target error receiving All package info");
-	return mError + " Target error receiving All package info";
-      }
+      //      if (retry == 0) {
+      //	System.out.println(mError + " Target error receiving All package info");
+      //	return mError + " Target error receiving All package info";
+      //      }
     }
     catch (Exception e) {
       System.out.println(mError + " Error sending/recieving package info to Target in PackageExaminer");
@@ -120,7 +122,9 @@ public class EDPackageExaminer extends EDModule {
     // wait for the results response
     //
     try {
+      System.out.println("Waiting for response");
       response = br.readLine();
+      System.out.println("Got response: " + response);
       if (response.equals(modID + " " + targetUptoDate)) {
 	System.out.println(mContinue + " Target Packages are up to date");
 	return mContinue + " Target Packages are up to date";
@@ -143,27 +147,27 @@ public class EDPackageExaminer extends EDModule {
 
   private String examOnExaminer(File f) {
 
-    if (!f.exists()) {
-      return mError + " Invalid file of packagenames to PackageExaminer Module";
-    }
-    try {
-      FileInputStream fs = new FileInputStream(f);
-      byte[] fileBytes = new byte[(int) f.length()];
-      fs.read(fileBytes);
-    }
-    catch (Exception e) {
-      e.printStackTrace();
-      return mError + " Error reading file of packagesnames in PackageExaminer";
-    }
-
-    // send the info
-    try {
-    }
-    catch (Exception e) {
-      e.printStackTrace();
-      return mError + " Error sending/recieving package info to Target in PackageExaminer";
-    }
-
+    /*    if (!f.exists()) {
+	  return mError + " Invalid file of packagenames to PackageExaminer Module";
+	  }
+	  try {
+	  FileInputStream fs = new FileInputStream(f);
+	  byte[] fileBytes = new byte[(int) f.length()];
+	  fs.read(fileBytes);
+	  }
+	  catch (Exception e) {
+	  e.printStackTrace();
+	  return mError + " Error reading file of packagesnames in PackageExaminer";
+	  }
+	  
+	  // send the info
+	  try {
+	  }
+	  catch (Exception e) {
+	  e.printStackTrace();
+	  return mError + " Error sending/recieving package info to Target in PackageExaminer";
+	  }
+    */
 
     // send/recv response and  take action
     return mContinue;

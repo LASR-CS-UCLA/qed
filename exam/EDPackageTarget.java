@@ -71,6 +71,8 @@ public class EDPackageTarget extends EDModule {
       System.out.println(mError + " Error sending/receiving package info from Examiner ");
       return mError + " Error sending/receiving package info from Examiner ";
     }
+
+    System.out.println("Got package info: " + packageInfo);
     
     //
     // do compare
@@ -82,17 +84,24 @@ public class EDPackageTarget extends EDModule {
     //
     try {
       if (needUpdates.equals("")) {
+	System.out.println(modID + " " + targetUptoDate);
 	writeOut(modID + " " + targetUptoDate);
+	os.flush();
       }
       else {
+	System.out.println(modID + " " + targetOutofDate + " " + needUpdates);
 	writeOut(modID + " " + targetOutofDate + " " + needUpdates);
+	os.flush();
       }
     }
     catch (Exception e) {
       e.printStackTrace();
       return mError + " Error sending packaget update info: " + needUpdates;
     }
+
+    //
     // take action
+    //
     return "Packages which need updating are: " + needUpdates;
 
   }
@@ -106,6 +115,7 @@ public class EDPackageTarget extends EDModule {
   private String getRemotePackageInfo() throws Exception {
     
     String result = br.readLine();
+    System.out.println("Got from Examiner: " + result);
     
     if (!result.startsWith(modID + " " + sendingAll)) {
       writeOut(modID + " Invalid command... expecting package list\n");
@@ -144,14 +154,17 @@ public class EDPackageTarget extends EDModule {
       hm.put(name, new Integer(st.nextToken()));
     }
 
+    System.out.println("Local packages we compare to: " + comparePackage);
+
     // next get the rpminfo out and do the compare
     String returnResult = "";
     try {
       Runtime rt = Runtime.getRuntime();
-      Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\n%{BUILDTIME}\\n");
+      Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\\n%{BUILDTIME}\\n");
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
       String pName;
       while ((pName = in.readLine()) != null) {
+	System.out.println("PT: doing compare for: " + pName);
 	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
 	  returnResult += pName + " ";
 	}
