@@ -8,9 +8,8 @@ import java.io.*;
  */
 public class EDNullExaminer extends EDModule {
 
-    public String start(InputStream _is, OutputStream os, String args) {
+    public String start(EDInputStream is, OutputStream os, String args) {
       String s;
-      EDInputStream is = (EDInputStream) _is;
 	try {
 	    System.out.println("Module waiting for response");
 	    s = is.readLine();

@@ -5,7 +5,7 @@ import java.io.*;
  * Examiner. Please see EDModule.java for the method definitions.
  */
 public class EDTestTarget extends EDModule {
-  public String start(InputStream is, OutputStream os, String args) {
+  public String start(EDInputStream is, OutputStream os, String args) {
     try {
       os.write(new String("take " + args + "\n").getBytes());
       os.flush();

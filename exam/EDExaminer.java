@@ -57,7 +57,7 @@ public class EDExaminer implements Runnable {
   public EDExaminer(InetAddress tip) throws Exception {
     targetIP = tip;
     sock = new Socket(targetIP, EDTARGETPORT);
-    is = (EDInputStream) sock.getInputStream();
+    is = new EDInputStream(sock.getInputStream());
     os = sock.getOutputStream();
     loadConfig();
   }

@@ -33,9 +33,9 @@ public class EDPackageTarget extends EDModule {
   OutputStream os;
   EDInputStream is;
 
-  public String start(InputStream _is, OutputStream _os, String args) {
+  public String start(EDInputStream _is, OutputStream _os, String args) {
 
-    is = (EDInputStream) _is;
+    is = _is;
     os = _os;
 
     // get the ExamineLocation and process...

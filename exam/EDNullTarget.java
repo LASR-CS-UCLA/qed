@@ -10,7 +10,7 @@ import java.io.IOException;
 public class EDNullTarget extends EDModule {
 
 
-  public String start(InputStream is, OutputStream os, String args) {
+  public String start(EDInputStream is, OutputStream os, String args) {
     try {
       String s = new String("1\n");
 

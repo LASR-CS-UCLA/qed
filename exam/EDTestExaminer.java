@@ -7,8 +7,7 @@ import java.io.*;
  */
 public class EDTestExaminer extends EDModule {
   
-  public String start(InputStream _is, OutputStream os, String args) {
-    EDInputStream is = (EDInputStream) _is;
+  public String start(EDInputStream is, OutputStream os, String args) {
     String line;
     try {
       System.out.println("Test Module (" + args + ")");

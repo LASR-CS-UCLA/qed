@@ -38,9 +38,9 @@ public class EDPackageExaminer extends EDModule {
 
   String packageFile;
 
-  public String start(InputStream _is, OutputStream _os, String args) {
+  public String start(EDInputStream _is, OutputStream _os, String args) {
 
-    is = (EDInputStream) _is;
+    is = _is;
     os = _os;
 
     

@@ -24,7 +24,7 @@ public abstract class EDModule {
      *
      * @return String is the module specific return information
      */
-    public abstract String start(InputStream is, OutputStream os, String args);
+    public abstract String start(EDInputStream is, OutputStream os, String args);
     
     
     /**

@@ -5,7 +5,17 @@ import java.io.IOException;
  * This calls extends InputStream to provide a readLine() method.
  */
 
-public class EDInputStream extends InputStream {
+public class EDInputStream {
+
+  protected InputStream is;
+
+
+  protected EDInputStream(InputStream _is) {
+    try {
+    System.out.println(_is.available());
+    } catch (Exception e) {}
+    is = _is;
+  }
 
   /**
    * Reads the next byte of data from the input stream. The value byte
@@ -21,7 +31,7 @@ public class EDInputStream extends InputStream {
    */
   public int read() throws IOException {
     byte[] b = new byte[1];
-    if (read(b) == -1) {
+    if (is.read(b) == -1) {
       return -1;
     }
     return b[0];
@@ -38,10 +48,13 @@ public class EDInputStream extends InputStream {
    * @throws IOException if an I/O error occurs
    */
   public String readLine() throws IOException {
+    System.out.println(is.available());
     char[] result = new char[200];
     byte[] b = new byte[1];
     int i = 0;
-    while (read(b) > 0) {
+    int value = is.read(b);
+      System.out.println(value + " Got char " + (char) b[0] + " byte " + b[0]);
+    while (is.read(b) > 0) {
       if ((char) b[0] == '\n') {
 	break;
       }
@@ -51,11 +64,38 @@ public class EDInputStream extends InputStream {
     return new String(result);
   }
 
-  /**
-   * 
-   */
+
   //  public void readFully(byte[] b) {
-  //
-  //}
+  //   
+  //  }
+
+
+  /**
+   * All the below are the same as InputStream
+   */
+  public int read(byte[] b) throws IOException {
+    return is.read(b);
+  }
+  public int read(byte[] b, int off, int len) throws IOException {
+    return is.read(b, off, len);
+  }
+  public long skip(long n) throws IOException {
+    return is.skip(n);
+  }
+  public int available() throws IOException {
+    return is.available();
+  }
+  public void close() throws IOException {
+    is.close();
+  }
+  public void mark(int readlimit) {
+    is.mark(readlimit);
+  }
+  public void reset() throws IOException {
+    is.reset();
+  }
+  public boolean markSupported() {
+    return is.markSupported();
+  }
 
 }

@@ -67,7 +67,9 @@ public class EDTargetProcessor implements Runnable {
   
   public EDTargetProcessor(Socket s, String sPlatform) throws Exception{
     socket = s;
-    is = (EDInputStream) socket.getInputStream();
+    //    InputStream instream = socket.getInputStream();
+    //    is = new EDInputStream(instream);
+    is = new EDInputStream(socket.getInputStream());
     os = socket.getOutputStream();
     platform = sPlatform;
   }
@@ -108,7 +110,7 @@ public class EDTargetProcessor implements Runnable {
     StringTokenizer strTok;
     
     line = is.readLine();
-    
+    System.out.println(line);
     if (!line.startsWith(cSCAN)) {
       throw new Exception("EDTargetProcessor: netcomm error... expectin SEND");
     }
