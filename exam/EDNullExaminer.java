@@ -16,7 +16,8 @@ public class EDNullExaminer extends EDModule {
 	b[0] = 0x00;
 	try {
 	    System.out.println("Module waiting for response");
-	    is.read(b,0,1);
+	    DataInputStream dis = new DataInputStream(is);
+	    dis.readFully(b);
 	}
 	catch (IOException e) {
 	    e.printStackTrace();

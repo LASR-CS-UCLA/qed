@@ -1,6 +1,8 @@
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import java.security.MessageDigest;
+
 
 /** EDExaminer connects to the target platform and sends appropriate
  *  examination modules to be executed on the target. After examination
@@ -12,385 +14,416 @@ import java.util.*;
 
 public class EDExaminer implements Runnable {
 
-    private static final int EDTARGETPORT = 15001;
-    private static final String CONFNAME = "exam.conf";
-    private static final String modDir = "modules/";
+  private static final int EDTARGETPORT = 15001;
+  private static final String CONFNAME = "exam.conf";
+  private static final String modDir = "modules/";
 
-    // command constants
-    private static final String cSCAN = "SCAN";
-    private static final String cVRFY = "VRFY";
-    private static final String cSEND = "SEND";
-    private static final String cLOAD = "LOAD";
-    private static final String cQUIT = "QUIT";
-
-    // module return constants
-    private static final String mContinue = "CONT";
-    private static final String mExecute = "EXEC";
-    private static final String mError = "MERR";
-
-    // response constants
-    private static final String rPlatform = "100"; // platform
-    private static final String rSendYes = "200"; // yes send
-    private static final String rSendNo = "201"; // no send
-    private static final String rReceiveOK = "300"; // recieve ok
-    private static final String rReceiveFailed = "301"; // recieve failed
-    private static final String rModuleAccept = "400"; // accept module
-    private static final String rModuleDeny = "401"; // deny module
-    private static final String rErrorVerify = "900"; // error during verify parse
-    private static final String rErrorSend1 = "901"; // error during send parse 1
-    private static final String rErrorSend2 = "902"; // error during send parse 2
-    private static final String rErrorLoad = "903"; // error during load parse
-    private static final String rErrorUnknown = "904"; // error .. unknown command
+  private static final String hashAlgorithm = "MD5";
+  // other hash algorithms are MD2, MD5, SHA-1 ... see the following link
+  // http://java.sun.com/j2se/1.4.1/docs/guide/security/CryptoSpec.html#AppA
 
 
-    private InetAddress targetIP;
-    private Socket sock;
-    private InputStream is;
-    private OutputStream os;
-    private BufferedReader bin;
-    private ConfPlatformList cpl;
-
-
-
-    public EDExaminer(InetAddress tip) throws Exception {
-	targetIP = tip;
-	sock = new Socket(targetIP, EDTARGETPORT);
-	is = sock.getInputStream();
-	os = sock.getOutputStream();
-	bin = new BufferedReader(new InputStreamReader(is));
-	loadConfig();
-    }
-    
-
-
-    /** Set up the socket, and initiate communication with 1 target
-     */
-    public void run() {
-	try {
-
-	    // send the init
-	    writeOut(cSCAN +"\n");
-	    
-	    String line = bin.readLine();
-	    
-	    if ((line == null) || !line.startsWith(rPlatform)) {
-		throw new Exception("Expected code " + rPlatform);
-	    }
-	    
-	    if (line.length() < 5) {
-		throw new Exception("Expected platform in code " + rPlatform);
-	    }
-			
-	    String platform = line.substring(4);
-	    System.out.println("Platform read " + platform);
-	    
-	    ConfPlatformEntry cpe = cpl.findEntry(platform);
-	    if (cpe == null) {
-		throw new Exception("Platform not found in config");
-	    }
-	    
-	    ListIterator li = cpe.listIterator(0);
-	    ConfModuleEntry cme = null;
-		if (li.hasNext()) {
-			cme = (ConfModuleEntry)li.next();
-		}
-	    while (cme != null) {
-			cme.print();
-		
-			// send target module
-			sendModule(platform, cme.getName());
-
-			// load modules
-			String result = runModule(platform, cme.getName(), cme.getArgs());
-			
-			if (result.startsWith(mContinue)) { // continue to next
-				System.out.println("Module " + cme.getName() + " was run successfully");
-				if (li.hasNext()) {
-					cme = (ConfModuleEntry)li.next();
-				}
-				else {
-					cme = null;
-				}
-			}
-			else if (result.startsWith(mExecute)) {
-				System.out.println("Module " + cme.getName() + " wants to execute " + result);
-				
-				StringTokenizer execTok = new StringTokenizer(result);
-				if (execTok.countTokens() < 2) {
-					throw new Exception("Module did not return enough parameters for exec");
-				}
-				execTok.nextToken();
-				String execName = execTok.nextToken();
-				String execArg;
-				
-				if (execTok.hasMoreTokens()) {
-					execArg = execTok.nextToken("").trim();
-				}
-				else {
-					execArg = null;
-				}
-				
-				cme = new ConfModuleEntry(execName, execArg);
-			}
-			else {
-				System.out.println(result);
-				throw new Exception(result);
-			}
-		}	    
-	    writeOut(cQUIT + "\n");
-	    // sock.close();
-	}
-	catch (Exception e) {
-	    e.printStackTrace();
-	}
-    }
-
-	private void sendModule(String platform, String module) throws Exception {
-		System.out.print(cVRFY + " " + module + " 9999\n");
-		writeOut(cVRFY + " " + module + " 9999\n"); // replace 9999 with module hash (size?)
-
-		byte modBytes[] = getModBytes(platform, module, true); // prefetch from disk
-
-		String line = bin.readLine();
-		if (line.startsWith(rSendYes)) {
-			// send module
-			System.out.print(cSEND + " " + module + " " + modBytes.length + "\n");
-			writeOut(cSEND + " " + module + " " + modBytes.length + "\n");
-			os.flush();
-			os.write(modBytes, 0, modBytes.length);
-			os.flush();
-
-			line = bin.readLine();
-			System.out.println(line);
-		}
-		else if (!line.startsWith(rSendNo)) {
-			throw new Exception ("Invalid return 2xx");
-		}
-	}
+  // command constants
+  private static final String cSCAN = "SCAN";
+  private static final String cVRFY = "VRFY";
+  private static final String cSEND = "SEND";
+  private static final String cLOAD = "LOAD";
+  private static final String cQUIT = "QUIT";
+  
+  // module return constants
+  private static final String mContinue = "CONT";
+  private static final String mExecute = "EXEC";
+  private static final String mError = "MERR";
+  
+  // response constants
+  private static final String rPlatform = "100"; // platform
+  private static final String rSendYes = "200"; // yes send
+  private static final String rSendNo = "201"; // no send
+  private static final String rReceiveOK = "300"; // recieve ok
+  private static final String rReceiveFailed = "301"; // recieve failed
+  private static final String rModuleAccept = "400"; // accept module
+  private static final String rModuleDeny = "401"; // deny module
+  private static final String rErrorVerify = "900"; // error during verify parse
+  private static final String rErrorSend1 = "901"; // error during send parse 1
+  private static final String rErrorSend2 = "902"; // error during send parse 2
+  private static final String rErrorLoad = "903"; // error during load parse
+  private static final String rErrorUnknown = "904"; // error .. unknown command
+  
+  
+  private InetAddress targetIP;
+  private Socket sock;
+  private InputStream is;
+  private OutputStream os;
+  private BufferedReader bin;
+  private ConfPlatformList cpl;
+  
+  
+  
+  public EDExaminer(InetAddress tip) throws Exception {
+    targetIP = tip;
+    sock = new Socket(targetIP, EDTARGETPORT);
+    is = sock.getInputStream();
+    os = sock.getOutputStream();
+    bin = new BufferedReader(new InputStreamReader(is));
+    loadConfig();
+  }
+  
+  
+  
+  /** Set up the socket, and initiate communication with 1 target
+   */
+  public void run() {
+    try {
+      
+      // send the init
+      writeOut(cSCAN +"\n");
+      
+      String line = bin.readLine();
+      
+      if ((line == null) || !line.startsWith(rPlatform)) {
+	throw new Exception("Expected code " + rPlatform);
+      }
+      
+      if (line.length() < 5) {
+	throw new Exception("Expected platform in code " + rPlatform);
+      }
+      
+      String platform = line.substring(4);
+      System.out.println("Platform read " + platform);
+      
+      ConfPlatformEntry cpe = cpl.findEntry(platform);
+      if (cpe == null) {
+	throw new Exception("Platform not found in config");
+      }
+      
+      ListIterator li = cpe.listIterator(0);
+      ConfModuleEntry cme = null;
+      if (li.hasNext()) {
+	cme = (ConfModuleEntry)li.next();
+      }
+      while (cme != null) {
+	cme.print();
 	
-	private String runModule(String platform, String module, String args) throws Exception {
-		if (args != null) {
-			writeOut(cLOAD + " " + module + " " + args + "\n");
-		}
-		else {
-			writeOut(cLOAD + " " + module + "\n");
-		}
-
-		String line = bin.readLine();
-		String result;
-		if (line.startsWith(rModuleAccept)) {
-		    System.out.println("Target accepted module!");
-		    byte examModBytes[] = getModBytes(platform, module, false);
-		    EDModule m = (EDModule) loadModule(module, examModBytes);
-		    result = m.start(is,os,args);
-		}
-		else {
-		    System.out.println("Target rejected module!");
-		    result = mError + " Target rejected module!";
-		}
-		
-		return result;
+	// send target module
+	sendModule(platform, cme.getName());
+	
+	// load modules
+	String result = runModule(platform, cme.getName(), cme.getArgs());
+	
+	if (result.startsWith(mContinue)) { // continue to next
+	  System.out.println("Module " + cme.getName() + " was run successfully");
+	  if (li.hasNext()) {
+	    cme = (ConfModuleEntry)li.next();
+	  }
+	  else {
+	    cme = null;
+	  }
 	}
+	else if (result.startsWith(mExecute)) {
+	  System.out.println("Module " + cme.getName() + " wants to execute " + result);
+	  
+	  StringTokenizer execTok = new StringTokenizer(result);
+	  if (execTok.countTokens() < 2) {
+	    throw new Exception("Module did not return enough parameters for exec");
+	  }
+	  execTok.nextToken();
+	  String execName = execTok.nextToken();
+	  String execArg;
+	  
+	  if (execTok.hasMoreTokens()) {
+	    execArg = execTok.nextToken("").trim();
+	  }
+	  else {
+	    execArg = null;
+	  }
+	  
+	  cme = new ConfModuleEntry(execName, execArg);
+	}
+	else {
+	  System.out.println(result);
+	  throw new Exception(result);
+	}
+      }	    
+      writeOut(cQUIT + "\n");
+      // sock.close();
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+  
+  private void sendModule(String platform, String module) throws Exception {
+
+    // prefetch from disk so we can compute the hash
+    byte modBytes[] = getModBytes(platform, module, true); 
+    String modHash = getModHash(modBytes);
+
+    System.out.print(cVRFY + " " + module + " " + modHash + "\n");
+    writeOut(cVRFY + " " + module + " " + modHash + "\n");
     
-    /**
-     * This simple writes the string we want to the output
-     * stream. This is here to make the code look a little cleaner. We
-     * can also change how we are writing to the stream.
-     *
-     * @param string is the string we want to write
-     *
-     * @throws IOException if something goes wrong
-     */
-    private final void writeOut(String s) throws IOException {
-	os.write(s.getBytes());
+    String line = bin.readLine();
+    if (line.startsWith(rSendYes)) {
+      // send module
+      System.out.print(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+      writeOut(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+      os.flush();
+      os.write(modBytes, 0, modBytes.length);
+      os.flush();
+      
+      line = bin.readLine();
+      System.out.println(line);
+    }
+    else if (!line.startsWith(rSendNo)) {
+      throw new Exception ("Invalid return 2xx");
+    }
+  }
+  
+  private String runModule(String platform, String module, String args) throws Exception {
+    if (args != null) {
+      writeOut(cLOAD + " " + module + " " + args + "\n");
+    }
+    else {
+      writeOut(cLOAD + " " + module + "\n");
     }
     
-
-
-
-    /**
-     * This gets the bytes from a module stored on the local disk
-     *
-     * @param platform the module platform
-     * @param modName the module name
-     * @param target true means get the target mod, ow get the examiner mod
-     *
-     * @return byte[] the raw module bytes
-     */
-    private byte[] getModBytes(String platform, String modName, boolean target) throws Exception {
-	// first read in the file
-	File modFile;
-	try {
-	    if (target) {
-		modFile = new File(modDir + platform + "/ED" + modName + "Target.class");
-	    } else {
-		modFile = new File(modDir + platform + "/ED" + modName + "Examiner.class");
-	    }
-	}
-	catch (NullPointerException e) {
-	    e.printStackTrace();
-	    System.out.println("EDExaminer: Invalid path name: " + modDir + platform + "/ED" + modName);
-	    throw new FileNotFoundException("EDTargetProcessor: Somethings wrong. Class was in the cache, but has disappeared");
-	}
-
-	int length = (int) modFile.length();
-	FileInputStream inStream = new FileInputStream(modFile);
-	byte[] modBytes = new byte[length];
-	inStream.read(modBytes);
-	inStream.close();
-	return modBytes;
+    String line = bin.readLine();
+    String result;
+    if (line.startsWith(rModuleAccept)) {
+      System.out.println("Target accepted module!");
+      byte examModBytes[] = getModBytes(platform, module, false);
+      EDModule m = (EDModule) loadModule(module, examModBytes);
+      result = m.start(is,os,args);
     }
-
-
-
-
-    /**
-     * This loads the module using the bytes as a parameter
-     *
-     * @param modName is the name of the class
-     *
-     * @return Object a new instance the EDTargetModule
-     */
-    private Object loadModule(String modName, byte[] modBytes) throws Exception {
-	// instnatiate the module
-	ModuleLoader ml = new ModuleLoader(modBytes);
-	return ml.loadModule("ED" + modName + "Examiner");
+    else {
+      System.out.println("Target rejected module!");
+      result = mError + " Target rejected module!";
     }
-
-
-
-
-
-
     
-    
-    public static void main(String Argv[]) throws Exception {
+    return result;
+  }
 
-	// comment the below out eventually :
-	if (Argv.length == 0) {
+
+  
+  /**
+   * This simple writes the string we want to the output
+   * stream. This is here to make the code look a little cleaner. We
+   * can also change how we are writing to the stream.
+   *
+   * @param string is the string we want to write
+   *
+   * @throws IOException if something goes wrong
+   */
+  private final void writeOut(String s) throws IOException {
+    os.write(s.getBytes());
+  }
+  
+
+
+
+  /**
+   * This gets the bytes from a module stored on the local disk
+   *
+   * @param platform the module platform
+   * @param modName the module name
+   * @param target true means get the target mod, ow get the examiner mod
+   *
+   * @return byte[] the raw module bytes
+   */
+  private byte[] getModBytes(String platform, String modName, boolean target) throws Exception {
+    // first read in the file
+    File modFile;
+    try {
+      if (target) {
+	modFile = new File(modDir + platform + "/ED" + modName + "Target.class");
+      } else {
+	modFile = new File(modDir + platform + "/ED" + modName + "Examiner.class");
+      }
+    }
+    catch (NullPointerException e) {
+      e.printStackTrace();
+      System.out.println("EDExaminer: Invalid path name: " + modDir + platform + "/ED" + modName);
+      throw new FileNotFoundException("EDTargetProcessor: Somethings wrong. Class was in the cache, but has disappeared");
+    }
+    
+    int length = (int) modFile.length();
+    FileInputStream inStream = new FileInputStream(modFile);
+    byte[] modBytes = new byte[length];
+    inStream.read(modBytes);
+    inStream.close();
+    return modBytes;
+  }
+  
+ 
+  
+  /**
+   * This loads the module using the bytes as a parameter
+   *
+   * @param modName is the name of the class
+   *
+   * @return Object a new instance the EDTargetModule
+   */
+  private Object loadModule(String modName, byte[] modBytes) throws Exception {
+    // instnatiate the module
+    ModuleLoader ml = new ModuleLoader(modBytes);
+    return ml.loadModule("ED" + modName + "Examiner");
+  }
+
+  
+  /**
+   * This gets the hash of the module file using the algorithm
+   * specified by hashAlgorithm
+   *
+   * @param modBytes the bytes from the module file
+   * @return String the hash as a string
+   */
+  private String getModHash(byte[] modBytes) throws Exception {
+    MessageDigest md = MessageDigest.getInstance(hashAlgorithm);
+    byte[] b = md.digest(modBytes);
+
+    String hits = "0123456789ABCDEF";
+    String result = "";
+
+    for (int i = 0; i < b.length; i++) {
+      int j = ((int) b[i]) & 0xFF;
+
+      char first = hits.charAt(j / 16);
+      char second = hits.charAt(j % 16);
+      result += first;
+      result += second;
+
+    }
+    return result;
+  }
+
+
+  
+  public static void main(String Argv[]) throws Exception {
+    
+    // comment the below out eventually :
+    if (Argv.length == 0) {
 	    System.out.println("usage: java EDExaminer ipaddress");
 	    System.exit(-1);
-	}
-
-
-	InetAddress IP = InetAddress.getByName(Argv[0]);
-	EDExaminer ed = new EDExaminer(IP);
-	ed.run();
-
     }
+    
+    
+    InetAddress IP = InetAddress.getByName(Argv[0]);
+    EDExaminer ed = new EDExaminer(IP);
+    ed.run();
 
-    public void loadConfig() throws Exception {
-		File configFile = new File(CONFNAME);
-		FileReader fReader = new FileReader(configFile);
-		BufferedReader fBuf = new BufferedReader(fReader);
-		
-		String str;
-		ConfPlatformEntry cpe = null;
-		cpl = new ConfPlatformList();
-
-		str = fBuf.readLine();
-		while (str != null) {
-			if (!str.startsWith("#")) {
-				StringTokenizer strTok = new StringTokenizer(str);
-				if (!strTok.hasMoreTokens()) {
-					str = fBuf.readLine();
-					continue;
-				}
-				String token = strTok.nextToken();
-				if (token.equals("platform")) {
-					if (strTok.countTokens() != 1) {
-						throw new Exception("Error in config, platform line");
-					}
-					token = strTok.nextToken();
-					cpe = cpl.newEntry(token);
-				}
-				else if (token.equals("addmodule")) {
-					if (cpe == null) {
-						throw new Exception("Error in config, addmodule before platform");
-					}
-					if (!strTok.hasMoreTokens()) {
-						throw new Exception("Error in config, addmodule line");
-					}
-					token = strTok.nextToken();
-					String args;
-					if (strTok.hasMoreTokens()) {
-						args = strTok.nextToken("").trim();
-					}
-					else {
-						args = null;
-					}
-					cpe.addEntry(token, args);
-				}
-			}
-			str = fBuf.readLine();
-		}
+  }
+  
+  public void loadConfig() throws Exception {
+    File configFile = new File(CONFNAME);
+    FileReader fReader = new FileReader(configFile);
+    BufferedReader fBuf = new BufferedReader(fReader);
+    
+    String str;
+    ConfPlatformEntry cpe = null;
+    cpl = new ConfPlatformList();
+    
+    str = fBuf.readLine();
+    while (str != null) {
+      if (!str.startsWith("#")) {
+	StringTokenizer strTok = new StringTokenizer(str);
+	if (!strTok.hasMoreTokens()) {
+	  str = fBuf.readLine();
+	  continue;
 	}
-
-	private class ConfPlatformList extends LinkedList {
-		public ConfPlatformEntry findEntry(String tag) {
-			ListIterator li = listIterator(0);
-			while (li.hasNext()) {
-				ConfPlatformEntry cpe = (ConfPlatformEntry)li.next();
-				if (cpe.getPlatform().equals(tag)) {
-					return cpe;
-				}
-			}
-			return null;
-		}
-		
-		public ConfPlatformEntry newEntry(String tag) {
-			ConfPlatformEntry cpe = findEntry(tag);
-			if (cpe == null) {
-				cpe = new ConfPlatformEntry(tag);
-			}
-			add(cpe);
-			return cpe;
-		}
+	String token = strTok.nextToken();
+	if (token.equals("platform")) {
+	  if (strTok.countTokens() != 1) {
+	    throw new Exception("Error in config, platform line");
+	  }
+	  token = strTok.nextToken();
+	  cpe = cpl.newEntry(token);
 	}
-			
-	private class ConfPlatformEntry extends LinkedList {
-		private String platform;
-		
-		public ConfPlatformEntry(String sPlatform) {
-			platform = sPlatform;
-		}
-		
-		public String getPlatform() {
-			return platform;
-		}
-		
-		public void addEntry(String sName, String sArgs) {
-			add(new ConfModuleEntry(sName, sArgs));
-		}
-		
-		public void print() {
-			ListIterator li = listIterator(0);
-			while (li.hasNext()) {
-				((ConfModuleEntry)li.next()).print();
-			}
-		}
+	else if (token.equals("addmodule")) {
+	  if (cpe == null) {
+	    throw new Exception("Error in config, addmodule before platform");
+	  }
+	  if (!strTok.hasMoreTokens()) {
+	    throw new Exception("Error in config, addmodule line");
+	  }
+	  token = strTok.nextToken();
+	  String args;
+	  if (strTok.hasMoreTokens()) {
+	    args = strTok.nextToken("").trim();
+	  }
+	  else {
+	    args = null;
+	  }
+	  cpe.addEntry(token, args);
 	}
-	
-	private class ConfModuleEntry {
-		private String name;
-		private String args;
-		
-		public ConfModuleEntry(String sName, String sArgs) {
-			name = sName;
-			args = sArgs;
-		}
-		
-		public String getName() {
-			return name;
-		}
-		
-		public String getArgs() {
-			return args;
-		}
-		
-		public void print() {
-			System.out.println("Module Name: " + name + ", Args: " + args);
-		}
+      }
+      str = fBuf.readLine();
+    }
+  }
+  
+  private class ConfPlatformList extends LinkedList {
+    public ConfPlatformEntry findEntry(String tag) {
+      ListIterator li = listIterator(0);
+      while (li.hasNext()) {
+	ConfPlatformEntry cpe = (ConfPlatformEntry)li.next();
+	if (cpe.getPlatform().equals(tag)) {
+	  return cpe;
 	}
+      }
+      return null;
+    }
+    
+    public ConfPlatformEntry newEntry(String tag) {
+      ConfPlatformEntry cpe = findEntry(tag);
+      if (cpe == null) {
+	cpe = new ConfPlatformEntry(tag);
+      }
+      add(cpe);
+      return cpe;
+    }
+  }
+  
+  private class ConfPlatformEntry extends LinkedList {
+    private String platform;
+    
+    public ConfPlatformEntry(String sPlatform) {
+      platform = sPlatform;
+    }
+    
+    public String getPlatform() {
+      return platform;
+    }
+    
+    public void addEntry(String sName, String sArgs) {
+      add(new ConfModuleEntry(sName, sArgs));
+    }
+    
+    public void print() {
+      ListIterator li = listIterator(0);
+      while (li.hasNext()) {
+	((ConfModuleEntry)li.next()).print();
+      }
+    }
+  }
+  
+  private class ConfModuleEntry {
+    private String name;
+    private String args;
+    
+    public ConfModuleEntry(String sName, String sArgs) {
+      name = sName;
+      args = sArgs;
+    }
+    
+    public String getName() {
+      return name;
+    }
+    
+    public String getArgs() {
+      return args;
+    }
+    
+    public void print() {
+      System.out.println("Module Name: " + name + ", Args: " + args);
+    }
+  }
 }
 
