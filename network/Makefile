@@ -1,7 +1,7 @@
 SUBDIRS =
 
 TARGETS = WirelessConfig.class \
-
+	  Network.class \
 
 PROJECT_DIR = ../
 
