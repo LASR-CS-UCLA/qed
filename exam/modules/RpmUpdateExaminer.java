@@ -50,7 +50,7 @@ public class RpmUpdateExaminer extends EDModule {
       writeOut(EDConsts.doneSending + "\n");
       String response = is.readLine(); 
       if(!response.startsWith(EDConsts.updatedOK)) {
-	System.out.println(EDConsts.mError + " " + response);
+	//	System.out.println(EDConsts.mError + " " + response);
 	return EDConsts.mError + " " + response;
       }
     }
@@ -95,7 +95,7 @@ public class RpmUpdateExaminer extends EDModule {
   private void sendRPM(String rpmName) {
     // look up the full filename
     String rpmFileName = (String) fileNameHM.get(rpmName);
-    System.out.println("sending: " + updateDir + "/" + rpmFileName);
+    //    System.out.println("sending: " + updateDir + "/" + rpmFileName);
     byte[] rpmBytes = getFileBytes(updateDir + "/" +  rpmFileName);
     try {
       writeOut(EDConsts.sendingFile + " " + rpmFileName + " " + rpmBytes.length + "\n");

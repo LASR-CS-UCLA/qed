@@ -59,12 +59,12 @@ public class EDPackageTarget extends EDModule {
       String needUpdates = localCompare(getRemotePackageInfo());
       
       if (needUpdates.equals("")) {
-	System.out.println(EDConsts.modID + " " + EDConsts.targetUptoDate);
+	//	System.out.println(EDConsts.modID + " " + EDConsts.targetUptoDate);
 	writeOut(EDConsts.modID + " " + EDConsts.targetUptoDate + "\n");
 	os.flush();
       }
       else {
-	System.out.println(EDConsts.modID + " " + EDConsts.targetOutofDate + " " + needUpdates);
+	//	System.out.println(EDConsts.modID + " " + EDConsts.targetOutofDate + " " + needUpdates);
 	writeOut(EDConsts.modID + " " + EDConsts.targetOutofDate + "\n");
 	writeOut(needUpdates + "\n");
 	os.flush();
@@ -94,7 +94,7 @@ public class EDPackageTarget extends EDModule {
   private String getRemotePackageInfo() throws Exception {
     
     String result = is.readLine();
-    System.out.println(result);
+    //    System.out.println(result);
     
     if (!result.startsWith(EDConsts.modID + " " + EDConsts.sendingAll)) {
       writeOut(EDConsts.modID + " Invalid command... expecting package list\n");
@@ -206,9 +206,9 @@ public class EDPackageTarget extends EDModule {
     // get package info from the examiner
     try {
       String response = is.readLine();
-      System.out.println(response);
+      //      System.out.println(response);
       if (!response.equals(EDConsts.modID + " " + EDConsts.sendingNames)) {
-	System.out.println(EDConsts.mError + " Invalid command from Examiner ");
+	//	System.out.println(EDConsts.mError + " Invalid command from Examiner ");
 	writeOut(EDConsts.modID + " error getting files "); 
 	return EDConsts.mError + " Invalid command from Examiner ";
       }
@@ -218,7 +218,7 @@ public class EDPackageTarget extends EDModule {
 
       // now listen for the list of packages
       response = is.readLine();
-      System.out.println(response);
+      //      System.out.println(response);
       if (response.equals(EDConsts.modID + " " + EDConsts.targetUptoDate)) {
 	return EDConsts.mContinue + " local target is uptodate";
       }

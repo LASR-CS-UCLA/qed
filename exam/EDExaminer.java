@@ -41,7 +41,7 @@ public class EDExaminer implements Runnable {
       writeOut(EDConsts.cSCAN +"\n");
       
       String line = is.readLine();
-      System.out.println(line);
+      //      System.out.println(line);
       
       if ((line == null) || !line.startsWith(EDConsts.rPlatform)) {
 	throw new Exception("Expected code " + EDConsts.rPlatform);
@@ -52,7 +52,7 @@ public class EDExaminer implements Runnable {
       }
       
       String platform = line.substring(4);
-      System.out.println(platform);
+      //      System.out.println(platform);
       
       ConfPlatformEntry cpe = cpl.findEntry(platform);
       if (cpe == null) {
@@ -65,11 +65,11 @@ public class EDExaminer implements Runnable {
 	cme = (ConfModuleEntry)li.next();
       }
       while (cme != null) {
-	cme.print();
+	//	cme.print();
 	
 	// send target module
 	if (!sendModule(platform, cme.getName())) {
-	  System.out.println("Module " + cme.getName() + " not sent correctly... moving on");
+	  //	  System.out.println("Module " + cme.getName() + " not sent correctly... moving on");
 
 	  if (li.hasNext()) {
 	    cme = (ConfModuleEntry)li.next();
@@ -138,7 +138,7 @@ public class EDExaminer implements Runnable {
     byte modBytes[] = getModBytes(platform, module, true); 
     String modHash = getModHash(modBytes);
     
-    System.out.print(EDConsts.cVRFY + " " + module + " " + modHash + "\n");
+    //    System.out.print(EDConsts.cVRFY + " " + module + " " + modHash + "\n");
     writeOut(EDConsts.cVRFY + " " + module + " " + modHash + "\n");
     
     String line = is.readLine();
@@ -149,17 +149,17 @@ public class EDExaminer implements Runnable {
       throw new Exception ("Invalid return 2xx");
     }
 
-    System.out.print(EDConsts.cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+    //    System.out.print(EDConsts.cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
     writeOut(EDConsts.cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
     os.write(modBytes);
     
     line = is.readLine();
     if (line.startsWith(EDConsts.rReceiveOK)) {
-      System.out.println(line);
+      //      System.out.println(line);
       return true;
     }
     else if (line.startsWith(EDConsts.rReceiveFailed)) {
-      System.out.println(line + " -- send failed");
+      //      System.out.println(line + " -- send failed");
       return false;
     }
     else {
@@ -189,10 +189,10 @@ public class EDExaminer implements Runnable {
     }
     
     String line = is.readLine();
-    System.out.println(line);
+    //    System.out.println(line);
     String result;
     if (line.startsWith(EDConsts.rModuleAccept)) {
-      System.out.println("");
+      //      System.out.println("");
       byte examModBytes[] = getModBytes(platform, module, false);
       EDModule m = (EDModule) loadModule(module, examModBytes);
       result = m.start(is,os,args);
@@ -411,7 +411,7 @@ public class EDExaminer implements Runnable {
     }
     
     public void print() {
-	System.out.println("confplatformentry: " + platform + ":");
+      System.out.println("confplatformentry: " + platform + ":");
       ListIterator li = listIterator(0);
       while (li.hasNext()) {
 	((ConfModuleEntry)li.next()).print();

@@ -68,7 +68,9 @@ public class EDTarget implements Runnable {
       thread.start();
       thread.join();
       long endtime = System.currentTimeMillis();
-      System.out.println("\n\n\n--------------------------------\n Total Run time was:\n" + (endtime - begintime) + " miliseconds\n-----------------------------\n\n\n");
+      java.io.FileOutputStream logOut = new java.io.FileOutputStream("RunLog1", true);
+      logOut.write(("TotalRuntime:" + (endtime - begintime) + "-----------------------------\n\n").getBytes());
+      logOut.close();
 
     }
     welcomeSocket.close();

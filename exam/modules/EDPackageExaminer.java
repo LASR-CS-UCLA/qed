@@ -78,13 +78,13 @@ public class EDPackageExaminer extends EDModule {
 
       // get the comparison results
       String result = is.readLine();
-      System.out.println(result);
+      //      System.out.println(result);
       if (result.equals(EDConsts.modID + " " + EDConsts.targetUptoDate)) {
 	return EDConsts.mContinue + " Target Packages are up to date";
       }
       else {
 	result = is.readLine();
-	System.out.println(EDConsts.mExecute + " Null " + result);
+	//	System.out.println(EDConsts.mExecute + " Null " + result);
 	return EDConsts.mExecute + " RpmUpdate " + packageFile + " " + result;
       }
     }
@@ -107,7 +107,7 @@ public class EDPackageExaminer extends EDModule {
     writeOut(EDConsts.modID + " " + EDConsts.sendingAll + " " + fileBytes.length + "\n");
     os.write(fileBytes);
     String response = is.readLine();
-    System.out.println(response);
+    //    System.out.println(response);
     if (!response.startsWith(EDConsts.modID + " " + EDConsts.gotAllOK)) {
       throw new Exception("Error sending all package info");
     }
@@ -178,7 +178,7 @@ public class EDPackageExaminer extends EDModule {
       examHM.put(name, new Integer(st.nextToken()));
       st.nextToken(); // remove the full file name
     }
-    System.out.println("Sending: " + sendPackage);
+    //    System.out.println("Sending: " + sendPackage);
 
     // now send the names and wait for response
     writeOut(EDConsts.modID + " " + EDConsts.sendingNames + "\n");

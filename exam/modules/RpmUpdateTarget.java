@@ -32,7 +32,7 @@ public class RpmUpdateTarget extends EDModule {
       }
     }
     catch (Exception e) {
-      System.out.println("Error creating temp directory for download");
+      //      System.out.println("Error creating temp directory for download");
       return EDConsts.mError + " Error creating temp directory for download";
     }
 
@@ -41,10 +41,10 @@ public class RpmUpdateTarget extends EDModule {
     try {
       String line = is.readLine();
       while (!line.startsWith(EDConsts.doneSending)) {
-	System.out.println(line);
+	//	System.out.println(line);
 	StringTokenizer st = new StringTokenizer(line);
 	if(!st.nextToken().equals(EDConsts.sendingFile) || st.countTokens() < 2) {
-	  System.out.println("Error in file sending protocol");
+	  //	  System.out.println("Error in file sending protocol");
 	  continue;
 	}
 	getRpm(st.nextToken(), Integer.valueOf(st.nextToken()).intValue());
@@ -59,9 +59,9 @@ public class RpmUpdateTarget extends EDModule {
       
 
     // run the rpm command
-    System.out.println("Running update ... ");
+    //    System.out.println("Running update ... ");
     String updateResult = doUpdate();
-    System.out.println("updateResult is : " + updateResult);
+    //    System.out.println("updateResult is : " + updateResult);
 
 
     // send back ok
@@ -71,19 +71,19 @@ public class RpmUpdateTarget extends EDModule {
       }
       else {
 	writeOut("Update module error " + updateResult + "\n");
-	System.out.println("Update module error " + updateResult + "\n");
+	//	System.out.println("Update module error " + updateResult + "\n");
 	return EDConsts.mError + " " + "Update module error " + updateResult;
       }
       
-     //  delete everything
-      /*
+      //  delete everything
+      
       File tempdir = new File(EDConsts.tmpRpmDir);
       File[] allfiles = tempdir.listFiles();
       for (int i = 0; i < allfiles.length; ++i) {
 	allfiles[i].delete();
       }
       tempdir.delete();
-      */
+      
     }
     catch (Exception e) {
       e.printStackTrace();
@@ -103,6 +103,7 @@ public class RpmUpdateTarget extends EDModule {
       Runtime rt = Runtime.getRuntime();
       Process proc = rt.exec("rpm -U --quiet --nodigest " + EDConsts.tmpRpmDir + "*" );
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+      //      BufferedReader err = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
 	    
       String returnResult =  "";
       proc.waitFor();
@@ -112,13 +113,13 @@ public class RpmUpdateTarget extends EDModule {
 	input = in.readLine();
       }
       in.close();
-      BufferedReader err = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
-      input = err.readLine();
+      /*      input = err.readLine();
       while (input != null) {
 	returnResult += input + " ";
 	input = in.readLine();
       }
-      System.out.println(returnResult);
+      err.close();*/
+      //      System.out.println(returnResult);
       return returnResult;
     }
     catch (Exception e) {
