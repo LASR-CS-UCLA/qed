@@ -15,7 +15,7 @@ public class Sphere extends HashMap implements Runnable {
 
     boolean physical = false; //do we represent a physical area or grouping?
     
-    String myname; //local identifier
+    static String myname; //local identifier
     
     //Attribute []attrs; //local attributes--structured XML?
     //Service []svcs; //services we can extend to other spheres
@@ -36,8 +36,9 @@ public class Sphere extends HashMap implements Runnable {
     static private ServerSocket intSrvSock = null;                           
 
     public Sphere(String spherename) {
+	System.out.println("Creating sphere " + spherename);
 	myname = spherename;
-	
+
 	//identify if sphere already exists, and if so, join it
        	//find the Sphere Manager, if one exists
 	//otherwise, start one.

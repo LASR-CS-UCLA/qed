@@ -43,6 +43,7 @@ public class SphereHandle implements Serializable{
 	SphereHandle sh = new SphereHandle(testnet);
 	Sphere s = new Sphere(args[0]);
 	Thread t = new Thread(s);
+	s.start();
 	t.start();
 	sh.join(s);
     }
