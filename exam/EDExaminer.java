@@ -301,10 +301,6 @@ public class EDExaminer implements Runnable {
       String currline;
       String ip = null;
       // comment the below out eventually :
-    if (Argv.length == 0) {
-      System.out.println("usage: java EDExaminer ipaddress");
-      System.exit(-1);
-    }
     
     try {
 	proc = Runtime.getRuntime().exec("tail -f -n0 /var/log/messages");
