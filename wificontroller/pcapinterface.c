@@ -1,7 +1,7 @@
 
 
 /******************************************************
- * teh pcap fluff
+ * the pcap fluff
  ******************************************************/
 
 #include <net/ethernet.h>
@@ -10,12 +10,13 @@
 
 #include "wificontroller.h"
 
-#define BUFSIZE 80
+#define BUFSIZE 1024
 
 /* pcap vars */
 pcap_t *pcap_handle = NULL;
 char pcap_filter_s[] = "";
 
+void printMac(unsigned char *, char *);
 
 /**
  * This is the pcap control loop
@@ -171,7 +172,10 @@ void got_packet(unsigned char *args,
   char src[6];
   char dest[6];
   char *essid;
+  char *networkdesc;
   int i = 0;
+  int j = 0;
+  int foundnd = 0;
   int id = 0;
   int length = 0;
   eh = (struct ether_header*) (packet+60);
@@ -219,9 +223,26 @@ void got_packet(unsigned char *args,
     fflush(stdout);
   }
   else if(frameType == 0x20) {//802.11 data frame
-    
+    for(i=0;i<BUFSIZE-2;i++) {
+      if((packet[i] == 'Q') && (packet[i+1]=='E') && (packet[i+2]=='D')) {
+	printf("Network: QED header: ");
+	i +=3; //skip QED header
+	for(j=i;j<BUFSIZE-4;j++) {
+	  if((packet[j]=='<') && (packet[j+1]=='/') && (packet[j+2]=='n') && (packet[j+3]=='e')) {foundnd = 1;}
+	  if(foundnd) {
+	    networkdesc = malloc(j-i+1);
+	    strncpy(networkdesc,(packet+i),j-i);
+	    networkdesc[j-i+1] = '\0';
+	    printf("%s\n",networkdesc);
+	    break;
 
-  } 
+	      }
+	}
+
+	break;
+      }
+    }
+  }
 }
 
 void printMac(unsigned char *addr, char *name) {
