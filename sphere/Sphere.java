@@ -16,33 +16,30 @@ public class Sphere extends HashMap implements Runnable {
     boolean physical = false; //do we represent a physical area or grouping?
     
     static String myname; //local identifier
-    
     //Attribute []attrs; //local attributes--structured XML?
     //Service []svcs; //services we can extend to other spheres
     
     Vector children = new Vector(); //my immediate children
     Vector parents = new Vector();  //my parents
     Vector peers = new Vector();    //other spheres with whom I have an active relationship
-    
-    //ConnectionGraph
+
     
     SphereHandle spheremgr; //who manages this sphere and sphere security
     Network localnet; //my local network info
 
     private DiscoveryServer ds;
-    private String iface = new String("eth0"); //read from properties,
-					       //or autodetect
+    private String iface = new String("eth0"); //read from properties
+    //or autodetected
+					       
     static private ServerSocket extSrvSock = null;                           
-    static private ServerSocket intSrvSock = null;                           
-
+    
     public Sphere(String spherename) {
 	System.out.println("Creating sphere " + spherename);
 	myname = spherename;
-
+	
 	//identify if sphere already exists, and if so, join it
        	//find the Sphere Manager, if one exists
 	//otherwise, start one.
-	
     }
     
     //My local policy
@@ -131,7 +128,7 @@ public class Sphere extends HashMap implements Runnable {
     }
 
     
-    public String toString() { return localnet.writeOut(); }
+    public String toString() { if (localnet!=null) return localnet.writeOut(); else return "null"; }
 
     public static void main(String args[]) { //boot strap a sphere
 
