@@ -1,5 +1,5 @@
 JAVAC_OPTS = 
-CLASS_PATH=$(PROJECT_DIR)/Classes:$(IPCEPT_PATH):$(MORE_CLASSES):$$CLASSPATH
+CLASS_PATH=$(CLASSPATH)
 
 .SUFFIXES: .java .class
 
@@ -12,4 +12,4 @@ include $(PROJECT_DIR)/Makefile.in
 .java.class:
 	@echo $(JAVAC) $(JAVAC_OPTS) $<
 	@(export CLASSPATH=$(CLASS_PATH); \
-	  $(PROJECT_DIR)/javac $(JAVAC_OPTS) $<)
+	  $(JAVAC) $(JAVAC_OPTS) $<)
