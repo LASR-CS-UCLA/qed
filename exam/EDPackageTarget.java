@@ -1,0 +1,224 @@
+import java.io.*;
+import java.util.*;
+
+/*
+ * This module does package comparisons based on build dates.  The
+ * arguments that should be passed to this module are as follows:
+ * ExamineLocation File
+ *
+ * ExamineLocation: do the examination on the Examiner or the Target
+ * File: The list of package names and build dates
+ *
+ */
+
+
+public class EDPackageTarget extends EDModule {
+
+  // module return constants
+  private static final String mContinue = "CONT";
+  private static final String mExecute = "EXEC";
+  private static final String mError = "MERR";
+
+  // module comm constants
+  // Examiner messages
+  private static final String modID = "PKGC"; // package compare
+  private static final String sendingAll = "SNDA";
+  private static final String sendingNames = "SNDN";
+  // Target responses
+  private static final String gotNamesOK = "GOTN";
+  private static final String gotAllOK = "GOTA";
+  private static final String targetUptoDate = "UP2D";
+  private static final String targetOutofDate = "OUTD";
+
+  BufferedReader br;
+  OutputStream os;
+  InputStream is;
+
+  public String start(InputStream _is, OutputStream _os, String args) {
+
+    is = _is;
+    os = _os;
+    br = new BufferedReader(new InputStreamReader(is));
+
+    // get the ExamineLocation and process...
+    StringTokenizer st = new StringTokenizer(args," ");
+    if (st.countTokens() < 1) {
+      return mError + " Invalid Parameters to PackageTarget Module";
+    }
+
+    if(st.nextToken().equals("Target")) {
+      return examOnTarget();
+    } else {
+      return examOnExaminer();
+    }
+
+  }
+
+
+
+
+  private String examOnTarget() {
+
+    //
+    // get the package info and return OK
+    //
+    String packageInfo;
+    try {
+      packageInfo = getRemotePackageInfo();
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+      System.out.println(mError + " Error sending/receiving package info from Examiner ");
+      return mError + " Error sending/receiving package info from Examiner ";
+    }
+    
+    //
+    // do compare
+    //
+    String needUpdates = localCompare(packageInfo);
+
+    //
+    // send response
+    //
+    try {
+      if (needUpdates.equals("")) {
+	writeOut(modID + " " + targetUptoDate);
+      }
+      else {
+	writeOut(modID + " " + targetOutofDate + " " + needUpdates);
+      }
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+      return mError + " Error sending packaget update info: " + needUpdates;
+    }
+    // take action
+    return "Packages which need updating are: " + needUpdates;
+
+  }
+
+  /**
+   * This get the list of packages and build dates from the Examier so
+   * we can do the comparison on the local Target.
+   *
+   * @return String list of package names and build dates
+   */
+  private String getRemotePackageInfo() throws Exception {
+    
+    String result = br.readLine();
+    
+    if (!result.startsWith(modID + " " + sendingAll)) {
+      writeOut(modID + " Invalid command... expecting package list\n");
+      throw new Exception(mError + " Invalid command... expecting package list");
+    }
+    
+    StringTokenizer st = new StringTokenizer(result);
+    if (st.countTokens() < 3) {
+      writeOut(modID + " Invalid params to SendAll command\n");
+      throw new Exception(mError + " Invalid params to SendAll command");	
+    }
+    st.nextToken(); st.nextToken();
+    
+    int size = Integer.valueOf(st.nextToken()).intValue();
+    byte[] dataBytes = new byte[size];
+    DataInputStream dis = new DataInputStream(is);
+    dis.readFully(dataBytes);
+    
+    writeOut(modID + " " + gotAllOK + "\n");
+
+    return new String(dataBytes);
+    
+  }
+  
+
+  private String localCompare(String packageInfo) {
+
+    StringTokenizer st = new StringTokenizer(packageInfo, "| \n");
+    HashMap hm = new HashMap();
+    String comparePackage = "";
+
+    // first get all the names and stuff into a data structure
+    while (st.hasMoreTokens()) {
+      String name = st.nextToken();
+      comparePackage += name + " ";
+      hm.put(name, Integer.valueOf(st.nextToken()));
+    }
+
+    // next get the rpminfo out and do the compare
+    String returnResult = "";
+    try {
+      Runtime rt = Runtime.getRuntime();
+      Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\n%{BUILDTIME}\\n");
+      BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+      String pName;
+      while ((pName = in.readLine()) != null) {
+	if (Integer.valueOf(in.readLine()).compareTo(hm.get(pName)) < 0) {
+	  returnResult += pName + " ";
+	}
+      }
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+
+    return returnResult;
+
+  }
+
+
+
+
+
+
+  private String examOnExaminer() {
+    return "HELO";
+  }
+
+
+
+
+
+  
+  /**
+   * This simple writes the string we want to the output
+   * stream. This is here to make the code look a little cleaner. We
+   * can also change how we are writing to the stream.
+   *
+   * @param string is the string we want to write
+   *
+   * @throws IOException if something goes wrong
+   */
+  private final void writeOut(String s) throws IOException {
+    os.write(s.getBytes());
+  }
+
+  public String getInfo() {
+    return "This is the PackageTarget Module";
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+  public static void main(String args[]) {
+    EDModule te = new EDTestExaminer();
+    String arg;
+    
+    if (args.length > 0)
+      arg = args[0];
+    else
+      arg = "";
+    System.out.println(te.start(System.in, System.out, arg));
+  }
+
+
+
+}
