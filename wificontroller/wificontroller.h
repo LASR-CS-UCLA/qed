@@ -57,7 +57,7 @@ void got_packet(unsigned char *args,
 void *hop();
 void changeChannel(int);
 int setChannel(unsigned char channel);
-
+int cardType;
 #ifndef SIOCIWFIRSTPRIV
 #define SIOCIWFIRSTPRIV SIOCDEVPRIVATE
 #endif

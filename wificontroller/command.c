@@ -2,7 +2,7 @@
 
 
 /******************************************************
- * teh command fluff
+ * the command fluff
  ******************************************************/
 
 #include "wificontroller.h"
@@ -51,7 +51,7 @@ void *commandStart() {
   }
   
   /* setup the data */
-  bzero(&commandServer, sizeof(commandServer));
+  memset(&commandServer, sizeof(commandServer),0);
   commandServer.sin_family = AF_INET;
   commandServer.sin_port = htons(commandPort);
   inet_aton(localhost, &commandServer.sin_addr);

@@ -10,6 +10,7 @@
 
 #include "wificontroller.h"
 
+#define BUFSIZE 80
 
 /* pcap vars */
 pcap_t *pcap_handle = NULL;
@@ -128,7 +129,7 @@ void * pcapDoLoop() {
   }
 
   /* open the pcap handler, dev, BUFSIZE, promisc, timout, errbuf */
-  pcap_handle = pcap_open_live(dev, BUFSIZ, 0, 0, pcap_errbuf);
+  pcap_handle = pcap_open_live(dev, BUFSIZE, 1, 0, pcap_errbuf);
   if (pcap_handle == NULL) {
     printf("pcap error opening device:\n %s\n", pcap_errbuf);
     exit(1);
@@ -167,14 +168,66 @@ void got_packet(unsigned char *args,
 
   struct ether_header *eh;
   struct ip *ih;
-  eh = (struct ether_header*) packet;
+  char src[6];
+  char dest[6];
+  char *essid;
+  int i = 0;
+  int id = 0;
+  int length = 0;
+  eh = (struct ether_header*) (packet+60);
   ih = (struct ip*) (packet + sizeof(struct ether_header));
-
+  //  printf("\n");
   pcounter++;
-  printf("Got packet %i\n", pcounter);
-
-  /*  printf("protocol: %x\n",ih->ip_p);
-			printf("etype: %x\n",eh->ether_type);
+  // printf("Got packet %i\n", pcounter);
+  //  printf("header src: %s\n",ether_ntoa(eh->ether_shost));
+  /*
+  for(i=0;i<BUFSIZE;i++) {
+  if(i%16 == 0) printf("\n");
+  printf("%2x ",*(packet+i));
+  
+  }
+  printf("\n");
   */
+  
+  int frameMainType = (packet[0] & 0x0c) >> 2;
+  int frameSubType = (packet[0] & 0xf0) >> 4;
+  int frameType = (frameMainType << 4) | frameSubType;
+  if(frameType == 0x08) { //802.11 Managemnt Beacon
+    bcopy(packet+4,src,6);
+    bcopy(packet+10,dest,6);
+    
+    i = 36; //start searching for channel tag at 36
+            //we have to jump over the ESSID and other variable sized
+            //pieces of info
+    while(i<BUFSIZE) {
+      id = *(packet+i) & 0xff;
+      length = *(packet + i + 1) & 0xff;
+      
+      if(id != 0x03) { i+=length+2; continue;} //0x03 is the tag for channel
+      id = *(packet+i+2);
+      break;
+    }
+    
+    length = *(packet+37); //length of ESSID
+    essid = malloc(length+1);
+
+    bcopy(packet+38,essid,length);
+    essid[length]='\0';
+    printf("Network: %s Channel: %d",essid,id);
+    printMac(dest,"Mac");
+    printf("\n");
+    fflush(stdout);
+  }
+  else if(frameType == 0x20) {//802.11 data frame
+    
+
+  } 
+}
+
+void printMac(unsigned char *addr, char *name) {
+  int i;
+  printf(" %s: ",name);
+  for(i = 0;i<6;i++)
+    printf("%x:",addr[i]);
 
 }
