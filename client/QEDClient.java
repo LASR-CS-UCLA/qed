@@ -1,0 +1,324 @@
+package qed.client;
+
+import java.util.*;
+import java.net.*;
+
+import qed.iface.*;
+import qed.exam.*;
+
+/**
+ * Filler class until the QED Client is actually completed.
+ */
+
+public class QEDClient implements EventListener {
+
+   /** The default name for the properties file. */
+    private static final String DEFAULT_PROPERTIES_FILE = 
+	"QED.properties";
+
+   /** The list of properties read from the properties file */
+    private static Properties props;
+	private static String hostname;
+  /**
+   * This _MUST_ be implemented by whatever wants to receive the
+   * events from the EDTargetProcessor
+   *
+   * @param m is the message we receive with the event
+   */
+  public void handelEDEvent(EDMessage m)
+  {
+    try {
+      String modInfo = m.get();
+      System.out.println(modInfo);
+
+      // -- call off into other methods to query user
+      Thread.sleep(2000);
+
+      System.out.println("Accepting module");
+      m.set(EDMessage.ACCEPTMODULE);
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+
+
+  public static void main(String argv[]) throws Exception
+  {
+    if (argv.length == 0) {
+      System.out.println("usage: java EDTarget platform_string");
+      System.exit(-1);
+    }
+
+    QEDClient qedc = new QEDClient();
+    // argv is the platform string. see exam.conf ...
+    EDTarget ed = new EDTarget(argv[0]);
+    ed.addListener(qedc);
+    Thread thread = new Thread(ed);
+    thread.start();
+    thread.join();
+    // now just chill and wait for an event
+    
+  }
+
+
+ /**
+    * Returns the boolean value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to test.
+    * @param defaultValue The default value to return if the property is 
+    *                     not defined.
+    * @return If the property is defined, returns <code>true</code> iff the 
+    *         property value is "true", "1", or "yes" (case insensitive).
+    *         If the property is not defined, returns the value passed
+    *         as defaultValue.
+    */
+   public static boolean getBooleanProperty(String name, 
+                                            boolean defaultValue) {
+      if (props == null) {
+         return defaultValue;
+      }
+
+      String value = props.getProperty(name);
+      if (value == null) {
+         return defaultValue;
+      } else {
+         return (value.equalsIgnoreCase("true") || 
+                 value.equals("1") || 
+                 value.equalsIgnoreCase("yes"));
+      }
+   }
+
+   /**
+    * Returns the integer value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to fetch.
+    * @param defaultValue The default value to return if the property is 
+    *                     not defined.
+    * @return If the property is defined, it's integer value is returned.
+    *         If the property is not defined, the value passed
+    *         as defaultValue is returned.
+    */
+   public static int getIntProperty(String name, int defaultValue) {
+      if (props == null) {
+         return defaultValue;
+      }
+
+      String value = props.getProperty(name);
+      if (value == null) {
+         return defaultValue;
+      } else {
+         return Integer.parseInt(value);
+      }
+   }
+
+   /**
+    * Obtain the requested property which represents a filename.  If the
+    * result contains ${HOSTNAME}, this substring is replaced with the
+    * hostname of the local host prior to returning the result.
+    * @param name The name of the desired property
+    * @param defaultValue The default value to use if the property was not 
+    *                     specified.
+    * @return The value of the requested property, or the default value.
+    */
+   public static String getFilenameProperty(String name, String defaultValue) {
+      if (hostname == null) {
+         try {
+            hostname = InetAddress.getLocalHost().getHostName();
+         } catch (UnknownHostException e) {
+            throw new RuntimeException("Unexpected error: " + e);
+         }
+      }
+
+      return StringOps.replace(getProperty(name, defaultValue), 
+                               "${HOSTNAME}", hostname);
+   }
+
+   /**
+    * Returns the string value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to fetch.
+    * @return If the property is defined, it's value is returned.  If the
+    *         property is not defined, null is returned.
+    */
+   public static String getProperty(String name) {
+      if (props == null) {
+         return null;
+      }
+      return props.getProperty(name);
+   }
+
+   /**
+    * Returns the string value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to fetch.
+    * @param defaultValue The default value to return if the property is 
+    *                     not defined.
+    * @return If the property is defined, it's value is returned.
+    *         If the property is not defined, the value passed
+    *         as defaultValue is returned.
+    */
+   public static String getProperty(String name, String defaultValue) {
+      if (props == null) {
+         return null;
+      }
+      return props.getProperty(name, defaultValue);
+   }
+
+/**
+    * Reads the properties file into the <code>props</code> variable.
+    * If the file is not found or is inaccessible, no properties are loaded
+    * and no warning occurs.
+    * @param filename The name of the file to read the properties from.
+    * @return No return value.
+    */
+   private static void readPropertiesFile(String filename) {
+      /* if the user specified a null filename, don't read any properties */
+      if (filename.length() == 0) {
+         props = new Properties();
+         return;
+      }
+
+      /* read the properties file */
+      props = PropsLoader.readProps(filename, true);
+      if (props == null) {
+         props = new Properties();
+         // Verbosity is not set yet, so just go ahead and warn the user
+         System.err.println("Warning: error reading properties file");
+      }
+   }
+
+   /**
+    * Update the value of a property using the given string.  The string
+    * should either be the name of a property or in the form "propname=value".
+    * If only the name of a property is given (ie, no equals sign), then
+    * the value is set to "true".
+    * @param propString A string containing a property name or both a 
+    *                   property name and value.
+    */
+   private static void updateProperty(String propString) {
+      int index = propString.indexOf('=');
+
+      if (index == -1) {
+         props.put(propString, "true");
+      } else {
+         String property = propString.substring(0, index);
+         String value = propString.substring(index + 1, propString.length());
+         props.put(property, value);
+      }
+   }
+/**
+    * Determine the name of the file containing the application properties.
+    * If a filename is specified as an option on the command line, it will be
+    * returned, otherwise, the default file name will be returned.
+    * @param args The arguments passed to the application at startup.
+    * @return The name of the file containing the application properties
+    */
+   private String getPropsFilename(String[] args) {
+      String propsFilename = DEFAULT_PROPERTIES_FILE;
+
+      for (int i=0; i < args.length; i++) {
+         if (args[i].startsWith("-P")) {
+            propsFilename = args[i].substring(2,args[i].length());
+         }
+      }
+
+      return propsFilename;
+   }
+ /**
+    * Given the command line arguments, initialize the global data 
+    * structures, and start the required daemon threads.  In particular,
+    * the properites file is read, the verbosity and measurement levels
+    * are set, and threads are started to handle interception and planning
+    * services.
+    * @param args The command line arguments given to Conductor.
+    * @return No return value.
+    */
+   private void initialize(String[] args) {
+      int debugLevel = 0;
+      boolean measure = false;
+      boolean isEdgeNode = false;
+
+      readPropertiesFile(getPropsFilename(args));
+
+      /* look for options */
+      for (int i = 0; i < args.length ; i++) {
+	  
+      }
+
+      
+
+      if (debugLevel > 0) {
+         if (Debug.on) {
+            Debug.setLevel(debugLevel);
+            Debug.println("Verbosity level: " + debugLevel);
+         } else {
+            System.out.println("Debugging not enabled, verbosity not set!");
+         }
+      }
+
+      
+
+      /* Create the session table */
+      //SessionTable sessionTable = new SessionTable();
+
+      /* Initialize main components */
+      //Path.initialize(isEdgeNode);
+      //IOManager.initialize(sessionTable);
+      //SecurityCoordinator.initialize();
+
+      /* Get ready to handle planning paths */
+      //PlanCommMgr pcm = new PlanCommMgr(sessionTable);
+      //Path.setPlanCommMgr(pcm);
+
+      /* Get ready to monitor conditions */
+      //EnvMonitor envMonitor = EnvMonitor.createMonitor();
+      //ConductorIO.setEnvMonitor(envMonitor);
+      //Path.setEnvMonitor(envMonitor);
+
+      /* Start accepting streams from other Conductor nodes */
+      //ConductorServer.createAndStart();
+
+      /* If the user specified one or more ports, start intercepting */
+      /*
+	for (int i = 0; i < args.length ; i++) {
+         if (args[i].startsWith("-")) {   // it's an option, skip it
+            continue;
+         }
+
+         int port = ExternalInfo.getServicePort(args[i]);
+         if (port != -1) {
+	   Interceptor.createAndStart(port, sessionTable);
+         } else {
+            Debug.println(Debug.WARNING, "WARNING: unknown port " + args[i] +
+			  ", not intercepting");
+         }
+      }
+      */
+   }
+
+   /**
+    * Start conductor running.  Calls <code>initialize()</code> to get
+    * everything ready and then calls the Interface code to handle any
+    * command-line or graphics interface that might have been requested.
+    * @param args The command line arguments given to Conductor.
+    * @return No return value.
+    * @see FMG.Conductor.iface.Interface#createAndStart
+    */
+   void go(String[] args) {
+      try {
+         initialize(args);
+      } catch (Throwable e) {
+         e.printStackTrace();
+         System.exit(1);
+      }
+
+      if (Debug.on) {
+	  Debug.println("Ready for incoming connections");
+      }
+
+      Interface.createAndStart();
+   }
+
+
+}
