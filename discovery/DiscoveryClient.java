@@ -18,32 +18,34 @@ import qed.iface.*;
  * about them.
  */
 public class DiscoveryClient extends EventObject implements Runnable,  PacketListener {
-
-  // -1 := listen indefinitly
-  private static final int PACKET_COUNT = -1;
-  // port packets will be comming from
-  private static final String SRCPORT = "4999"; 
-  // the sepcific packets we are looking for
-
-  private static final String FILTER = "udp and ip broadcast and src port " + SRCPORT;
-  //private static final String FILTER = "udp or tcp";
-  private final String device;
-  private Vector listeners;
-  private Vector connectedNetworks;
-  private Hashtable spheres;
-	private Set justSpheres;
-  private long sphereTimeout = 600000; // 10 mins
-	private long sphereRenotification = 10000; // 10 seconds
-
-	private DiscoveryMessage disMsg = new DiscoveryMessage();
-
-  public DiscoveryClient(String _d) {
-    super(new Object());
-    device = _d;
-    spheres = new Hashtable();
-		justSpheres = spheres.keySet();
-    connectedNetworks = new Vector();
-    listeners = new Vector();
+    
+    // -1 := listen indefinitly
+    private static final int PACKET_COUNT = -1;
+    // port packets will be comming from
+    private static final String SRCPORT = "4999"; 
+    // the sepcific packets we are looking for
+    
+    private static final String FILTER = "udp and ip broadcast and src port " + SRCPORT;
+    //private static final String FILTER = "udp or tcp";
+    private final String device;
+    private Vector listeners;
+    private Vector connectedNetworks;
+    private Hashtable spheres;
+    private Set justSpheres;
+    private long sphereTimeout = 600000; // 10 mins
+    private long sphereRenotification = 10000; // 10 seconds
+    
+    private DiscoveryMessage disMsg = new DiscoveryMessage();
+    
+    private PacketCapture pc;
+    
+    public DiscoveryClient(String _d) {
+	super(new Object());
+	device = _d;
+	spheres = new Hashtable();
+	justSpheres = spheres.keySet();
+	connectedNetworks = new Vector();
+	listeners = new Vector();
   }
 
 
@@ -51,20 +53,20 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
    * Part of the Runnable interface. This will setup and start the
    * Discovery client listening for packets specified by FILTER.
    */
-  public void run() {
-    try {
-      PacketCapture pc = new PacketCapture();
-
-      System.out.println("Opening Device: " + device);
-      pc.open(device, true);
-
-      pc.setFilter(FILTER, true);
-
-      pc.addPacketListener(this);
-
-      pc.capture(PACKET_COUNT);
-
-    }
+    public void run() {
+	try {
+	    pc = new PacketCapture();
+	    
+	    System.out.println("Opening Device: " + device);
+	    pc.open(device, true);
+	    
+	    pc.setFilter(FILTER, true);
+	    
+	    pc.addPacketListener(this);
+	    
+	    pc.capture(PACKET_COUNT);
+	    
+	}
     catch (CaptureDeviceOpenException cdoE) {
       System.out.println("Invalid device name passed to Mognet.");
       System.out.println("Check device name and status.");
@@ -93,9 +95,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     UDPPacket udpP = (UDPPacket) packet;
     byte[] data = new byte[udpP.getUDPData().length];
     System.arraycopy( udpP.getUDPData(), 0, data, 0, data.length);
-    //System.out.println("");
-    //System.out.println("Packet: " + udpP.toColoredString(true));
-    //System.out.println("Data: " + new String(data) + ".");
+    System.out.println("");
+    System.out.println("Packet: " + udpP.toColoredString(true));
+    System.out.println("Data: " + new String(data) + ".");
 
     String sphere = new String(data);
     //    System.out.println("Data: " + sphere);
@@ -108,7 +110,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
       spheres.put(sphere,l);
       disMsg.set(new Vector(justSpheres));
       notifyListeners();
-      connectedNetworks = disMsg.get();
+      //connectedNetworks = disMsg.get();
     }
     else if ( !connectedNetworks.contains(sphere) &&
 	      (t - ((Long) spheres.get(sphere)).longValue() >= sphereRenotification))  {
@@ -116,7 +118,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
 	spheres.put(sphere,l);
 	disMsg.set(new Vector(justSpheres));
 	notifyListeners();
-	connectedNetworks = disMsg.get();
+	//connectedNetworks = disMsg.get();
     }
 
 
@@ -138,6 +140,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     catch (Exception e) {
 	e.printStackTrace();
     }
+
   }
 
 

@@ -87,7 +87,7 @@ public class SwingInterface extends Interface {
 
 	JScrollPane scrollPane = new JScrollPane();
 	scrollPane.getViewport().setView(sphereList);
-
+	
 	createTab("Spheres", scrollPane);
 	jpanel.add("Center",jtabs);
 	
