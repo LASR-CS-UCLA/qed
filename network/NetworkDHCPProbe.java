@@ -134,11 +134,16 @@ class Client extends Thread {
 			    System.out.println(bytesToString(messageIn.getYiaddr()));
 		    	break;
 			}
-	    	if(messageType[0] == 0)
+			else if(messageType[0] == 0)
 			{
 				System.out.println("FAILED to receive a reply");
 				break;
 			}
+			
+			else {
+			    System.out.println("Received message type " + messageType[0]); 
+			}
+		
 		}
 		} catch (Exception e) {}
     }
@@ -192,7 +197,7 @@ class Client extends Thread {
 		if (bindSocket.receive(messageIn)) {
 		    if (messageOut.getXid() == messageIn.getXid())
 		       sentinal = false;
-		    else 
+		    else
 			bindSocket.send(messageOut); 
 		}
 		else
@@ -204,6 +209,7 @@ class Client extends Thread {
         } catch (IOException e) {
             System.err.println("dhcpclient::SendDiscover:" + e);
         }  // end catch
+    
 	return messageIn;
 	    
     }

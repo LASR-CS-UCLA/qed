@@ -1,4 +1,4 @@
-JAVAC_OPTS = 
+JAVAC_OPTS = -g 
 CLASS_PATH=$(CLASSPATH)
 
 .SUFFIXES: .java .class

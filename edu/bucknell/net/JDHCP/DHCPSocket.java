@@ -1,5 +1,5 @@
 
-// 	$Id: DHCPSocket.java,v 1.2 2003/12/02 00:42:03 vrama Exp $	
+// 	$Id: DHCPSocket.java,v 1.3 2003/12/02 00:43:36 kfe Exp $	
 
 package edu.bucknell.net.JDHCP;
 
@@ -99,9 +99,8 @@ public class DHCPSocket extends DatagramSocket  {
 		new DatagramPacket(new byte[PACKET_SIZE], 
 				   PACKET_SIZE);
 	    //gSocket.
-		receive(incoming); // block on receive for SO_TIMEOUT
-
 	    outMessage.internalize(incoming.getData());
+	    System.out.println("internalized");
 	} catch (java.io.IOException e) {
 	    return false;
         }  // end catch    
