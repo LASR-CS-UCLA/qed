@@ -1,0 +1,33 @@
+
+
+
+Examiner -> Target (Prepare to be scaned!)
+  1 byte: 0x01
+
+Target -> Examiner (Here is my platform)
+  0x02  followed by
+	Null Terminated String
+
+Examiner -> Target (Do you have this module?)
+  0x04  followed by
+	size byte
+	dat siez of above byte
+   Files can be named as follows:
+            'ED' + above String + 'Target.class'
+            'ED' + above String + 'Examiner.class'
+   The file names are sorted in Directories
+
+Target -> Examiner (Module response)
+  1 byte: 0x06=pleasesend  0x07=donotsend
+
+IF NEED TO SEND MODULE
+Examiner -> Target
+  0x08  4 bytes: size of class sending
+  XXXXX bytes: previous 4 bytes say how many bytes the class is
+
+Target -> Examiner (Module accept response)
+  1 byte: 0x0A: modulerejected  0x0B: moduleaccepted
+
+Examiner -> Target (Keep going?)
+  1 byte: 0x0C: done 
+ 	OR 0x04.
