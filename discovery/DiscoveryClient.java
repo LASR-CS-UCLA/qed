@@ -9,7 +9,7 @@ import java.util.EventObject;
 import net.sourceforge.jpcap.net.*;
 import net.sourceforge.jpcap.capture.*;
 import qed.client.QEDClient;
-
+import qed.iface.CommandLineInterface;
 
 /**
  * The Discovery Client listens for spheres and tells the panapoly
@@ -22,8 +22,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
   // port packets will be comming from
   private static final String SRCPORT = "4999"; 
   // the sepcific packets we are looking for
-  private static final String FILTER = "udp and ip broadcast and src port " + SRCPORT;
 
+  private static final String FILTER = "udp and ip broadcast and src port " + SRCPORT;
+  //private static final String FILTER = "udp or tcp";
   private final String device;
   private Vector listeners;
   private Vector connectedNetworks;
@@ -214,7 +215,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
    */
   public void notifyListeners() {
     for (int i = 0; i < listeners.size(); i++) {
-			DiscoveryTest q = (DiscoveryTest) listeners.elementAt(i);
+			 CommandLineInterface q = (CommandLineInterface) listeners.elementAt(i);
 			//QEDClient q = (QEDClient) listeners.elementAt(i);
 			q.handleDiscoveryEvent(disMsg);
 			System.out.println("Sending DiscvoeryMessage");

@@ -22,13 +22,17 @@ public class QEDClient implements EventListener {
     private static Properties props;
 	private static String hostname;
 
-  /**
+    private Interface clientinterface;
+    
+    public static DiscoveryClient dc;
+    
+   /**
    * This _MUST_ be implemented by whatever wants to receive the
    * events from the EDTargetProcessor
    *
    * @param m is the message we receive with the event
    */
-  public void handelEDEvent(EDMessage m)
+  public void handleEDEvent(EDMessage m)
   {
     try {
       String modInfo = m.get();
@@ -38,6 +42,7 @@ public class QEDClient implements EventListener {
       //      Thread.sleep(2000);
 
       //      System.out.println("Accepting module");
+      System.out.println(EDMessage.ACCEPTMODULE);
       m.set(EDMessage.ACCEPTMODULE);
     }
     catch (Exception e) {
@@ -253,11 +258,12 @@ public class QEDClient implements EventListener {
       // argv is the platform string. see exam.conf ...
       EDTarget ed = new EDTarget(getProperty("Distribution"));
       ed.addListener(qedc);
-      Thread thread = new Thread(ed);
-      //try {
-	  thread.start();
-	  //thread.join();
-      //} catch (InterruptedException ie) {ie.printStackTrace();}
+      Thread edthread = new Thread(ed);
+      
+      edthread.start();
+      
+      dc =  new DiscoveryClient(getProperty("NetworkDevice"));
+      dc.setSphereTimeout(600000);
       
    }
 
@@ -280,8 +286,10 @@ public class QEDClient implements EventListener {
       if (Debug.on) {
 	  Debug.println("Ready for incoming connections");
       }
-
+      
+      
       Interface.createAndStart();
+
       // now just chill and wait for an event
    }
 

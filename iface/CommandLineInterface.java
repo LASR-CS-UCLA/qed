@@ -35,10 +35,13 @@
 package qed.iface;
 
 import java.io.*;
+import java.util.*;
 
 import qed.*;
+import qed.client.*;
+import qed.discovery.*;
 
-public class CommandLineInterface extends Interface {
+public class CommandLineInterface extends Interface implements EventListener {
    protected BufferedReader in;
    protected PrintStream out;
 
@@ -54,20 +57,59 @@ public class CommandLineInterface extends Interface {
 
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
-      //if (Debug.on) {
-      //   myThread.setName("CommandLineInterface");
-      //}
+      QEDClient.dc.addDiscoveryListener(this);
+      Thread discoveryThread = new Thread(QEDClient.dc);
+      discoveryThread.start();
    }
 
-   protected void runInterface() {
+    
+    protected Interface runInterface() {
       setupThread(Thread.currentThread());
-	try {
-	while(true) {
-	out.print("QED-Client> ");
-	out.flush();
-	String s = in.readLine();
-        if (s.equals("shutdown")) System.exit(0);
-	}
-	} catch(Exception e){e.printStackTrace();}		
-   }
+      try {
+	  while(true) {
+	      out.print("QED-Client> ");
+	      out.flush();
+	      String s = in.readLine();
+	      if (s.equals("shutdown")) System.exit(0);
+	      
+	      else if (s.equals("threads")) {
+		  
+		  Thread[] tarray = new Thread[100];
+		  int numThreads = Thread.enumerate(tarray);
+		  
+		  for (int i=0; i<numThreads; i++) {
+		      out.println(">>>>> " + tarray[i].toString());
+		  }
+	      }
+	 } 
+	  
+      } catch(Exception e){e.printStackTrace();}		
+    return this; 
+    }
+    public void handleDiscoveryEvent(DiscoveryMessage dm)
+        {
+                try {
+                        Vector allSeenSpheres = dm.get();
+                        //
+                        // Update local info about what networks are available
+                        // currently.
+                        //
+                        for (int i = 0; i < allSeenSpheres.size(); i++) {
+                            out.println("QEDClient available network: " +                                                                                
+                                               allSeenSpheres.elementAt(i));
+                        }
+                        //
+                        // Set which networks we are connected to... probably get this
+                        // from some local information somewhere
+                        //
+                        Vector v = new Vector();
+                        v.add("panapoly:MYUUIDGOESHERE"); // fake connection
+                        dm.set(v);
+                }
+                catch (Exception e) {
+                        e.printStackTrace();
+                }
+        }
+
+
 }

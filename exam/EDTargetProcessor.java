@@ -426,7 +426,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
   protected void notifyListeners() {
     for (int i=0; i < listeners.size(); i++) {
       QEDClient el = (QEDClient) listeners.elementAt(i);
-      el.handelEDEvent(edm);
+      el.handleEDEvent(edm);
       //      System.out.println("sending event");
     }
   }
