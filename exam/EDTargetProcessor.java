@@ -196,8 +196,8 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	
 	String result;
 	if (acceptmodule) {
-	  System.out.println(EDConsts.rModuleAccept + " Request Acepted, running " + modName + ":");
-	  writeOut(EDConsts.rModuleAccept + " Request Acepted\n");
+	  System.out.println(EDConsts.rModuleAccept + " Request Accepted, running " + modName + ":");
+	  writeOut(EDConsts.rModuleAccept + " Request Accepted\n");
 	  long st = System.currentTimeMillis();
 	  result = m.start(is,os,modArgs); // run the module
 	  long fin = System.currentTimeMillis();
