@@ -18,6 +18,7 @@ public class NetworkDHCPProbe extends Thread
 	String Essid[];
 	String Mode[];
 	int numNetworks;
+	int tries;
 
 	static {
 		try {
@@ -27,7 +28,7 @@ public class NetworkDHCPProbe extends Thread
 
 	private native String getHwAddr(String iface);
 
-	public NetworkDHCPProbe(String iface, String essid[], String mode[], int numNets)
+	public NetworkDHCPProbe(String iface, String essid[], String mode[], int numNets, int tr)
 	throws Exception
 	{
 		Iface = iface;
@@ -38,6 +39,7 @@ public class NetworkDHCPProbe extends Thread
 		Essid = essid;
 		Mode = mode;
 		numNetworks = numNets;
+		tries = tr;
 		//System.out.println(iface+":"+essid[0] + ":"+mode[0]);
 	}
 
@@ -48,14 +50,15 @@ public class NetworkDHCPProbe extends Thread
 		(rt.exec("/sbin/iptables -t nat -F")).waitFor();
 		(rt.exec("/sbin/iptables -t nat -A PREROUTING -j DNAT -p udp --sport " + Integer.toString(DHCPMessage.SERVER_PORT) + " --dport " + Integer.toString(DHCPMessage.CLIENT_PORT) + " --to-destination 255.255.255.255:"+Integer.toString(DHCPMessage.CLIENT_PORT))).waitFor();
 		WirelessConfig wconf = new WirelessConfig(Iface);
-		wconf.setMonitor(false);
+		//wconf.setMonitor(false);
 		for(int i=0; i<numNetworks; i++)
 		{
 			try{
 			wconf.setESSID(Essid[i]);
 			wconf.setMode((Mode[i].equals("ad-hoc") ? 1:0));
+			//System.out.println(Iface+":"+Essid[i] + ":"+Mode[i]);
 			DHCPSocket mySocket = new DHCPSocket(DHCPMessage.CLIENT_PORT);
-        		Client x = new Client(mySocket, Hwaddr);
+        		Client x = new Client(mySocket, Hwaddr,tries);
 			x.start();
 			while(x.isAlive()) {}
 			mySocket.close();
@@ -92,13 +95,14 @@ class Client extends Thread {
     static final int T1_TIME = 58;
     static final int T2_TIME = 59;
 
-	static final int MAX_TRIES = 10;
+    int MAX_TRIES = 10;
 
     //----------------------------------------------------------------
     // Constructor for Client class
     //----------------------------------------------------------------
 
-    public Client(DHCPSocket inSocket, String inHwaddr) {
+    public Client(DHCPSocket inSocket, String inHwaddr, int tries) {
+    	MAX_TRIES = tries;
 	bindSocket = inSocket;
 	hwaddr = ChaddrToByte(inHwaddr); 
 	this.setName(inHwaddr);   // set thread name 

@@ -81,7 +81,7 @@ public class SwingInterface extends Interface {
 				essid[0] = nw.networkName();
 				mode[0] = nw.networkMode();
 				try{
-				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice"),essid,mode,1);
+				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,1,3);
 				ndhcp.start();
 				} catch (Exception ex) {}
 			  }
@@ -172,9 +172,21 @@ public class SwingInterface extends Interface {
 		  sphereList.setListData(sphereMgr.getLocalSpheres());
 	      }
 	      
-	      else if (s.equals("rama")) {
-	      out.println("Hello there");
+	      else if (s.equals("dhprobe")) {
+		  Vector locals = sphereMgr.getLocalSpheres();
+		  String[] essid = new String[locals.size()];
+		  String[] mode = new String[locals.size()];
+		  for(int i=0;i<locals.size();i++)
+		  {
+		  	Network nw = (Network) sphereMgr.getLocalSpheres().elementAt(i);
+		  	essid[i] = nw.networkName();
+		  	mode[i] = nw.networkMode();
 		  }
+		  try{
+		  NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,locals.size(),1);
+		  ndhcp.start();
+		  } catch (Exception ex) {}
+	      }
 	      
 	 } 
 	  
