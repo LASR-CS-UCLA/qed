@@ -48,6 +48,8 @@ public class Sphere extends HashMap implements Runnable {
     public void registerLocalService() { }; //Service newservice);  
      //register a local service
     
+    
+
     //a new sphere is joining us
     public void addParent(SphereHandle parent) { 
 	parents.add(parent);
@@ -133,10 +135,23 @@ public class Sphere extends HashMap implements Runnable {
     }
 
 
+/************************************************************************
+ ** Event Registration and Notification **
+ ************************************************************************
+ **/
+	
+
+    //register an external event handler
+    public void registerListener(int eventtype, int frequency, SphereHandle sh, SphereEventListener listener) {
+	
+    }
+
+
+
+    //notify listeners who have registered to hear a given
+    //event
     public void notifyListeners(SphereEvent event) {
-	//
-
-
+	
     }
 
     

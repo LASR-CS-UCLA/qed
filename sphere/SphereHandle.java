@@ -26,13 +26,14 @@ public class SphereHandle implements Serializable{
 	queuedevents.add(event);
     }
     
-    //Do we have any current queued evens?
+    //Do we have any current queued events?
     boolean hasQueuedEvents() {
 	return !queuedevents.isEmpty();
     }
 
     //Attempt to deliver event. If we can't, queue it for later
     //delivery.
+
     public void deliverEvent(SphereEvent event, Sphere caller) {
 	try {
 	    sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
@@ -45,7 +46,17 @@ public class SphereHandle implements Serializable{
    
     //Sphere s asserts that it wants to join the sphere this handle
     //represents.
+
     public void join (Sphere s) {  //Join this sphere
+	s.registerListener(SphereEvent.CONFIRM_JOIN_EVENT, SphereEvent.ONCE, this, new SphereEventListener() {   
+		public void eventReceived(SphereHandle sh, SphereEvent e) {
+		    
+		    
+		    
+		}
+		
+		
+	    });
 	state.setBoolKey(SphereState.JoinKey,true);
 	deliverEvent(new SphereJoinEvent(s.getHandle()),s);
     }
