@@ -171,10 +171,9 @@ public class SwingInterface extends Interface {
 	      }
 	      
 	      else if (s.equals("clear")) {
-		  synchronized(sphereList) {
 		  sphereMgr.clearLocalSpheres();
 		  sphereList.setListData(sphereMgr.getLocalSpheres());
-		  }
+		  
 	      }
 	      
 	      else if (s.equals("dhprobe")) {
@@ -263,7 +262,8 @@ class SetSphereListData implements Runnable {
     }
 
     public void run() {
-	sphereList.setListData(sphereMgr.getLocalSpheres());
+	Vector foo = (Vector) (sphereMgr.getLocalSpheres().clone());
+	sphereList.setListData(foo);
     }
 
 }

@@ -33,7 +33,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     private Set justSpheres;
     private SphereManager sphereMgr;
     
-    private long sphereTimeout = 10000; // 10 seconds
+    private long sphereTimeout = 5000;
     private long sphereRenotification = 10000; // 10 seconds
     
     private DiscoveryMessage disMsg = new DiscoveryMessage();
@@ -282,18 +282,18 @@ public Network processPacket(RawPacket packet)
 				data[1]=new String(srcMac);
 				//				System.out.println(ViewBytes.viewBytes(frame,16));
 				if(frame.length>302) {
-				    ViewBytes.viewBytes(network,16);
 				    if(network[240]==53 && network[241]==1 && network[242] == 2) {
 					sphereMgr.setDHCPSphere(srcMac);
 				    }
+				    //				    else if(network[240] == 53) System.out.println(network[240]+":"+network[241]+":"+network[242]);
 				}
 
 				if(((String)data[3]).matches(".*QED.*")) {
 				    System.out.println(packet.getDroplen());
 				    System.out.println(frame.length);
 				    System.out.println("Found QED net.");
-				    System.out.println(((String) data[3]).length() - ((String)data[3]).indexOf("QED"));
-			            System.out.println(ViewBytes.viewBytes(frame,16));		
+				    //System.out.println(((String) data[3]).length() - ((String)data[3]).indexOf("QED"));
+			            //System.out.println(ViewBytes.viewBytes(frame,16));		
 		}
 				//if(((String)data[3]).matches(".*QED.*"))
 				//  return (new Network(0,new String((String) data[3] + (String) data[2])));
