@@ -10,8 +10,6 @@ import java.util.*;
  * File: The list of package names and build dates
  *
  */
-
-
 public class EDPackageTarget extends EDModule {
 
   // module return constants

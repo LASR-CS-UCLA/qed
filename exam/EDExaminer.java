@@ -102,7 +102,6 @@ public class EDExaminer implements Runnable {
 	if (!sendModule(platform, cme.getName())) {
 	  System.out.println("Module " + cme.getName() + " not sent correctly... moving on");
 
-	  // is this wrong?
 	  if (li.hasNext()) {
 	    cme = (ConfModuleEntry)li.next();
 	  }
@@ -148,7 +147,6 @@ public class EDExaminer implements Runnable {
 	}
       }	    
       writeOut(cQUIT + "\n");
-      // sock.close();
     }
     catch (Exception e) {
       e.printStackTrace();
@@ -175,51 +173,35 @@ public class EDExaminer implements Runnable {
     writeOut(cVRFY + " " + module + " " + modHash + "\n");
     
     String line = is.readLine();
-    if (line.startsWith(rSendYes)) {
-
-      // send module
-      int resend = sendRetry;
-
-      while (resend != 0) {
-	System.out.print(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
-	writeOut(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
-//	is.read(new byte[1]);
-	os.flush();
-//	Thread.sleep(3000);	
-	os.write(modBytes);
-//	for (int i =0; i < modBytes.length; i++) {
-//		System.out.println("sending byte " + i + " as " + modBytes[i]);
-//		os.write(modBytes,i,1);
-//	}
-	//os.write(modBytes, 0, modBytes.length );
-	os.flush();
-	
-	line = is.readLine();
-	if (line.startsWith(rReceiveOK)) {
-	  System.out.println(line);
-	  return true;
-	}
-	else if (line.startsWith(rReceiveFailed)) {
-	  System.out.println(line + " retrying send " + resend + " more times");
-	  resend--;
-	  if (resend == 0) 
-	    return false;
-	}
-	else {
-	  throw new Exception ("Invalid return 3xx");
-	}
-      }
-
-    }
-    else if (!line.startsWith(rSendNo)) {
+    if (line.startsWith(rSendNo)) {
+      return true;
+    } 
+    else if (!line.startsWith(rSendYes)) {
       throw new Exception ("Invalid return 2xx");
     }
-    return true;
+
+    System.out.print(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+    writeOut(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+    os.write(modBytes);
+    
+    line = is.readLine();
+    if (line.startsWith(rReceiveOK)) {
+      System.out.println(line);
+      return true;
+    }
+    else if (line.startsWith(rReceiveFailed)) {
+      System.out.println(line + " -- send failed");
+      return false;
+    }
+    else {
+      throw new Exception ("Invalid return 3xx");
+    }
 
   }
+  
 
-
-    /** runModule() instructs the remote computer to load the
+    /** 
+     * runModule() instructs the remote computer to load the
      * specified module and loads the corresponding module locally,
      * running the start() method with the specified arguments.
      *
@@ -278,9 +260,6 @@ public class EDExaminer implements Runnable {
    * @return byte[] the raw module bytes
    */
   private byte[] getModBytes(String platform, String modName, boolean target) throws Exception {
-  
-    // first read in the file
- 
     File modFile;
     try {
       if (target) {
@@ -336,12 +315,15 @@ public class EDExaminer implements Runnable {
 
       char first = hits.charAt(j / 16);
       char second = hits.charAt(j % 16);
+
       result += first;
       result += second;
-
     }
     return result;
   }
+
+
+
 
 
   public static void main(String Argv[]) throws Exception {
@@ -360,11 +342,13 @@ public class EDExaminer implements Runnable {
   }
   
 
-    /** loadConfig() loads configuration data from exam.conf into
-     * configuration structures to be queried when a target connects.
-     */
+
+
+  /** loadConfig() loads configuration data from exam.conf into
+   * configuration structures to be queried when a target connects.
+   */
   public void loadConfig() throws Exception {
-      //    File configFile = new File(CONFNAME);
+    //    File configFile = new File(CONFNAME);
     FileReader fReader = new FileReader(CONFNAME);
     BufferedReader fBuf = new BufferedReader(fReader);
     
@@ -411,9 +395,9 @@ public class EDExaminer implements Runnable {
   }
 
 
-    /** ConfPlatformList holds a list of ConfPlatformEntries and is
-     * keyed by platform name
-     */
+  /** ConfPlatformList holds a list of ConfPlatformEntries and is
+   * keyed by platform name
+   */
   private class ConfPlatformList extends LinkedList {
     public ConfPlatformEntry findEntry(String tag) {
       ListIterator li = listIterator(0);
@@ -436,9 +420,9 @@ public class EDExaminer implements Runnable {
     }
   }
   
-      /** ConfPlatformEntry holds a list of modules and their
-       * arguments and is keyed by module name
-       */
+  /** ConfPlatformEntry holds a list of modules and their
+   * arguments and is keyed by module name
+   */
   private class ConfPlatformEntry extends LinkedList {
     private String platform;
     
@@ -464,9 +448,9 @@ public class EDExaminer implements Runnable {
   }
   
 
-    /** ConfModuleEntry holds a name and argument for a module entry
-     * in a ConfPlatformEntry
-     */
+  /** ConfModuleEntry holds a name and argument for a module entry
+   * in a ConfPlatformEntry
+   */
   private class ConfModuleEntry {
     private String name;
     private String args;

@@ -16,6 +16,7 @@ public class RpmUpdateExaminer extends EDModule {
   private static final String mExecute = "EXEC";
   private static final String mError = "MERR";
 
+  // module comm constants
   private static final String sendingFile = "FILE";
   private static final String updatedOK = "UPOK";
   private static final String doneSending = "DONE";
@@ -24,6 +25,7 @@ public class RpmUpdateExaminer extends EDModule {
   private EDInputStream is;
   private HashMap fileNameHM;
   private String updateDir;
+
 
   public String start(EDInputStream _is, OutputStream _os, String args) {
     
@@ -36,22 +38,22 @@ public class RpmUpdateExaminer extends EDModule {
     fileNameHM = new HashMap();
     String rpmFileInfo = new String(getFileBytes(argsST.nextToken()));
     StringTokenizer rpmFileST = new StringTokenizer(rpmFileInfo, "| \n");
-    updateDir = rpmFileST.nextToken();
+    updateDir = rpmFileST.nextToken(); // get the location of the packages
     while (rpmFileST.hasMoreTokens()) {
       String name = rpmFileST.nextToken();
       rpmFileST.nextToken(); // toss out the build date
       fileNameHM.put(name, rpmFileST.nextToken());
     }
 
-    // begin the send process
+    // send the files
     while (argsST.hasMoreTokens()) {
 	sendRPM(argsST.nextToken());
     }
 
-
+    // let the target know we are done
     try {
       writeOut(doneSending + "\n");
-      String response = is.readLine();
+      String response = is.readLine(); 
       if(!response.startsWith(updatedOK)) {
 	System.out.println(mError + " " + response);
 	return mError + " " + response;
@@ -65,7 +67,13 @@ public class RpmUpdateExaminer extends EDModule {
 			     
   }
 
-  
+
+  /**
+   * Opens the sepcified file, and returns the bytes of the file
+   *
+   * @param f the file to open
+   * @returns byte[] containing the bytes ofthe file
+   */
   private byte[] getFileBytes(String f) {
     try {
       File pFile = new File(f);
@@ -79,13 +87,18 @@ public class RpmUpdateExaminer extends EDModule {
     catch (Exception e) {
       e.printStackTrace();
       System.out.println("Error reading file from disk");
+      return new byte[0];
     }
-    return new byte[0];
   }  
   
   
-  
+  /**
+   * Sends the rpm.
+   *
+   * @param rpmNAme the rpm we want to send
+   */
   private void sendRPM(String rpmName) {
+    // look up the full filename
     String rpmFileName = (String) fileNameHM.get(rpmName);
     System.out.println("sending: " + updateDir + "/" + rpmFileName);
     byte[] rpmBytes = getFileBytes(updateDir + "/" +  rpmFileName);
@@ -101,6 +114,13 @@ public class RpmUpdateExaminer extends EDModule {
     }
   }
 
+  /**
+   * write a string into the output stream. This is here so the code
+   * looks cleaner.
+   *
+   * @param s the string we want to send
+   * @throws IOException is there is an I/O error
+   */
   private final void writeOut(String s) throws IOException {
     os.write(s.getBytes());
   }
@@ -109,11 +129,6 @@ public class RpmUpdateExaminer extends EDModule {
   public String getInfo() {
     return "This will update the packages that the EDPackage module has found to be out of date";
   }
-
-
-
-
-
 
 
 }

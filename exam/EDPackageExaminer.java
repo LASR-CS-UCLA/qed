@@ -10,8 +10,6 @@ import java.util.*;
  * File: The list of package names and build dates
  *
  */
-
-
 public class EDPackageExaminer extends EDModule {
 
   // module return constants
@@ -30,7 +28,6 @@ public class EDPackageExaminer extends EDModule {
   private static final String targetUptoDate = "UP2D";
   private static final String targetOutofDate = "OUTD";
 
-  private static final int sendRetry = 1;
 
   OutputStream os;
   EDInputStream is;
@@ -86,19 +83,19 @@ public class EDPackageExaminer extends EDModule {
       fs.read(fileBytes);
       fs.close();
 
-      // send the info
+      // send all the package info
       sendAllInfo(fileBytes);
-      // get response
-      String response = is.readLine();
-      System.out.println(response);
-      if (response.equals(modID + " " + targetUptoDate)) {
-	//	System.out.println(mContinue + " Target Packages are up to date");
+
+      // get the comparison results
+      String result = is.readLine();
+      System.out.println(result);
+      if (result.equals(modID + " " + targetUptoDate)) {
 	return mContinue + " Target Packages are up to date";
       }
       else {
-	response = is.readLine();
-	System.out.println(mExecute + " Null " + response);
-	return mExecute + " RpmUpdate " + packageFile + " " + response;
+	result = is.readLine();
+	System.out.println(mExecute + " Null " + result);
+	return mExecute + " RpmUpdate " + packageFile + " " + result;
       }
     }
     catch (Exception e) {
@@ -117,19 +114,13 @@ public class EDPackageExaminer extends EDModule {
    * @param fileBytes the bytes to be sent
    */
   private void sendAllInfo(byte[] fileBytes) throws Exception {
-    String response = "";
-    int retry = sendRetry; // DO WE NEED THE sendRetry stuff?!?!?
-    while (!(response.startsWith(modID + " " + gotAllOK) || retry == 0)) {
-      writeOut(modID + " " + sendingAll + " " + fileBytes.length + "\n");
-      os.write(fileBytes);
-      response = is.readLine();
-      retry--;
-    }
+    writeOut(modID + " " + sendingAll + " " + fileBytes.length + "\n");
+    os.write(fileBytes);
+    String response = is.readLine();
     System.out.println(response);
-    //      if (retry == 0) {
-    //	System.out.println(mError + " Target error receiving All package info");
-    //	return mError + " Target error receiving All package info";
-    //      }
+    if (!response.startsWith(modID + " " + gotAllOK)) {
+      throw new Exception("Error sending all package info");
+    }
   }
 
 
@@ -155,7 +146,6 @@ public class EDPackageExaminer extends EDModule {
       // do everything
       String outdatedPackages = doCompare(sendPackageNames(getPackageInfo(f)));
       
-
       if (outdatedPackages.equals("")) {
 	writeOut(modID + " " + targetUptoDate + "\n");
 	return mContinue + " Target is up todate!";
@@ -187,18 +177,17 @@ public class EDPackageExaminer extends EDModule {
     examHM = new HashMap();
     String sendPackage = "";
 
-    // toss out the first line, which contains where the updates are
+    // toss out the first line
     st.nextToken();
 
-    // first get all the names and stuff into a data structure
+    // get all the names and build dates into a data structure
     while (st.hasMoreTokens()) {
       String name = st.nextToken();
       sendPackage += name + " ";
       examHM.put(name, new Integer(st.nextToken()));
-      // remove the full file name
-      st.nextToken();
+      st.nextToken(); // remove the full file name
     }
-        System.out.println("Sending: " + sendPackage);
+    System.out.println("Sending: " + sendPackage);
 
     // now send the names and wait for response
     writeOut(modID + " " + sendingNames + "\n");
@@ -221,7 +210,6 @@ public class EDPackageExaminer extends EDModule {
    * @return String the packages which are outdated on the Target
    */
   private String doCompare(String tpi) {
-    //    System.out.println("Got following from target: " + tpi);
     
     StringTokenizer st = new StringTokenizer(tpi, "| \n");
     String outdatedPackages = "";
@@ -240,9 +228,7 @@ public class EDPackageExaminer extends EDModule {
       }
     }
 
-    //    System.out.println("Target has these outdated pacakges " + outdatedPackages);
     return outdatedPackages;
-
   }
 
 

@@ -14,6 +14,7 @@ public class RpmUpdateTarget extends EDModule {
   private static final String mExecute = "EXEC";
   private static final String mError = "MERR";
 
+  // module comm constants
   private static final String sendingFile = "FILE";
   private static final String updatedOK = "UPOK";
   private static final String doneSending = "DONE";
@@ -28,6 +29,7 @@ public class RpmUpdateTarget extends EDModule {
     is = _is;
     os = _os;
 
+    // check for the tempdir to store the rpms
     try {
       File tempdir = new File(tmpRpmDir);
       if (!tempdir.exists()) {
@@ -39,20 +41,18 @@ public class RpmUpdateTarget extends EDModule {
       return mError + " Error creating temp directory for download";
     }
 
+
+    // get the rpms
     try {
       String line = is.readLine();
       while (!line.startsWith(doneSending)) {
 	System.out.println(line);
 	StringTokenizer st = new StringTokenizer(line);
-	if(!line.startsWith(sendingFile) || st.countTokens() < 3) {
+	if(!st.nextToken().equals(sendingFile) || st.countTokens() < 2) {
 	  System.out.println("Error in file sending protocol");
 	  continue;
 	}
-	else {
-	  st.nextToken();
-	  //	  getRpm(filename, length);
-	  getRpm(st.nextToken(), Integer.valueOf(st.nextToken()).intValue());
-	}
+	getRpm(st.nextToken(), Integer.valueOf(st.nextToken()).intValue());
 	line = is.readLine();
       }
     }
@@ -62,10 +62,12 @@ public class RpmUpdateTarget extends EDModule {
       return mError;
     }
       
+
     // run the rpm command
     System.out.println("Running update ... ");
     String updateResult = doUpdate();
     System.out.println("updateResult is : " + updateResult);
+
 
     // send back ok
     try {
@@ -73,10 +75,9 @@ public class RpmUpdateTarget extends EDModule {
 	writeOut(updatedOK + "\n");
       }
       else {
-	while (updateResult.indexOf('\n') != -1) {
-	  updateResult.replace('\n',' ');
-	}
 	writeOut("Update module error " + updateResult + "\n");
+	System.out.println("Update module error " + updateResult + "\n");
+	return mError + " " + "Update module error " + updateResult;
       }
       
       // delete everything
@@ -96,6 +97,11 @@ public class RpmUpdateTarget extends EDModule {
   }
   
     
+  /**
+   * Runs the rpm updated command on all the received rpms.
+   *
+   * @returns String the output of the rpm update command (if any)
+   */
   private String doUpdate() {
     try {
       Runtime rt = Runtime.getRuntime();
@@ -105,7 +111,7 @@ public class RpmUpdateTarget extends EDModule {
       String returnResult =  "";
       String input = in.readLine();
       while(input != null) {
-	returnResult += input;
+	returnResult += input + " ";
 	input = in.readLine();
       }
       in.close();
@@ -117,7 +123,15 @@ public class RpmUpdateTarget extends EDModule {
     }
   }
   
-  private void getRpm(String rpmFileName, int length) throws Exception {
+  /**
+   * Get the rpm from the inputstream.
+   *
+   * @param rpmFileName the name of the file to save the data as
+   * @param length the number of bytes to get out of the inputstream
+   *
+   * @throws IOException if there is an I/O error
+   */
+  private void getRpm(String rpmFileName, int length) throws IOException {
     FileOutputStream rpmFileOut = new FileOutputStream(new File(tmpRpmDir + rpmFileName));
     byte[] rpmBytes = new byte[length];
     int readBytes = 0;
@@ -128,7 +142,13 @@ public class RpmUpdateTarget extends EDModule {
     rpmFileOut.close();
   }
   
-  
+  /**
+   * write a string into the output stream. This is here so the code
+   * looks cleaner.
+   *
+   * @param s the string we want to send
+   * @throws IOException is there is an I/O error
+   */  
   private final void writeOut(String s) throws IOException {
     os.write(s.getBytes());
   }
