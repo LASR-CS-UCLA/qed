@@ -2,6 +2,7 @@ package qed.sphere;
 
 import java.net.*;
 import java.util.*;
+import java.io.*;
 
 import qed.discovery.*;
 import qed.network.*;
@@ -10,8 +11,8 @@ import qed.network.*;
 public class Sphere extends HashMap implements Runnable {
 
     
-    static public int EXT_INCOMING_PORT = 2010;
-    static public int INT_INCOMING_PORT = 2011;
+    static final public int EXT_INCOMING_PORT = 2010;
+
     boolean physical = false; //do we represent a physical area or grouping?
     
     String myname; //local identifier
@@ -19,9 +20,9 @@ public class Sphere extends HashMap implements Runnable {
     //Attribute []attrs; //local attributes--structured XML?
     //Service []svcs; //services we can extend to other spheres
     
-    Sphere children[]; //my immediate children
-    Sphere parents[];  //my parents
-    Sphere peers[];    //other spheres with whom I have an active relationship
+    SphereHandle children[]; //my immediate children
+    SphereHandle parents[];  //my parents
+    SphereHandle peers[];    //other spheres with whom I have an active relationship
     
     //ConnectionGraph
     
@@ -93,11 +94,10 @@ public class Sphere extends HashMap implements Runnable {
     public void run() {
 	System.out.println("Sphere running");
 	
-	//Open a server socket and wait for incoming connections
+	//Start a sphere manager
 	
 	try {
-	    (new ExtSphereMgr()).start();
-	    (new IntSphereMgr()).start();
+	    (new ExtSphereMgr(this)).start();
 	}
 	
 	catch(Exception e) {
@@ -133,6 +133,11 @@ to sphere B and sphere B accepts.
 class ExtSphereMgr extends Thread {
     
     private ServerSocket extSrvSock = null;
+    private Sphere localSphere = null;
+    
+    public ExtSphereMgr(Sphere local) { 
+	localSphere = local; //get a handle back to the local sphere
+    }
     
     public void run() {
 	System.out.println("ExtSphereMgr running");
@@ -143,7 +148,7 @@ class ExtSphereMgr extends Thread {
 	    extSrvSock = new ServerSocket(Sphere.EXT_INCOMING_PORT);
 	    while(true) {
 		Socket connection = extSrvSock.accept();
-	    (new Worker(connection)).start();
+	    (new SphereCommMgr(connection)).start();
 	    }
 	}
 	
@@ -170,57 +175,22 @@ class ExtSphereMgr extends Thread {
 }
 
 
-class IntSphereMgr extends Thread {
-    private ServerSocket intSrvSock = null;
-    public void run() {
-	System.out.println("IntSphereMgr running");
-	
-	//Open a server socket and wait for incoming connections
-	
-	try {
-	    intSrvSock = new ServerSocket(Sphere.INT_INCOMING_PORT);
-	    while(true) {
-		Socket connection = intSrvSock.accept();
-		(new Worker(connection)).start();
-	    }
-	}
-	
-	catch(Exception e) {
-	    e.printStackTrace();
-	}
-	
-	
-    }
-    
-    protected void finalize() {
-	if (intSrvSock != null) {
-	    try {
-		System.out.println("Closing server socket.");
-		intSrvSock.close();
-	    } catch (Exception e) {
-		e.printStackTrace();
-	    }
-            intSrvSock = null;
-	}
-	
-    }
-    
-    
-}
-
-class Worker extends Thread {
+class SphereCommMgr extends Thread {
     Socket sock = null;
-	Worker(Socket s) {
+    SphereEvent event = null;
+    SphereCommMgr(Socket s) {
 	    sock = s;
 	}
     
     public void run() {
 	try {
-	    
-	    sock.close();
+	    ObjectInputStream ois = new ObjectInputStream(sock.getInputStream());
+	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
+	    event = (SphereEvent) ois.readObject();
 	}
+	
 	catch (Exception e) {
-	    e.printStackTrace();
+	    System.out.println("SphereCommMgr: I/O Exception");
 	}
     }
     
