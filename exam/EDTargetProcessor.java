@@ -106,8 +106,8 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	 
     line = is.readLine();
     
-    while (line != null) {
-      System.out.println(line);
+    while (line.length() > 0) {
+	System.out.println(line);
       strTok = new StringTokenizer(line, " ");
       if (!strTok.hasMoreTokens()) {
 	line = is.readLine();
@@ -224,7 +224,6 @@ public class EDTargetProcessor extends EventObject implements Runnable {
       }
       
       line = is.readLine();
-      
     }
     
   }

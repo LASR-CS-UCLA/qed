@@ -48,13 +48,15 @@ public class EDInputStream {
   public String readLine() throws IOException {
     byte[] result = new byte[5000];
     byte[] b = new byte[1];
-    int i = 0;
-    while (is.read(b) > 0) {
-      if ((char) b[0] == '\n') {
-	break;
-      }
-      result[i] = b[0];
-      i++;
+    int i = 0, x;
+    while ((x = is.read(b)) >= 0) {
+ 	if (x != 0) {
+ 		if ((char) b[0] == '\n') {
+			break;
+      		}
+      		result[i] = b[0];
+      		i++;
+      	}
     }
     return new String(result,0,i);
   }
