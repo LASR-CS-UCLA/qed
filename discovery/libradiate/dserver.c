@@ -8,7 +8,6 @@ int main(int argc, char **argv) {
   u_char *ip_packet, *payload;
   u_long ip_packet_s, payload_s;
   char err_buf[LIBNET_ERRBUF_SIZE];
-  //  char* bssid, dm, sm;
 
   printf("Dserver [QED Test code]\n");
 
@@ -30,8 +29,8 @@ int main(int argc, char **argv) {
   /* set the BSSID */
   /* !!!!!!!!!!! convert to hex! or is this good the way it is? */
   
-  unused = 7;
-  dp->bssid = libnet_hex_aton("0000000", &unused);
+  unused = 17;
+  dp->bssid = libnet_hex_aton("ff:ff:ff:ff:ff:ff", &unused);
 
   /* set the destination IP */
   if (!(dp->dst_ip = libnet_name2addr4(dp->l, "131.179.188.1",
@@ -41,8 +40,8 @@ int main(int argc, char **argv) {
   }
 
   /* set the destination MAC */
-  unused = 12;
-  dp->dst_mac = libnet_hex_aton("000000000000", &unused);
+  unused = 17;
+  dp->dst_mac = libnet_hex_aton("00:60:1D:04:54:46", &unused);
 
   /* set teh source IP address */
   if (!(dp->src_ip = libnet_name2addr4(dp->l, "131.179.188.144",
@@ -52,7 +51,7 @@ int main(int argc, char **argv) {
   }
 
   /* set the source MACaddress */
-  dp->src_mac = libnet_hex_aton("000000000000", &unused);
+  dp->src_mac = libnet_hex_aton("00:09:5B:4A:D3:59", &unused);
 
   if (dp->src_mac == NULL || dp->dst_mac == NULL | dp->bssid == NULL || dp->src_ip == 0 || dp->dst_ip == 0) {
   /* usage(argv[0]);*/
