@@ -66,12 +66,9 @@ public class EDPackageTarget extends EDModule {
 
     // get the package info and return OK
     try {
-      //      String packageInfo = getRemotePackageInfo();
-      //      System.out.println("Got package info: " + packageInfo);
-      // do compare
+
       String needUpdates = localCompare(getRemotePackageInfo());
       
-      // send response
       if (needUpdates.equals("")) {
 	System.out.println(modID + " " + targetUptoDate);
 	writeOut(modID + " " + targetUptoDate + "\n");
@@ -84,7 +81,6 @@ public class EDPackageTarget extends EDModule {
 	os.flush();
       }
 
-      // take action
       return "--Packages which need updating are: " + needUpdates;
 
     }
@@ -129,7 +125,7 @@ public class EDPackageTarget extends EDModule {
     byte[] dataBytes = new byte[size];
     int readBytes = 0;
     while (readBytes < size) {
-      is.read(dataBytes,readBytes,size=readBytes);
+      readBytes = is.read(dataBytes,readBytes,size-readBytes);
     }
 
     writeOut(modID + " " + gotAllOK + "\n");
@@ -149,10 +145,14 @@ public class EDPackageTarget extends EDModule {
    * @return String the list of out of date packages
    */
   private String localCompare(String packageInfo) throws Exception {
-
+    
     StringTokenizer st = new StringTokenizer(packageInfo, "| \n");
     HashMap hm = new HashMap();
     String comparePackage = "";
+
+    // toss out first line which contains where the updates are on the
+    // examiner
+    st.nextToken();
 
     // first get all the names and stuff into a data structure
     while (st.hasMoreTokens()) {

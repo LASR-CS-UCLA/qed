@@ -187,6 +187,9 @@ public class EDPackageExaminer extends EDModule {
     examHM = new HashMap();
     String sendPackage = "";
 
+    // toss out the first line, which contains where the updates are
+    st.nextToken();
+
     // first get all the names and stuff into a data structure
     while (st.hasMoreTokens()) {
       String name = st.nextToken();

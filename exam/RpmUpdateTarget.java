@@ -42,19 +42,16 @@ public class RpmUpdateTarget extends EDModule {
     try {
       String line = is.readLine();
       while (!line.startsWith(doneSending)) {
-	  System.out.println(line);
+	System.out.println(line);
 	StringTokenizer st = new StringTokenizer(line);
 	if(!line.startsWith(sendingFile) || st.countTokens() < 3) {
 	  System.out.println("Error in file sending protocol");
 	  continue;
 	}
 	else {
-	    st.nextToken();
-	  String filename = st.nextToken();
-	  int length = Integer.valueOf(st.nextToken()).intValue();
-	  System.out.println(filename + " ---- " + length);
-	  getRpm(filename, length);
-	    //	  getRpm(st.nextToken(), Integer.valueOf(st.nextToken()).intValue());
+	  st.nextToken();
+	  //	  getRpm(filename, length);
+	  getRpm(st.nextToken(), Integer.valueOf(st.nextToken()).intValue());
 	}
 	line = is.readLine();
       }
@@ -66,6 +63,7 @@ public class RpmUpdateTarget extends EDModule {
     }
       
     // run the rpm command
+    System.out.println("Running update ... ");
     String updateResult = doUpdate();
     System.out.println("updateResult is : " + updateResult);
 

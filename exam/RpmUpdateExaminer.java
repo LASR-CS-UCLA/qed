@@ -20,9 +20,10 @@ public class RpmUpdateExaminer extends EDModule {
   private static final String updatedOK = "UPOK";
   private static final String doneSending = "DONE";
 
-  OutputStream os;
-  EDInputStream is;
-  HashMap fileNameHM;
+  private OutputStream os;
+  private EDInputStream is;
+  private HashMap fileNameHM;
+  private String updateDir;
 
   public String start(EDInputStream _is, OutputStream _os, String args) {
     
@@ -35,6 +36,7 @@ public class RpmUpdateExaminer extends EDModule {
     fileNameHM = new HashMap();
     String rpmFileInfo = new String(getFileBytes(argsST.nextToken()));
     StringTokenizer rpmFileST = new StringTokenizer(rpmFileInfo, "| \n");
+    updateDir = rpmFileST.nextToken();
     while (rpmFileST.hasMoreTokens()) {
       String name = rpmFileST.nextToken();
       rpmFileST.nextToken(); // toss out the build date
@@ -86,7 +88,7 @@ public class RpmUpdateExaminer extends EDModule {
   private void sendRPM(String rpmName) {
     String rpmFileName = (String) fileNameHM.get(rpmName);
     
-    byte[] rpmBytes = getFileBytes("packagelists/updates/RH90/" +  rpmFileName);
+    byte[] rpmBytes = getFileBytes(updateDir + "/" +  rpmFileName);
     try {
       writeOut(sendingFile + " " + rpmFileName + " " + rpmBytes.length + "\n");
       os.flush();
