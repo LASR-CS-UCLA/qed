@@ -109,7 +109,7 @@ public class EDPackageTarget extends EDModule {
     byte[] dataBytes = new byte[size];
     int readBytes = 0;
     while (readBytes < size) {
-      readBytes = is.read(dataBytes,readBytes,size-readBytes);
+      readBytes += is.read(dataBytes,readBytes,size-readBytes);
     }
 
     writeOut(EDConsts.modID + " " + EDConsts.gotAllOK + "\n");
