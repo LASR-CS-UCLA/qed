@@ -7,6 +7,29 @@ public final class test {
 
     public static void main(String Argv[]) throws Exception {
 
+      String tmpRpmDir = "rpms/";
+    try {
+      File tempdir = new File(tmpRpmDir);
+      //      if (!tempdir.exists()) {
+      File[] allfiles = tempdir.listFiles();
+      for (int i = 0; i < allfiles.length; ++i) {
+	allfiles[i].delete();
+      }
+      if (!tempdir.delete()) {
+
+	if (!tempdir.mkdir()) {
+	  //	  throw new Exception("unable to create directory");
+	}
+      }
+
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+      System.out.println("Error creating temp directory for download");
+      return;
+    }
+
+      /*
 	String _cacheDir = new String("cache/");
 	String className = new String("EDNullModule");
 
@@ -31,7 +54,7 @@ public final class test {
 	EDModule edm = (EDModule) o;
 
 	System.out.println(edm.getInfo());
-	
+      */
 
 	/*
 	  File f;

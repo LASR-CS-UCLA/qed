@@ -27,11 +27,11 @@ public class RpmUpdateTarget extends EDModule {
     
     is = _is;
     os = _os;
-    
+
     try {
       File tempdir = new File(tmpRpmDir);
       if (!tempdir.exists()) {
-	tempdir.createNewFile();
+	tempdir.mkdir();
       }
     }
     catch (Exception e) {
@@ -69,63 +69,72 @@ public class RpmUpdateTarget extends EDModule {
 
     // send back ok
     try {
-	if (!updateResult.startsWith(mError)) {
-	    writeOut(updatedOK + "\n");
+      if (!updateResult.startsWith(mError)) {
+	writeOut(updatedOK + "\n");
+      }
+      else {
+	while (updateResult.indexOf('\n') != -1) {
+	  updateResult.replace('\n',' ');
 	}
-	else {
-	    while (updateResult.indexOf('\n') != -1) {
-		updateResult.replace('\n',' ');
-	    }
-	    writeOut("Update module error " + updateResult + "\n");
-	}
+	writeOut("Update module error " + updateResult + "\n");
+      }
+      
+      // delete everything
+      File tempdir = new File(tmpRpmDir);
+      File[] allfiles = tempdir.listFiles();
+      for (int i = 0; i < allfiles.length; ++i) {
+	allfiles[i].delete();
+      }
+      tempdir.delete();
+      
     }
     catch (Exception e) {
-	e.printStackTrace();
+      e.printStackTrace();
     }
     
     return mContinue;
   }
+  
     
-    
-    private String doUpdate() {
-	try {
-	    Runtime rt = Runtime.getRuntime();
-	    Process proc = rt.exec("rpm -U --quiet --nosignature --nodigest " + tmpRpmDir + "*" );
-	    BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+  private String doUpdate() {
+    try {
+      Runtime rt = Runtime.getRuntime();
+      Process proc = rt.exec("rpm -U --quiet --nosignature --nodigest " + tmpRpmDir + "*" );
+      BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 	    
-	    String returnResult =  "";
-	    String input = in.readLine();
-	    while(input != null) {
-		returnResult += input;
-		input = in.readLine();
-	    }
-	    in.close();
-	    return returnResult;
-	}
-	catch (Exception e) {
-	    e.printStackTrace();
-	    return mError + " Error during rpm update";
-	}
+      String returnResult =  "";
+      String input = in.readLine();
+      while(input != null) {
+	returnResult += input;
+	input = in.readLine();
+      }
+      in.close();
+      return returnResult;
     }
-    
-    private void getRpm(String rpmFileName, int length) throws Exception {
-	FileOutputStream rpmFileOut = new FileOutputStream(new File(tmpRpmDir + rpmFileName));
-	byte[] rpmBytes = new byte[length];
-	int readBytes = 0;
+    catch (Exception e) {
+      e.printStackTrace();
+      return mError + " Error during rpm update";
+    }
+  }
+  
+  private void getRpm(String rpmFileName, int length) throws Exception {
+    FileOutputStream rpmFileOut = new FileOutputStream(new File(tmpRpmDir + rpmFileName));
+    byte[] rpmBytes = new byte[length];
+    int readBytes = 0;
     while (readBytes < length) {
-	readBytes += is.read(rpmBytes,readBytes,length-readBytes);
+      readBytes += is.read(rpmBytes,readBytes,length-readBytes);
     } 
     rpmFileOut.write(rpmBytes);
     rpmFileOut.close();
-    }
-
-    
-    private final void writeOut(String s) throws IOException {
-	os.write(s.getBytes());
-    }
-    
-    public String getInfo() {
+  }
+  
+  
+  private final void writeOut(String s) throws IOException {
+    os.write(s.getBytes());
+  }
+  
+  public String getInfo() {
     return "This will update the packages that the EDPackage module has found to be out of date";
-    }
-    
+  }
+  
 }

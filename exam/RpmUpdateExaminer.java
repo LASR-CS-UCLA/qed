@@ -87,7 +87,7 @@ public class RpmUpdateExaminer extends EDModule {
   
   private void sendRPM(String rpmName) {
     String rpmFileName = (String) fileNameHM.get(rpmName);
-    
+    System.out.println("sending: " + updateDir + "/" + rpmFileName);
     byte[] rpmBytes = getFileBytes(updateDir + "/" +  rpmFileName);
     try {
       writeOut(sendingFile + " " + rpmFileName + " " + rpmBytes.length + "\n");
