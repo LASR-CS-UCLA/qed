@@ -154,17 +154,16 @@ public class BaseMD5Target extends EDModule {
   }
 
   private void doForcedInstall(String pkg) {
-      String rpm = tempRPMDir + pkg;
       String rpmOutput = "";
       try {
 	  System.out.println("Replacing package " + pkg);
 	  Runtime rt = Runtime.getRuntime();
 	  
-	  Process proc = rt.exec("rpm -Uvh --force " + rpm);
+	  Process proc = rt.exec("rpm -Uvh --force " + pkg);
 
 	  
 	  BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-	  rpmOutput += "rpm -Uvh --force " + rpm + "\n";
+	  rpmOutput += "rpm -Uvh --force " + pkg + "\n";
 	  String outputLine;
 	  while ((outputLine = in.readLine()) != null) {
 	      rpmOutput += outputLine + "\n";
