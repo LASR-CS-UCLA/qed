@@ -148,30 +148,90 @@ public class EDPackageExaminer extends EDModule {
 
   private String examOnExaminer(File f) {
 
-    /*    if (!f.exists()) {
-	  return mError + " Invalid file of packagenames to PackageExaminer Module";
-	  }
-	  try {
-	  FileInputStream fs = new FileInputStream(f);
-	  byte[] fileBytes = new byte[(int) f.length()];
-	  fs.read(fileBytes);
-	  }
-	  catch (Exception e) {
-	  e.printStackTrace();
-	  return mError + " Error reading file of packagesnames in PackageExaminer";
-	  }
-	  
-	  // send the info
-	  try {
-	  }
-	  catch (Exception e) {
-	  e.printStackTrace();
-	  return mError + " Error sending/recieving package info to Target in PackageExaminer";
-	  }
-    */
+    if (!f.exists()) {
+      return mError + " Invalid file of packagenames to PackageExaminer Module";
+    }
+
+    // Read in the package info, and send the filenames
+    String packageInfo;
+    try {
+      int length = (int) f.length();
+      byte[] fileBytes = new byte[length];
+      FileInputStream fs = new FileInputStream(f);
+      fs.read(fileBytes);
+      fs.close();
+      packageInfo = new String(fileBytes);
+    }
+    catch (Exception e) {
+      e.printStackTrace();
+      return mError + " Error reading file of packagesnames in PackageExaminer";
+    }
+
+    // figure out what to send
+    StringTokenizer st1 = new StringTokenizer(packageInfo, "| \n");
+    HashMap examHM = new HashMap();
+    String sendPackage = "";
+    // first get all the names and stuff into a data structure
+    while (st1.hasMoreTokens()) {
+      String name = st1.nextToken();
+      sendPackage += name + " ";
+      examHM.put(name, new Integer(st1.nextToken()));
+    }
+
+    System.out.println("Sending: " + sendPackage);
+
+    // send and wait for the correct information
+    String targetPackageInfo;
+    try {
+      writeOut(modID + " " + sendingNames + "\n");
+      writeOut(sendPackage + "\n");
+      String response = br.readLine();
+      if (!response.startsWith(modID + " " + gotNamesOK)) {
+	return mError + " Error sending package names to target";
+      }
+      targetPackageInfo = br.readLine();
+    } catch (Exception e) {
+      e.printStackTrace();
+      return mError + " error sending or receiving package info with Target";
+    }
+
+    // now do the compare
+    StringTokenizer st3 = new StringTokenizer(targetPackageInfo, "| \n");
+    String outdatedPackages = "";
+    String pName;
+    while (st3.hasMoreTokens()) {
+      pName = st3.nextToken();
+      if (pName.startsWith("package")) {
+	st3.nextToken(); st3.nextToken(); st3.nextToken(); st3.nextToken();
+      }
+      else {
+	if ((new Integer(st3.nextToken())).compareTo(examHM.get(pName)) < 0) {
+	  outdatedPackages += pName;
+	}
+      }
+    }
+
+    System.out.println("Target has these outdated pacakges " + outdatedPackages);
+    
+    // now send target the packates that were out of date
+    try {
+      if (outdatedPackages.equals("")) {
+	writeOut(modID + " " + targetUptoDate + "\n");
+	return mContinue + " Target is up todate!";
+      }
+      else {
+	writeOut(modID + " " + targetOutofDate + "\n");
+	writeOut(outdatedPackages + "\n");
+	return mExecute + " Null " + outdatedPackages;
+      }
+
+    } catch (Exception e) {
+      e.printStackTrace();
+      return mError + " Error sending package update info to Target " + outdatedPackages; 
+    }
 
     // send/recv response and  take action
-    return mContinue;
+    //    return mContinue;
 
   }
 

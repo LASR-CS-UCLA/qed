@@ -130,10 +130,12 @@ public class EDPackageTarget extends EDModule {
       throw new Exception(mError + " Invalid params to SendAll command");	
     }
     st.nextToken(); st.nextToken();
+
     
     int size = Integer.valueOf(st.nextToken()).intValue();
     byte[] dataBytes = new byte[size];
     DataInputStream dis = new DataInputStream(is);
+    System.out.println("going to receive this many bytes: " + size);
     dis.readFully(dataBytes);
     
     writeOut(modID + " " + gotAllOK + "\n");
@@ -181,6 +183,7 @@ public class EDPackageTarget extends EDModule {
 	  }
 	}
       }
+      in.close();
     }
     catch (Exception e) {
       e.printStackTrace();
@@ -195,11 +198,59 @@ public class EDPackageTarget extends EDModule {
 
 
   private String examOnExaminer() {
-    return "HELO";
+
+
+    // get package info from the examiner
+    String sendPackages;
+    try {
+      String response = br.readLine();
+      if (!response.equals(modID + " " + sendingNames)) {
+	System.out.println(mError + " Invalid command from Examiner ");
+	writeOut(modID + " error getting files "); 
+	return mError + " Invalid command from Examiner ";
+      }
+      sendPackages = br.readLine();
+    } catch (Exception e) {
+      e.printStackTrace();
+      return mError + " Error receiving package information";
+    }
+
+    // get the package from the localhost and send it
+    try {
+      sendPackageInfo(sendPackages);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return mError + " error sending packagge info to Examiner";
+    }
+
+    // now listen for the list of packages
+    try {
+      String result = br.readLine();
+      if (result.equals(modID + " " + targetUptoDate)) {
+	return mContinue + " local target is uptodate";
+      }
+      else {
+	result = br.readLine();
+	return mExecute + " Null " + result;
+      }
+    } catch (Exception e) {
+      e.printStackTrace();
+      return mError + " error recinging update information from examiner";
+    }
+
+
   }
 
 
-
+  private void sendPackageInfo(String packages) throws Exception {
+    String returnResult;
+    Runtime rt = Runtime.getRuntime();
+    Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME} %{BUILDTIME} ");
+    BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+    writeOut(modID + " " + gotNamesOK + "\n");
+    writeOut(in.readLine() + "\n");
+    in.close();
+  }
 
 
   
