@@ -1,0 +1,8 @@
+kernel
+kernel-BOOT
+kernel-bigmem
+kernel-debug
+kernel-smp
+kernel-doc
+kernel-source
+

@@ -1,9 +1,12 @@
 cd /home/qed/qed/exam/packagelists/updates/RH73
-wget -Nr -w 5 -nv -r -nH --cut-dirs=4 -i ../RH73source -a ../RH73.log
+wget -Nr -w 15 -r -nH --cut-dirs=4 -i ../RH73source -a ../RH73.log
 echo `pwd` > ../../RH73updates
-rpm -qp * --queryformat '%{NAME}|%{BUILDTIME}|%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm\n' >> ../../RH73updates
+/usr/bin/perl ../remove_dups.pl . ../removes
+rpm -qp *.rpm --queryformat '%{NAME}|%{BUILDTIME}|%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm\n' >> ../../RH73updates
+mv moved/* .
 cd ../RH90
-wget -Nr -w 5 -nv -r -nH --cut-dirs=4 -i ../RH90source -a ../RH90.log
+wget -Nr -w 15 -r -nH --cut-dirs=4 -i ../RH90source -a ../RH90.log
 echo `pwd` > ../../RH90updates
-rpm -qp * --queryformat '%{NAME}|%{BUILDTIME}|%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm\n' >> ../../RH90updates
-
+/usr/bin/perl ../remove_dups.pl . ../removes
+rpm -qp *.rpm --queryformat '%{NAME}|%{BUILDTIME}|%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm\n' >> ../../RH90updates
+mv moved/* .

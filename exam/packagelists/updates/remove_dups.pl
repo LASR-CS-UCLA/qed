@@ -32,22 +32,41 @@ for (my $i = 0; $i < @rpms; $i++) {
   my $temp = $rpms[$i];
   $temp =~ /(.+?)\-[0-9]+\..*/;
   if (_remove($1)) {
-    print "deleting $rpms[$i]\n";
-    system "mv $pathname/$rpms[$i] $pathname/$rpms[$i]/moved/";
+    print "removing $rpms[$i]\n";
+    system "mv $pathname/$rpms[$i] $pathname/moved/$rpms[$i]";
 #    unlink "$pathname/$rpms[$i]";
   }
   elsif ($nameHash{$1}) {
-    if (-M "$pathname/$rpms[$i]" gt -M "$pathname/$nameHash{$1}") {
-      print "deleting $nameHash{$1}\n";
-      system "mv $pathname/$nameHash{$1} $pathname/$nameHash{$1}/moved/";
-#      unlink "$pathname/$nameHash{$1}";
+      # there are lots of _wierd_ cases.
+      my $index = $1;
+    if (-M "$pathname/$rpms[$i]" == -M "$pathname/$nameHash{$index}") {
+	if (($rpms[$i] =~ /i686/) && !($nameHash{$index} =~ /i686/)) {
+	    print "deleting $nameHash{$index}\n";
+	    system "mv $pathname/$nameHash{$index} $pathname/moved/$nameHash{$index}";
+	    print "keeping $rpms[$i]\n";
+	}
+	elsif (!($rpms[$i] =~ /i686/) && ($nameHash{$index} =~ /i686/)) {
+	    print "deleting $rpms[$i]\n";
+	    system "mv $pathname/$rpms[$i] $pathname/moved/$rpms[$i]";
+	    print "keeping $nameHash{$index}\n";
+	}
+	else {
+	    print "deleting $rpms[$i]\n";
+	    system "mv $pathname/$rpms[$i] $pathname/moved/$rpms[$i]";
+	    print "keeping $nameHash{$index}\n";
+	}
+    }
+    elsif (-M "$pathname/$rpms[$i]" < -M "$pathname/$nameHash{$index}") {
+      print "deleting $nameHash{$index}\n";
+      system "mv $pathname/$nameHash{$index} $pathname/moved/$nameHash{$index}";
       print "keeping $rpms[$i]\n";
     }
     else {
+	#print "$rpms[$i] : " . (-M "$pathname/$rpms[$i]");
+	#print " --  $nameHash{$index} : " . (-M "$pathname/$nameHash{$index}") . "\n";
       print "deleting $rpms[$i]\n";
-      system "mv $pathname/$rpms[$i] $pathname/$rpms[$i]/moved/";
-#      unlink "$pathname/$rpms[$i]";
-      print "keeping $nameHash{$1}\n";
+      system "mv $pathname/$rpms[$i] $pathname/moved/$rpms[$i]";
+      print "keeping $nameHash{$index}\n";
     }
   }
   else {
