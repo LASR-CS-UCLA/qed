@@ -102,7 +102,7 @@ public class EDPackageExaminer extends EDModule {
     }
     catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage() + " " + e.getCause();
+      return mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
   }
@@ -164,7 +164,7 @@ public class EDPackageExaminer extends EDModule {
       }
     } catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage() + " " + e.getCause();
+      return mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
   }

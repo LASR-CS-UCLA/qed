@@ -92,7 +92,7 @@ public class EDPackageTarget extends EDModule {
     }
     catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage() + " " + e.getCause();
+      return mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
 
@@ -221,7 +221,7 @@ public class EDPackageTarget extends EDModule {
       }
     } catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage() + " " + e.getCause();
+      return mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
   }
