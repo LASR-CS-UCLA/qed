@@ -13,7 +13,7 @@ import net.sourceforge.jpcap.capture.*;
 import qed.client.QEDClient;
 import qed.iface.*;
 import qed.util.*;
-
+import qed.network.*;
 
 
 /**
@@ -93,63 +93,54 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
    * Implements the PacketListener interface.
    */
     public void rawPacketArrived(RawPacket packet) {
-    // we know it must be a UDP packet because of the filter.
+	//	System.out.println(ViewBytes.viewBytes(packet.getData(),8));  
+        Network foo = processPacket(packet);
+	if(foo==null) return;
+	
+	String sphere = foo.toString();
+	//    System.out.println("Data: " + sphere);
+	long t = (new Date()).getTime();
+	Long l = new Long(t);
 
 
-    	/*	
-    UDPPacket udpP = (UDPPacket) packet;
-    byte[] data = new byte[udpP.getUDPData().length];
-    System.arraycopy( udpP.getUDPData(), 0, data, 0, data.length);
-    System.out.println("");
-    System.out.println("Packet: " + udpP.toColoredString(true));
-    System.out.println("Data: " + new String(data) + ".");
-
-    String sphere = new String(data);
-    //    System.out.println("Data: " + sphere);
-    long t = (new Date()).getTime();
-    Long l = new Long(t);
-
-
-    if (spheres.get(sphere) == null) {
-      System.out.println("\nNew network (" + sphere + ") detected, notifying client...");
-      spheres.put(sphere,l);
-      disMsg.set(new Vector(justSpheres));
-      notifyListeners();
-      //connectedNetworks = disMsg.get();
-    }
-    else if ( !connectedNetworks.contains(sphere) &&
-	      (t - ((Long) spheres.get(sphere)).longValue() >= sphereRenotification))  {
-	//	System.out.println("\nSeenDD the same network... > than " + sphereRenotification + " mili-seconds... notifying listerns");
-	spheres.put(sphere,l);
-	disMsg.set(new Vector(justSpheres));
-	notifyListeners();
-	//connectedNetworks = disMsg.get();
-    }
-
-
-		// clean up spheres list
-		// NEED TO OPTIMIZE THE BELOW!!!  TOO MUCH OVERHEAD!!!
-    try {
-	Vector removeMe = new Vector();
-	Object [] sa = justSpheres.toArray();
-	for (int i = 0; i < sa.length; i++) {
-	    if (t-((Long) spheres.get((String) sa[i])).longValue() > sphereTimeout &&
-		!connectedNetworks.contains((String) sa[i])) {
-		removeMe.add(sa[i]);
+	if (spheres.get(sphere) == null) {
+	    //new network detected!
+	    spheres.put(sphere,l);
+	    disMsg.set(new Vector(justSpheres));
+	    notifyListeners();
+	    //connectedNetworks = disMsg.get();
+	}
+	else if ( !connectedNetworks.contains(sphere) &&
+		  (t - ((Long) spheres.get(sphere)).longValue() >= sphereRenotification))  {
+	    spheres.put(sphere,l);
+	    disMsg.set(new Vector(justSpheres));
+	    notifyListeners();
+	    //connectedNetworks = disMsg.get();
+	}
+	
+	
+	// clean up spheres list
+	// NEED TO OPTIMIZE THE BELOW!!!  TOO MUCH OVERHEAD!!!
+	try {
+	    Vector removeMe = new Vector();
+	    Object [] sa = justSpheres.toArray();
+	    for (int i = 0; i < sa.length; i++) {
+		if (t-((Long) spheres.get((String) sa[i])).longValue() > sphereTimeout &&
+		    !connectedNetworks.contains((String) sa[i])) {
+		    removeMe.add(sa[i]);
+		}
+	    }
+	    for (int i = 0; i < removeMe.size(); i++) {
+		spheres.remove(removeMe.elementAt(i));
 	    }
 	}
-	for (int i = 0; i < removeMe.size(); i++) {
-	    spheres.remove(removeMe.elementAt(i));
+	catch (Exception e) {
+	    e.printStackTrace();
 	}
+	
+	
+	
     }
-    catch (Exception e) {
-	e.printStackTrace();
-    }
-*/
-
-	//System.out.println(ViewBytes.viewBytes(packet.getData(),8));  
-	System.out.println(processPacket(packet));  
-}
 
 
   /**
@@ -237,7 +228,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 
   
 
-public String processPacket(RawPacket packet)
+public Network processPacket(RawPacket packet)
 	{
 		byte[] frame		=packet.getData();
 		int frameMainType	=(frame[0] & 0x0c) >> 2;
@@ -278,18 +269,20 @@ public String processPacket(RawPacket packet)
 				}
 				
 				data[3]=new String();
-				if(frame.length>35) {
-				    byte[] network = new byte[frame.length-35];
-				    System.arraycopy(frame, 35, network, 0, frame.length-35);
+				if(frame.length>60) {
+				    byte[] network = new byte[frame.length-60];
+				    System.arraycopy(frame, 60, network, 0, frame.length-60);
 				    data[3]=new String(network);
+				    if(((String)data[3]).matches("QED.*"))
+					return (new Network(0,(String) data[3]));
+					else return null;
 				}
 				
 				data[1]=MognetUtils.getHex(srcMac);
 				data[2]=MognetUtils.getHex(destMac);
 				
+				return null;
 				
-				break;
-
 		case P80211.MGT_BEACON:
 		    System.arraycopy(frame, 4, destMac, 0, 6);
 		    System.arraycopy(frame, 10, srcMac, 0, 6);
@@ -304,7 +297,8 @@ public String processPacket(RawPacket packet)
 		    data[1]=MognetUtils.getHex(srcMac);
 		    data[2]=MognetUtils.getHex(destMac);
 		    data[3]=new String(ssid);
-		    break;
+		    return (new Network(1,(String) data[3]));
+
 		    
 		default:
 		    data[1]=new String();
@@ -313,7 +307,7 @@ public String processPacket(RawPacket packet)
 		    break;
 				
 		}
-		return (String) data[3];
+		return null;
 	}
 
 
@@ -373,7 +367,8 @@ time = t;
 		byte[] data = new byte[udpP.getUDPData().length -20];
 		System.arraycopy( udpP.getUDPData(), 20, data, 0, data.length);
 		
-		System.out.println("");
+		System.out.println
+("");
 		System.out.println("----- data length should be: " + (udpP.getUDPData().length -20));
 
 		System.out.println("Data: " + new String(udpP.getUDPData()));
