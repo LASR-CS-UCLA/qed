@@ -18,3 +18,4 @@
 
 /sbin/iptables -A INPUT -j block
 /sbin/iptables -A FORWARD -j block
+#decision is to go with a panoply specific chain, that forward on to a user-specified firewall chain
