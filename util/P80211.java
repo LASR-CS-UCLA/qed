@@ -404,7 +404,7 @@ public class P80211
 					break;
 
 				case TAG_DS_PARAMETER:
-					detail.append("\n"+tagName+": "+new Integer(tag[0]));
+					detail.append(new Integer(tag[0]));
 					break;
 
 				case TAG_CF_PARAMETER:

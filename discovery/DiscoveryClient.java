@@ -320,7 +320,7 @@ public Network processPacket(RawPacket packet)
 		    data[2]=MognetUtils.getHex(destMac);
 		    data[3]=new String(ssid);
 
-		    return (new Network(1,new String((String) data[3] +" : " + (String) data[1] + " : " + wepenabled+" : " + channel)));
+		    return (new Network(1,new String((String) data[3]),(new Integer(channel)).intValue()));
 		    
 		default:
 		    data[1]=new String();

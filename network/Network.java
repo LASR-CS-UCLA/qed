@@ -17,9 +17,12 @@ public class Network {
 	networkname=name;
 	channel=chan;
     }
-
+    void setManaged(boolean ismanaged) {
+	if(ismanaged) managed = 1;
+	else managed = 0;
+    }
 
     public String toString() {
-	return (new String((networktype==0 ? "panoply" : "legacy") + " : " + networkname));
+	return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname));
     }	
 }
