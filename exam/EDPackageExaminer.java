@@ -51,11 +51,12 @@ public class EDPackageExaminer extends EDModule {
       return mError + " Invalid Parameters to PackageExaminer Module";
     }
 
-	packageFile = st.nextToken();
 
     if(st.nextToken().equals("Target")) {
+      packageFile = st.nextToken();
       return examOnTarget(new File(packageFile));
     } else {
+      packageFile = st.nextToken();
       return examOnExaminer(new File(packageFile));
     }
 
