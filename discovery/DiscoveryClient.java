@@ -58,9 +58,12 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 
 
     public void close() {
+	if(die==false) {
 	die=true;
+
 	pc.close();
 	sn.close();
+}
     }
     
 
