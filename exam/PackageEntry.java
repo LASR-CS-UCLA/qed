@@ -1,3 +1,4 @@
+import java.io.*;
 import java.util.*;
 
 public class PackageEntry {
@@ -25,9 +26,13 @@ public class PackageEntry {
     md5 = st.nextToken();
     bd = Integer.valueOf(st.nextToken()).intValue();
   }
+
+    public String toString() {
+	return name+"|"+version+"|"+release+"|"+md5+"|"+bd+"\n";
+    }
   
   public void print() {
-      System.out.println("Name: " + name + "\t\t\t bd: " + bd);//Version: " + version + "\t\t-\t" + release + "\t\t (" + md5 + ")");
+      System.out.println("Name: " + name + " Version: " + version + "-" + release + " (" + md5 + ") bd: " + bd );
   }
   
   public static void main(String args[]) {

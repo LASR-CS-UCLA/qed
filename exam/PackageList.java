@@ -29,9 +29,25 @@ public class PackageList extends LinkedList {
 	  ((PackageEntry)li.next()).print();
       }
   }
+
+    public void write() {
+	try {
+	    File f = new File("rpmoutput");
+	    FileOutputStream fs = new FileOutputStream(f);
+	    ListIterator li = this.listIterator();
+	    while (li.hasNext()) {
+		fs.write( (((PackageEntry)li.next()).toString()).getBytes());
+	    }
+	    fs.close();
+	}
+	catch (Exception e) {
+	    e.printStackTrace();
+	}
+    }
   
   public static void main(String args[]) {
     PackageList pl = new PackageList();
     pl.print();
+    pl.write();
   }
 }
