@@ -3,6 +3,7 @@ package qed.sphere;
 import java.util.*;
 
 import qed.discovery.*;
+import qed.network.*;
 
 public class SphereManager {
     protected boolean isConnected = false;
@@ -26,13 +27,25 @@ public class SphereManager {
 	return localSpheres;
     }
     
+    public void addLocalSphere(Network net) {
+	localSpheres.addElement(net);
+    }
+    public void delLocalSphere(Network net) {
+	localSpheres.remove(net);
+    }
+
+    public boolean containsLocalSphere(Network net) {
+	return localSpheres.contains(net);
+    }
+
+    public void touchLocalSphere(Network net) {
+	((Network )localSpheres.elementAt(localSpheres.indexOf(net))).touch();
+
+    }
+
     public Vector getConnectedSpheres() {
 	return connectedSpheres;
     }
     
-    public synchronized void connectToLocalSphere(String sphere) {
-	
-    }
-
 
 }

@@ -26,7 +26,7 @@ public class WirelessConfig {
      *******************************************************************/
     public void setMode(int mode) {
 	try {
-	rt.exec("/sbin/iwconfig " + iface + " mode " + (mode==1 ? "ad-hoc" : "managed"));
+	(rt.exec("/sbin/iwconfig " + iface + " mode " + (mode==1 ? "ad-hoc" : "managed"))).waitFor();
 	} catch (Exception ioe){ioe.printStackTrace();}
 
     }
@@ -53,9 +53,9 @@ public class WirelessConfig {
     public void resetIface() {
 	System.out.println("resetting interface.");	
              try {
-	    //rt.exec("/usr/bin/killall qedhopper");
-            rt.exec("/sbin/iwpriv " + iface + " monitor 0 0");
- 	    rt.exec("/sbin/iwpriv " + iface + " card_reset");
+	    (rt.exec("/usr/bin/killall qedhopper")).waitFor();
+            (rt.exec("/sbin/iwpriv " + iface + " monitor 0 0")).waitFor();
+ 	    (rt.exec("/sbin/iwpriv " + iface + " card_reset")).waitFor();
 	} catch (Exception ioe){ioe.printStackTrace();}
 
     }
@@ -63,10 +63,38 @@ public class WirelessConfig {
     public void monitorIface() {
 	try {
 	    rt.exec("/sbin/iwpriv " + iface + " monitor 2 2");
-	    //rt.exec("/sbin/qedhopper " + iface + " -n 400");
+	    rt.exec("/sbin/qedhopper " + iface + " -n 400");
 	} catch (Exception ioe){ioe.printStackTrace();}
     }
-    
+     
+     public void joinNetwork(Network target) {
+	try {
+ 	    (rt.exec("/sbin/iwpriv " + iface + " card_reset")).waitFor();
+	    Thread.sleep(500);
+	    (rt.exec(new String[] { "/sbin/iwconfig", 
+				    iface, 
+				    "essid",
+				    target.networkname,
+				    "mode",
+				    (target.managed == true ? "managed" : "ad-hoc"),
+				    "channel",
+				    new String(" " + target.channel)})).waitFor();
+	    getAddress(target);
+	} catch (Exception ioe) {ioe.printStackTrace();}
+     }    
+
+    public void getAddress(Network target) {
+	String clientapp;
+	if(target.networkType() == 1) clientapp = "/sbin/dhclient.orig";
+	else clientapp = "/sbin/dhclient";
+
+	try {
+	    (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
+ 	    (rt.exec(clientapp + " " + iface)).waitFor();
+	    (rt.exec("killall " + clientapp)).waitFor();
+    	     } catch (Exception ioe) {ioe.printStackTrace();}
+    }    
+
     public static void main(String args[]) {
 	WirelessConfig wc = new WirelessConfig(args[0]);
 	wc.setESSID(args[1]);

@@ -1,11 +1,7 @@
 
 package qed.discovery;
 
-import java.util.Vector;
-import java.util.Hashtable;
-import java.util.Set;
-import java.util.Date;
-import java.util.EventObject;
+import java.util.*;
 
 import net.sourceforge.jpcap.net.*;
 import net.sourceforge.jpcap.capture.*;
@@ -14,7 +10,7 @@ import qed.client.QEDClient;
 import qed.iface.*;
 import qed.util.*;
 import qed.network.*;
-
+import qed.sphere.*;
 
 /**
  * The Discovery Client listens for spheres and tells the panapoly
@@ -35,6 +31,8 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     private Vector connectedNetworks;
     private Hashtable spheres;
     private Set justSpheres;
+    private SphereManager sphereMgr;
+    
     private long sphereTimeout = 10000; // 10 secs 
     private long sphereRenotification = 10000; // 10 seconds
     
@@ -50,6 +48,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	device = _d;
 	spheres = new Hashtable();
 	justSpheres = spheres.keySet();
+	sphereMgr = new SphereManager();
 	connectedNetworks = new Vector();
 	listeners = new Vector();
 	wl = new WirelessConfig(device);
@@ -113,51 +112,33 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
    */
     public void rawPacketArrived(RawPacket packet) {
 	//	System.out.println(ViewBytes.viewBytes(packet.getData(),8));  
-        Network foo = processPacket(packet);
-	if(foo==null) return;
-	
-	String sphere = foo.toString();
-	//    System.out.println("Data: " + sphere);
 	long t = (new Date()).getTime();
-	Long l = new Long(t);
+        Network sphere = processPacket(packet);
+	Network tmp;
+	if(sphere==null) return;
+	
 
-
-	if (spheres.get(sphere) == null) {
+	if (!sphereMgr.containsLocalSphere(sphere)) {
 	    //new network detected!
-	    spheres.put(sphere,l);
-	    disMsg.set(new Vector(justSpheres));
+	    sphereMgr.addLocalSphere(sphere);
+	    disMsg.set(sphereMgr.getLocalSpheres());
 	    notifyListeners();
 	    //connectedNetworks = disMsg.get();
 	}
-	else if ( !connectedNetworks.contains(sphere) &&
-		  (t - ((Long) spheres.get(sphere)).longValue() >= sphereRenotification))  {
-	    spheres.put(sphere,l);
-	    disMsg.set(new Vector(justSpheres));
-	    notifyListeners();
-	    //connectedNetworks = disMsg.get();
-	}
-	
-	
+	else sphereMgr.touchLocalSphere(sphere);
+
 	// clean up spheres list
-	// NEED TO OPTIMIZE THE BELOW!!!  TOO MUCH OVERHEAD!!!
+
 	try {
-	    Vector removeMe = new Vector();
-	    Object [] sa = justSpheres.toArray();
-	    for (int i = 0; i < sa.length; i++) {
-		if (t-((Long) spheres.get((String) sa[i])).longValue() > sphereTimeout &&
-		    !connectedNetworks.contains((String) sa[i])) {
-		    removeMe.add(sa[i]);
-		}
-	    }
-	    for (int i = 0; i < removeMe.size(); i++) {
-		spheres.remove(removeMe.elementAt(i));
+	    for (Enumeration e = sphereMgr.getLocalSpheres().elements(); e.hasMoreElements();) {
+		tmp = ((Network)e.nextElement());
+		if (t - tmp.getTime() > sphereTimeout)
+		    sphereMgr.delLocalSphere(tmp);
 	    }
 	}
 	catch (Exception e) {
 	    e.printStackTrace();
 	}
-	
-	
 	
     }
 
@@ -310,6 +291,8 @@ public Network processPacket(RawPacket packet)
 		    int length=frame[37] & 0xff;
 		    int wepenabled=(frame[1] & P80211.FLAG_WEP) >> 6;
 		    String channel = P80211.getTaggedParam(frame,36,P80211.TAG_DS_PARAMETER);
+		    String IBSS = P80211.getTaggedParam(frame,36,P80211.TAG_IBSS_PARAMETER);
+		    
 		    byte[] ssid=new byte[length];
 		    
 		    if(38+length<frame.length)
@@ -320,9 +303,11 @@ public Network processPacket(RawPacket packet)
 		    data[1]=MognetUtils.getHex(srcMac);
 		    data[2]=MognetUtils.getHex(destMac);
 		    data[3]=new String(ssid);
-		    net = new Network(1,new String((String) data[3]+ P80211.getTaggedParam(frame,36,P80211.TAG_IBSS_PARAMETER)),
+		    net = new Network(1,(String) data[3],
 				      (new Integer(channel)).intValue());
-		    
+		    net.setManaged(IBSS.length() < 1 ? true : false);
+		    net.setWEP(wepenabled == 1 ? true : false);
+		     return net;
 		    
 		default:
 		    data[1]=new String();

@@ -47,7 +47,7 @@ import javax.swing.event.*;
 import qed.client.*;
 import qed.discovery.*;
 import qed.sphere.*;
-
+import qed.network.*;
 
 public class SwingInterface extends Interface {
     protected BufferedReader in;
@@ -65,17 +65,21 @@ public class SwingInterface extends Interface {
 	      public void mousePressed(MouseEvent e) {
 		  sphereList.setSelectedIndex(sphereList.locationToIndex(e.getPoint()));
 	      }
-     public void mouseClicked(MouseEvent e) {
-         if (e.getClickCount() == 2) {
-             int index = sphereList.locationToIndex(e.getPoint());
-	     
-	     
-	 }
-     }
+	      public void mouseClicked(MouseEvent e) {
+		  synchronized(sphereMgr) {    
+		      if (e.getClickCount() == 2) {
+			  int index = sphereList.locationToIndex(e.getPoint());
+			  QEDClient.dc.close();
+			  (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork((Network) sphereMgr.getLocalSpheres().elementAt(index));
+		      }
+		  }
+	      }
+	      
+	      
 	  });
       
-
-   }
+  }
+				  
 
    public SwingInterface(InputStream in, PrintStream out) {
       this.in = new BufferedReader(new InputStreamReader(in));

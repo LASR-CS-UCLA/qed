@@ -1,4 +1,4 @@
-SUBDIRS =
+SUBDIRS = modules 
 
 TARGETS = EDExaminer.class \
           EDConsts.class \

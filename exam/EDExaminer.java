@@ -296,20 +296,44 @@ public class EDExaminer implements Runnable {
 
 
   public static void main(String Argv[]) throws Exception {
-    
-    // comment the below out eventually :
+      Process proc;
+      BufferedReader br;
+      String currline;
+      String ip = null;
+      // comment the below out eventually :
     if (Argv.length == 0) {
       System.out.println("usage: java EDExaminer ipaddress");
       System.exit(-1);
     }
     
+    try {
+	proc = Runtime.getRuntime().exec("tail -f -n0 /var/log/messages");
+	br = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+	while(true) {
+	    while(br.ready()) {
+		currline = br.readLine();
+		if(currline.indexOf("dhcpd") >=0)
+		    if(currline.indexOf("DHCPACK")>=0) {
+			StringTokenizer st = new StringTokenizer(currline);
+			for(int i=0;i<8;i++) ip = st.nextToken();
+
+			InetAddress IP = InetAddress.getByName(ip);
+			long begintime = System.currentTimeMillis();
+			EDExaminer ed = new EDExaminer(IP);
+			System.out.println("Examining " + ip);
+			ed.run();
+			long endtime = System.currentTimeMillis();
+			System.out.println("\n\n\n--------------------------------\nTotal ED run time was:\n" + (endtime - begintime) + " miliseconds\n-----------------------------\n\n\n");
+			
+		    }
+	    }
+	    
+	    
+	}
+    } catch (Exception e) {e.printStackTrace();}
+
     
-    InetAddress IP = InetAddress.getByName(Argv[0]);
-    long begintime = System.currentTimeMillis();
-    EDExaminer ed = new EDExaminer(IP);
-    ed.run();
-    long endtime = System.currentTimeMillis();
-    System.out.println("\n\n\n--------------------------------\nTotal ED run time was:\n" + (endtime - begintime) + " miliseconds\n-----------------------------\n\n\n");
+    
 
   }
   
