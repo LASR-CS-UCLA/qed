@@ -168,11 +168,17 @@ public class EDTargetProcessor implements Runnable {
 	  continue;
 	}
 	String modHash = strTok.nextToken();
-	
+// 	byte[] b1 = new byte[1];
+//	b1[0] = 0;
+//	os.write(b1);	
 	byte modBytes[] = new byte[modSize];
-	
+//	System.out.println("About to receive module");
+//	for(int i =0; i < modSize; i++) {
+//		int r = is.read(modBytes,i,1);
+//		System.out.println("Readbytes " + r + " into " + i + " as " + modBytes[i]);
+//	}		
 	//		is.read(modBytes,0,modSize);
-	dis.readFully(modBytes);
+	dis.readFully(modBytes);		
 
 	if (modHash.equals(getModHash(modBytes))) {
 	  writeOut(rReceiveOK + " Received Module OK\n"); 
