@@ -74,49 +74,35 @@ public class EDPackageExaminer extends EDModule {
       return mError + " Invalid file of packagenames to PackageExaminer Module";
     }
 
-    // Read in the package info
-    int length = (int) f.length();
-    byte[] fileBytes = new byte[length];
     try {
+      // get the file info
+      int length = (int) f.length();
+      byte[] fileBytes = new byte[length];
       FileInputStream fs = new FileInputStream(f);
       fs.read(fileBytes);
       fs.close();
-    }
-    catch (Exception e) {
-      e.printStackTrace();
-      return mError + " Error reading file of packagesnames in PackageExaminer";
-    }
-    System.out.println("Going to send:\n" + new String(fileBytes));
-    
 
-    // send the package info and wait for OK
-    try {
+      System.out.println("Going to send:\n" + new String(fileBytes));
+      
+      // send the info
       sendAllInfo(fileBytes);
-    } catch (Exception e) {
-      System.out.println(mError + " Error sending/recieving package info to Target in PackageExaminer");
-      e.printStackTrace();
-      return mError + " Error sending/recieving package info to Target in PackageExaminer";
-    }
 
-
-    // wait for the results response
-    try {
+      // get response
       String response = br.readLine();
       if (response.equals(modID + " " + targetUptoDate)) {
 	System.out.println(mContinue + " Target Packages are up to date");
 	return mContinue + " Target Packages are up to date";
       }
       else {
-	String oldPacks = br.readLine();
-	System.out.println("Out of date packages... running decontamination for the following packages: " + oldPacks);
-	System.out.println(mExecute + " Null " + oldPacks);
-	return mExecute + " Null " + oldPacks;
+	response = br.readLine();
+	System.out.println("Out of date packages... running decontamination for the following packages: " + response);
+	System.out.println(mExecute + " Null " + response);
+	return mExecute + " Null " + response;
       }
     }
     catch (Exception e) {
-      System.out.println("Error receiving compare results from Target");
       e.printStackTrace();
-      return mError + " Error receiving compare results from Target";
+      return mError + " " + e.getMessage() + " " + e.getCause();
     }
 
   }
@@ -131,7 +117,7 @@ public class EDPackageExaminer extends EDModule {
    */
   private void sendAllInfo(byte[] fileBytes) throws Exception {
     String response = "";
-    int retry = sendRetry;
+    int retry = sendRetry; // DO WE NEED THE sendRetry stuff?!?!?
     while (!(response.startsWith(modID + " " + gotAllOK) || retry == 0)) {
       writeOut(modID + " " + sendingAll + " " + fileBytes.length + "\n");
       os.write(fileBytes);
@@ -146,43 +132,27 @@ public class EDPackageExaminer extends EDModule {
 
 
 
-
+  /**
+   * Handels the communication if the package comparisons are goign to
+   * be done on the Examiner. It sends the names of the packages in
+   * the file that contains the package names and their build dates,
+   * then waits for the Target to send the build dates, does the
+   * comparison, and passes up the information about what module
+   * should be run next.
+   *
+   * @param f is the File that contains the pacakge info
+   * @returns String which communicates the the Framework what to do next
+   */
   private String examOnExaminer(File f) {
 
     if (!f.exists()) {
       return mError + " Invalid file of packagenames to PackageExaminer Module";
     }
 
-    // Read in the package info, and send the filenames
-    String packageInfo;
     try {
-      int length = (int) f.length();
-      byte[] fileBytes = new byte[length];
-      FileInputStream fs = new FileInputStream(f);
-      fs.read(fileBytes);
-      fs.close();
-      packageInfo = new String(fileBytes);
-    }
-    catch (Exception e) {
-      e.printStackTrace();
-      return mError + " Error reading file of packagesnames in PackageExaminer";
-    }
+      // do everything
+      String outdatedPackages = doCompare(sendPackageNames(getPackageInfo(f)));
 
-    // figure out what to send and send and wait for the correct
-    // information
-    String targetPackageInfo;
-    try {
-      targetPackageInfo = sendPackageNames(packageInfo);
-    } catch (Exception e) {
-      e.printStackTrace();
-      return mError + " error sending or receiving package info with Target";
-    }
-
-    // now do the compare
-    String outdatedPackages = doCompare(targetPackageInfo);
-
-    // now send target the packates that were out of date
-    try {
       if (outdatedPackages.equals("")) {
 	writeOut(modID + " " + targetUptoDate + "\n");
 	return mContinue + " Target is up todate!";
@@ -192,17 +162,22 @@ public class EDPackageExaminer extends EDModule {
 	writeOut(outdatedPackages + "\n");
 	return mExecute + " Null " + outdatedPackages + "\n";
       }
-
     } catch (Exception e) {
       e.printStackTrace();
-      return mError + " Error sending package update info to Target " + outdatedPackages; 
+      return mError + " " + e.getMessage() + " " + e.getCause();
     }
-
 
   }
 
 
-
+  /**
+   * This sends the package names to the Target and waits for the
+   * response that it got everything ok. The response is followed by
+   * the builddates of the packages the Examiner wishs to check on.
+   *
+   * @param packageInfo is the package names and build dates for comparison
+   * @return String which is the list of build date from the Target
+   */
   private String sendPackageNames(String packageInfo) throws Exception {
 
     StringTokenizer st = new StringTokenizer(packageInfo, "| \n");
@@ -222,22 +197,31 @@ public class EDPackageExaminer extends EDModule {
     writeOut(sendPackage + "\n");
     String response = br.readLine();
     if (!response.startsWith(modID + " " + gotNamesOK)) {
-      return mError + " Error sending package names to target";
+      throw new Exception(mError + " Error sending package names to target");
     }
     return br.readLine();
     
   }
 
 
+  /**
+   * This method does the comparison of the build dates the Target has
+   * sent back wit hthe build dates the Examiner has on record. If
+   * figured out which packages on the Target are out of date.
+   *
+   * @param tpi the list of packages and build dates from the Target
+   * @return String the packages which are outdated on the Target
+   */
   private String doCompare(String tpi) {
 
-    // now do the compare
     StringTokenizer st = new StringTokenizer(tpi, "| \n");
     String outdatedPackages = "";
     String pName;
     while (st.hasMoreTokens()) {
       pName = st.nextToken();
       if (pName.startsWith("package")) {
+	// if the package didn't exist on the target, we need to skip
+	// past the 'package %{NAME} is not on localhost'
 	st.nextToken(); st.nextToken(); st.nextToken(); st.nextToken();
       }
       else {
@@ -251,6 +235,24 @@ public class EDPackageExaminer extends EDModule {
     return outdatedPackages;
 
   }
+
+
+
+  /**
+   * Reads in a file into a string.
+   *
+   * @param f the file with the package info
+   * @returns String containing the package info
+   */
+  private String getPackageInfo(File f) throws Exception {
+    int length = (int) f.length();
+    byte[] fileBytes = new byte[length];
+    FileInputStream fs = new FileInputStream(f);
+    fs.read(fileBytes);
+    fs.close();
+    return new String(fileBytes);
+  }
+
 
   
   /**

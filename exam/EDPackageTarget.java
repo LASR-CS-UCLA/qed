@@ -67,22 +67,13 @@ public class EDPackageTarget extends EDModule {
   private String examOnTarget() {
 
     // get the package info and return OK
-    String packageInfo;
     try {
-      packageInfo = getRemotePackageInfo();
-    }
-    catch (Exception e) {
-      e.printStackTrace();
-      System.out.println(mError + " Error sending/receiving package info from Examiner ");
-      return mError + " Error sending/receiving package info from Examiner ";
-    }
-    System.out.println("Got package info: " + packageInfo);
-    
-    // do compare
-    String needUpdates = localCompare(packageInfo);
-
-    // send response
-    try {
+      //      String packageInfo = getRemotePackageInfo();
+      //      System.out.println("Got package info: " + packageInfo);
+      // do compare
+      String needUpdates = localCompare(getRemotePackageInfo());
+      
+      // send response
       if (needUpdates.equals("")) {
 	System.out.println(modID + " " + targetUptoDate);
 	writeOut(modID + " " + targetUptoDate + "\n");
@@ -94,16 +85,19 @@ public class EDPackageTarget extends EDModule {
 	writeOut(needUpdates + "\n");
 	os.flush();
       }
+
+      // take action
+      return "Packages which need updating are: " + needUpdates;
+
     }
     catch (Exception e) {
       e.printStackTrace();
-      return mError + " Error sending packaget update info: " + needUpdates;
+      return mError + " " + e.getMessage() + " " + e.getCause();
     }
 
-    // take action
-    return "Packages which need updating are: " + needUpdates;
 
   }
+
 
 
 
@@ -131,11 +125,9 @@ public class EDPackageTarget extends EDModule {
     }
     st.nextToken(); st.nextToken();
 
-    
     int size = Integer.valueOf(st.nextToken()).intValue();
     byte[] dataBytes = new byte[size];
     DataInputStream dis = new DataInputStream(is);
-    System.out.println("going to receive this many bytes: " + size);
     dis.readFully(dataBytes);
     
     writeOut(modID + " " + gotAllOK + "\n");
@@ -146,6 +138,7 @@ public class EDPackageTarget extends EDModule {
 
 
 
+
   /**
    * This method takes the list of packages and build dates received
    * from the Examiner and compares them to the local packages.
@@ -153,7 +146,7 @@ public class EDPackageTarget extends EDModule {
    * @param packageInfo the list of packages and build dates
    * @return String the list of out of date packages
    */
-  private String localCompare(String packageInfo) {
+  private String localCompare(String packageInfo) throws Exception {
 
     StringTokenizer st = new StringTokenizer(packageInfo, "| \n");
     HashMap hm = new HashMap();
@@ -170,24 +163,19 @@ public class EDPackageTarget extends EDModule {
 
     // next get the rpminfo out and do the compare
     String returnResult = "";
-    try {
-      Runtime rt = Runtime.getRuntime();
-      Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\\n%{BUILDTIME}\\n");
-      BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-      String pName;
-      while ((pName = in.readLine()) != null) {
-	System.out.println("PT: doing compare for: " + pName);
-	if (!pName.startsWith("package ")) {
-	  if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
-	    returnResult += pName + " ";
-	  }
+    Runtime rt = Runtime.getRuntime();
+    Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\\n%{BUILDTIME}\\n");
+    BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+    String pName;
+    while ((pName = in.readLine()) != null) {
+      System.out.println("PT: doing compare for: " + pName);
+      if (!pName.startsWith("package ")) {
+	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
+	  returnResult += pName + " ";
 	}
       }
-      in.close();
     }
-    catch (Exception e) {
-      e.printStackTrace();
-    }
+    in.close();
 
     return returnResult;
   }
@@ -197,11 +185,19 @@ public class EDPackageTarget extends EDModule {
 
 
 
+  /**
+   * Handels the communication if the package comparisons are goign to
+   * be done on the Examiner. It receives the names of the packages
+   * the Examiner wants to check, looks up the build dates, sends them
+   * to the Examiner, and then waits for the Examiner to do the
+   * comparison, then passes up the information about what module
+   * should be run next.
+   *
+   * @returns String which communicates the the Framework what to do next
+   */
   private String examOnExaminer() {
 
-
     // get package info from the examiner
-    String sendPackages;
     try {
       String response = br.readLine();
       if (!response.equals(modID + " " + sendingNames)) {
@@ -209,40 +205,34 @@ public class EDPackageTarget extends EDModule {
 	writeOut(modID + " error getting files "); 
 	return mError + " Invalid command from Examiner ";
       }
-      sendPackages = br.readLine();
-    } catch (Exception e) {
-      e.printStackTrace();
-      return mError + " Error receiving package information";
-    }
 
-    // get the package from the localhost and send it
-    try {
-      sendPackageInfo(sendPackages);
-    } catch (Exception e) {
-      e.printStackTrace();
-      return mError + " error sending packagge info to Examiner";
-    }
+      // get, process, and send the info
+      sendPackageInfo(br.readLine());
 
-    // now listen for the list of packages
-    try {
-      String result = br.readLine();
-      System.out.println(" list of packages: " + result);
-      if (result.equals(modID + " " + targetUptoDate)) {
+      // now listen for the list of packages
+      response = br.readLine();
+      System.out.println(" list of packages: " + response);
+      if (response.equals(modID + " " + targetUptoDate)) {
 	return mContinue + " local target is uptodate";
       }
       else {
-	result = br.readLine();
-	return mExecute + " Null " + result;
+	response = br.readLine();
+	return mExecute + " Null " + response;
       }
     } catch (Exception e) {
       e.printStackTrace();
-      return mError + " error recinging update information from examiner";
+      return mError + " " + e.getMessage() + " " + e.getCause();
     }
-
 
   }
 
 
+  /**
+   * This method looks up the build dates and sends them to the
+   * examiner.
+   *
+   * @param packages is the list of packages to lookup
+   */
   private void sendPackageInfo(String packages) throws Exception {
     String returnResult;
     Runtime rt = Runtime.getRuntime();
@@ -267,6 +257,9 @@ public class EDPackageTarget extends EDModule {
   private final void writeOut(String s) throws IOException {
     os.write(s.getBytes());
   }
+
+
+
 
   public String getInfo() {
     return "This is the PackageTarget Module";
