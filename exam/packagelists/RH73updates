@@ -371,6 +371,8 @@ samba-swat|1049609382|samba-swat-2.2.7-3.7.3.i386.rpm
 sane-backends|1021904796|sane-backends-1.0.7-6.1.i386.rpm
 sane-backends-devel|1021904796|sane-backends-devel-1.0.7-6.1.i386.rpm
 scrollkeeper|1029776709|scrollkeeper-0.3.4-5.i386.rpm
+semi|1057843337|semi-1.14.3-15.noarch.rpm
+semi-xemacs|1057843337|semi-xemacs-1.14.3-15.noarch.rpm
 sendmail|1048675657|sendmail-8.11.6-25.73.i386.rpm
 sendmail-cf|1048675657|sendmail-cf-8.11.6-25.73.i386.rpm
 sendmail-devel|1048675657|sendmail-devel-8.11.6-25.73.i386.rpm
