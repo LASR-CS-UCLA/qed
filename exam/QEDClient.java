@@ -21,7 +21,7 @@ public class QEDClient implements EventListener {
       System.out.println(modInfo);
 
       // -- call off into other methods to query user
-      Thread.sleep(7000);
+      Thread.sleep(2000);
 
       System.out.println("Accepting module");
       m.set(EDMessage.ACCEPTMODULE);
