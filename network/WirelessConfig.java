@@ -4,6 +4,8 @@ import java.io.*;
 import java.util.*;
 import java.net.*;
 
+import qed.client.*;
+
 public class WirelessConfig {
     String iface;
     Runtime rt;
@@ -100,11 +102,10 @@ public class WirelessConfig {
 				    (target.managed == true ? "managed" : "ad-hoc"),
 				    "channel",
 				    new String(" " + target.channel)})).waitFor();
-	    System.out.println("** " + (new GregorianCalendar()).getTimeInMillis());
+	    QEDClient.qc.startTime = new String(" " + (new GregorianCalendar()).getTimeInMillis());
 	    System.out.println("Requesting DHCP address");
 	    getAddress(target);
-	    System.out.println("Creating SA to local gateway");
-	    startIPsec();
+	    QEDClient.qc.dhcpTime = new String(" " + (new GregorianCalendar()).getTimeInMillis());
 	} catch (Exception ioe) {ioe.printStackTrace();}
      }    
 
@@ -147,28 +148,53 @@ public class WirelessConfig {
 
 	try {
  	    p = rt.exec(clientapp + " setup --start");
-	    //is = p.getInputStream();
-	    //br = new BufferedReader(new InputStreamReader(is));
-	    p.waitFor();
-	    /*while(br.ready()){
-		tmp = br.readLine();
-		System.out.println(tmp);
-		}*/
-	    p = rt.exec(clientapp + " whack --listen");
-	    p.waitFor();
-	    p = rt.exec(clientapp + " auto --add road");
-	    p.waitFor();
- 	    p = rt.exec(clientapp + " auto --up road");
-
 	    is = p.getInputStream();
 	    br = new BufferedReader(new InputStreamReader(is));
+	   tmp = br.readLine();
+           p.waitFor();                                                                     
+            while(br.ready()){
+                System.out.println(tmp);
+                tmp = br.readLine();
+                                                                                
+            }
+	
+	    Thread.sleep(1000);	
+	    p = rt.exec(clientapp + " whack --listen");
 	    p.waitFor();
+	 
+	    is = p.getInputStream();
+	    br = new BufferedReader(new InputStreamReader(is));
+	    
 	    while(br.ready()){
 		tmp = br.readLine();
 		System.out.println(tmp);
 	    }
+	    
 
+	    p = rt.exec(clientapp + " auto --add road");
+	    p.waitFor();
 
+ 	    is = p.getInputStream();
+	    br = new BufferedReader(new InputStreamReader(is));
+		    
+	    while(br.ready()){
+		tmp = br.readLine();
+		System.out.println(tmp);
+	    }
+	    
+	    //Thread.sleep(2000);
+	    p = rt.exec(clientapp + " auto --up road");
+	    is = p.getInputStream();
+	    br = new BufferedReader(new InputStreamReader(is));
+	    tmp = br.readLine();
+	    
+	    while(tmp != null){
+		System.out.println(tmp);
+		tmp = br.readLine();
+
+	    }
+
+	    QEDClient.qc.ipsecTime = new String(" " + (new GregorianCalendar()).getTimeInMillis());
             } catch (Exception ioe) {ioe.printStackTrace();}
     }    
 

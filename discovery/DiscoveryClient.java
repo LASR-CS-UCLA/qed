@@ -41,7 +41,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     public SyncPacketCapture pc;
     public SphereNotifier sn;
     private WirelessConfig wl;
-
+    public Thread ct;
     boolean die = false;
 
     public DiscoveryClient(String _d) {
@@ -59,9 +59,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 
     public void close() {
 	if(die==false) {
-	    die=true;
-	    pc.close();
-	    sn.close();
+	       die=true;
+	    //pc.close();
+	    //sn.close();
 	    //wl.setMonitor(false);
 	}
     }
@@ -72,11 +72,15 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
    * Discovery client listening for packets specified by FILTER.
    */
     public void run() {
-	try {
+		try {
+
+
 	    die = false;
 	    
+	    
 	    wl.setMonitor(true);
-	    pc = new SyncPacketCapture();
+	    	    pc = new SyncPacketCapture();
+	    
 	    sn = new SphereNotifier(sphereRenotification);
 	    sn.addListener(this);
 	    (new Thread(sn)).start();
@@ -92,13 +96,31 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 		System.out.println("Capturing " + PACKET_COUNT);
 		pc.capture(PACKET_COUNT);
 	    
-}
+	    }
+
+	    System.out.println("PC.isstopped = " + pc.isstopped);
+	    
+	    ct = pc.ct;
+	    
 	    pc = null;
 	    System.gc();
 	    System.runFinalization();
 	    wl.setMonitor(false);
+	    
+	
+	  
+	    byte srcmac[] = new byte[] {0,1,2,3,4,5};
+	    
+	    //Network panoplynet = new Network(1,new String("panoply"),1,srcmac);
+	    //panoplynet.setManaged(false);
+	    //panoplynet.setWEP(false);
+	    //sphereMgr.addLocalSphere(panoplynet);
+	    //System.out.println(panoplynet.toString());
+	    //disMsg.set(sphereMgr.getLocalSpheres());
+	    
+	    //notifyListeners();
 
-	}
+		}
     catch (CaptureDeviceOpenException cdoE) {
       System.out.println("Invalid device name passed to Mognet.");
       System.out.println("Check device name and status.");
@@ -113,8 +135,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
       System.out.println("Invalid Filter Expression");
       ife.printStackTrace();
     }
-
-  }
+	    
+  
+    }
 
 
 

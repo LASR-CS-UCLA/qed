@@ -71,8 +71,8 @@ public class EDTarget implements Runnable {
       /*      java.io.FileOutputStream logOut = new java.io.FileOutputStream("RunLog1", true);
       logOut.write(("TotalRuntime:" + (endtime - begintime) + "-----------------------------\n\n").getBytes());
       logOut.close();*/
-      System.out.println("** " + (new GregorianCalendar().getTimeInMillis()));
-
+      System.out.println("**" + qedc.startTime +" " + qedc.dhcpTime + " " + qedc.ipsecTime +" "+ (new GregorianCalendar().getTimeInMillis()));
+      System.exit(0);
       /*
       // delete the files
       java.io.File cd = new java.io.File(EDConsts.cacheDir);
