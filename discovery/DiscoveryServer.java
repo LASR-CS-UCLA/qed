@@ -84,7 +84,7 @@ public class DiscoveryServer implements Runnable  {
       localnet = new Network(0,"QED-Boelter-3564",3);
       localnet.setManaged(false);
       localnet.setWEP(false);
-      localnet.setIPSecGateway(localadd);
+      localnet.setGateway(localadd);
       ds = new DiscoveryServer(localnet.writeOut(),localadd);
       ds.run();
       } catch (SocketException se) {se.printStackTrace();}

@@ -7,7 +7,6 @@
 
 # Optional: What program should I use for javac (can be absolute or relative)?
 
-
 JAVAC=jikes
 # Optional: Where is Java on your system?
 JAVA_HOME = 

@@ -51,13 +51,13 @@ public class Sphere extends HashMap implements Runnable {
      //register a local service
     
     //a new sphere is joining us
-    public void addChild(Sphere child) { } 
+    public void addChild(SphereHandle child) { } 
 
     //we're joining another sphere
-    public void joinParent(Sphere parent) { } 
+    public void joinParent(SphereHandle parent) { } 
     
     //we're merging with another sphere
-    public void mergeSphere(Sphere mergingsphere) { }
+    public void mergeSphere(SphereHandle mergingsphere) { }
     
     public void start() { //We need to start all normal sphere functions
 	//SecurityManager sm = new SecurityManager();
@@ -71,7 +71,7 @@ public class Sphere extends HashMap implements Runnable {
 		Network localnet = new Network(0,myname,3);
 		localnet.setManaged(false);
 		localnet.setWEP(false);
-		localnet.setIPSecGateway(localadd);
+		localnet.setGateway(localadd);
 		System.out.println("Running Beacon");
 		Thread t = new Thread(new DiscoveryServer(localnet.writeOut(),localadd));
 		t.start();
@@ -105,6 +105,14 @@ public class Sphere extends HashMap implements Runnable {
 	}
 	
     }
+
+
+    public void notifyListeners(SphereEvent event) {
+	//
+
+
+    }
+
 
     public static void main(String args[]) { //boot strap a sphere
 

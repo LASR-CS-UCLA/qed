@@ -3,7 +3,7 @@
 # Makefile for the src directory
 #
 
-CC = g++
+CC = gcc
 SOURCES = $(wildcard *.c)
 OBJS = $(subst .c,.o,$(SOURCES))
 
