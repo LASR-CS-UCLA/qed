@@ -1,5 +1,4 @@
-/home/qed/qed/exam/packagelists/updates/RH90
-LPRng|1049917686|LPRng-3.8.19-3.1.i386.rpm
+/panoply/packagelists/updates/RH90
 balsa|1048487198|balsa-2.0.6-2.i386.rpm
 bash|1049893356|bash-2.05b-20.1.i386.rpm
 bash-doc|1049893356|bash-doc-2.05b-20.1.i386.rpm
@@ -26,8 +25,8 @@ glibc-devel|1049754952|glibc-devel-2.3.2-27.9.i386.rpm
 glibc-profile|1049754952|glibc-profile-2.3.2-27.9.i386.rpm
 glibc-utils|1049754952|glibc-utils-2.3.2-27.9.i386.rpm
 gnupg|1052254403|gnupg-1.2.1-4.i386.rpm
-gtkhtml|1049855193|gtkhtml-1.1.9-0.9.i386.rpm
-gtkhtml-devel|1049855193|gtkhtml-devel-1.1.9-0.9.i386.rpm
+gtkhtml|1062014399|gtkhtml-1.1.9-0.9.1.i386.rpm
+gtkhtml-devel|1062014399|gtkhtml-devel-1.1.9-0.9.1.i386.rpm
 hpijs|1053254955|hpijs-1.3-32.1.i386.rpm
 httpd|1059666052|httpd-2.0.40-21.5.i386.rpm
 httpd-devel|1059666052|httpd-devel-2.0.40-21.5.i386.rpm
@@ -45,6 +44,7 @@ krb5-devel|1049165580|krb5-devel-1.2.7-14.i386.rpm
 krb5-libs|1049165580|krb5-libs-1.2.7-14.i386.rpm
 krb5-server|1049165580|krb5-server-1.2.7-14.i386.rpm
 krb5-workstation|1049165580|krb5-workstation-1.2.7-14.i386.rpm
+LPRng|1049917686|LPRng-3.8.19-3.1.i386.rpm
 lv|1051534318|lv-4.49.4-9.9.1.i386.rpm
 mkisofs|1059996491|mkisofs-2.0-11.9.1.i386.rpm
 mod_ssl|1059666052|mod_ssl-2.0.40-21.5.i386.rpm
@@ -60,11 +60,11 @@ openssh-askpass|1057297329|openssh-askpass-3.5p1-6.9.i386.rpm
 openssh-askpass-gnome|1057297329|openssh-askpass-gnome-3.5p1-6.9.i386.rpm
 openssh-clients|1057297329|openssh-clients-3.5p1-6.9.i386.rpm
 openssh-server|1057297329|openssh-server-3.5p1-6.9.i386.rpm
+openssl096|1048106437|openssl096-0.9.6-17.i386.rpm
+openssl096b|1048104441|openssl096b-0.9.6b-6.i386.rpm
 openssl|1048104792|openssl-0.9.7a-5.i686.rpm
 openssl-devel|1048105070|openssl-devel-0.9.7a-5.i386.rpm
 openssl-perl|1048105070|openssl-perl-0.9.7a-5.i386.rpm
-openssl096|1048106437|openssl096-0.9.6-17.i386.rpm
-openssl096b|1048104441|openssl096b-0.9.6b-6.i386.rpm
 pam_smb|1060975561|pam_smb-1.1.6-9.9.i386.rpm
 php|1056919095|php-4.2.2-17.2.i386.rpm
 php-devel|1056919095|php-devel-4.2.2-17.2.i386.rpm
