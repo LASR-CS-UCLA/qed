@@ -1,6 +1,7 @@
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
 
 /**
@@ -11,11 +12,11 @@ import java.io.IOException;
 public class EDNullExaminer extends EDModule {
 
     public String start(InputStream is, OutputStream os) {
-	byte[] b = new byte[1];
+	byte b[] = new byte[1];
 	b[0] = 0x00;
 	try {
 	    System.out.println("Module waiting for response");
-	    is.read(b);
+	    is.read(b,0,1);
 	}
 	catch (IOException e) {
 	    e.printStackTrace();

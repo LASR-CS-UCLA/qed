@@ -132,8 +132,7 @@ public class EDExaminer implements Runnable {
 
 		if (result.equals(FAIL)) { // do decontamination stuff
 		    System.out.println("The decontamination would be run here");
-		}
-		else if (result.equals(SUCS)) {
+		} else if (result.equals(SUCS)) {
 		    System.out.println("Module " + cme.module + " was run successfully");
 		} else { // other error
 		    System.out.println(result);

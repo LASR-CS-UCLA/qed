@@ -12,12 +12,13 @@ public class EDNullTarget extends EDModule {
 
     public String start(InputStream is, OutputStream os) {
 	try {
-	    byte[] b = new byte[1];
+	    byte b[] = new byte[1];
 	    b[0] = 0x01;
-	    os.write(b);
+	    //	    Thread.sleep(1000);
+	    os.write(b,0,1);
 	    os.flush();
 	}
-	catch (IOException e) {
+	catch (Exception e) {
 	    e.printStackTrace();
 	    System.out.println("EDNullTargetModule: error writing to stream");
 	    return "MERR error writing to stream";
