@@ -4,7 +4,7 @@ public class PackageEntry {
   String name, version, release, md5;
   int bd;
   
-  public PackageEntry(String aName, String aVersion, String aRelease, String aMd5, String biuldD) {
+  public PackageEntry(String aName, String aVersion, String aRelease, String aMd5, String buildD) {
     name = aName;
     version = aVersion;
     release = aRelease;
@@ -12,7 +12,7 @@ public class PackageEntry {
     bd = Integer.valueOf(buildD).intValue();
   }
 
-  public PackageEntry(String aName, String bd) {
+  public PackageEntry(String aName, String buildD) {
     name = aName;
     bd = Integer.valueOf(buildD).intValue();
   }
@@ -27,7 +27,7 @@ public class PackageEntry {
   }
   
   public void print() {
-    System.out.println("Name: " + name + "\t\t\t bd: " + bd);//Version: " + version + "\t\t-\t" + release + "\t\t (" + md5 + ")");
+      System.out.println("Name: " + name + "\t\t\t bd: " + bd);//Version: " + version + "\t\t-\t" + release + "\t\t (" + md5 + ")");
   }
   
   public static void main(String args[]) {
