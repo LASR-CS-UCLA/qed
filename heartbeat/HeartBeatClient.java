@@ -18,6 +18,7 @@ public class HeartBeatClient {
     public static void main(String[] args) {
 	System.out.println("Starting Main");
 
+	timeout = (new Long(args[0])).longValue();
 	//	final InetAddress broadcast = 
 	//  InetAddress.getByName(broadcastIP);
 
@@ -37,7 +38,6 @@ public class HeartBeatClient {
       	int seqNum;
 	int exitVal = 0; //exit value from iptables process
 
-	timeout = (new Long(args[0])).longValue();
 	notary.loadPublicKey("keys/rsa");
 
 	try {
