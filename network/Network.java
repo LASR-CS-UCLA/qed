@@ -1,15 +1,21 @@
 package qed.network;
 
+import java.io.*;
+import java.lang.*;
+import java.net.*;
 import java.util.*;
 
-public class Network {
 
-    int networktype = 0; //0 indicates Panoply sphere, 1 indicates legacy 802.11
+public class Network implements Serializable {
+
+    int networktype = 0; //0 indicates Panoply sphere, 1 indicates
+			 //legacy 802.11
     int channel = 0;
     String networkname = null;
     boolean managed = false;
     boolean wep = false;
     long timeseen = 0;
+    InetAddress ipsecgateway = null;
 
     public Network(int type, String name) {
 	networktype=type;
@@ -51,7 +57,10 @@ public class Network {
     	wep=haswep;
 	}
 		
- 
+    public void setIPSecGateway(InetAddress gw) {
+	ipsecgateway = gw;
+    }
+    
     public int networkType() { 
 		return networktype;
 	} 

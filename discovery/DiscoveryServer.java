@@ -2,7 +2,11 @@
 package qed.discovery;
 
 
+import qed.network.*;
+
+import java.io.*;
 import java.net.*;
+import java.util.*;
 
 
 /**
@@ -14,13 +18,17 @@ public class DiscoveryServer implements Runnable  {
     private static final int WAITTIME = 500;
     public int beaconvar = 0;
     private boolean _die = false;
-    private String panapolyBeaconbase = "QED-Boelter-3564";
-    private String panapolyBeacon;
-  private static final int SRCPORT = 4999;
-  private static final String BCAST = "131.179.188.255";
-  private static final String DESTHOST = BCAST;
+    private String panoplyBeacon = "QED-Boelter-3564";
+    
+    private static final int SRCPORT = 4999;
+    private static final String BCAST = "255.255.255.255";
+    private static final String DESTHOST = BCAST;
 
+    private static final String iface = "wlan0"; //pull this out of QED.properties
 
+    private static Network localnet;
+    private static InetAddress localadd;
+    
   //ServiceEntryList sel;;
 
   /**
@@ -35,17 +43,28 @@ public class DiscoveryServer implements Runnable  {
       // ServiceEntry stuff...
       //
 
+	NetworkInterface nic = NetworkInterface.getByName(iface);
+	Enumeration addresses = nic.getInetAddresses();
+
+	localadd = (InetAddress) addresses.nextElement();
+	localnet = new Network(0,"QED",3);
+	localnet.setManaged(false);
+	localnet.setWEP(false);
+	localnet.setIPSecGateway(localadd);
+
+	DatagramSocket ds = new DatagramSocket(SRCPORT,localadd);
+	ByteArrayOutputStream baos = new ByteArrayOutputStream();
+	ObjectOutputStream oos = new ObjectOutputStream(baos);
+	oos.writeObject(localnet);
 	
-      DatagramSocket ds = new DatagramSocket(SRCPORT);
-      //ds.setBroadcast(true);
       while (!_die) {
-	  panapolyBeacon = panapolyBeaconbase ;
-	  //System.out.println(panapolyBeacon);
-				ds.send(new DatagramPacket(panapolyBeacon.getBytes(),
-																	 panapolyBeacon.length(),
-																	 InetAddress.getByName(DESTHOST),
-																	 SRCPORT));
-				Thread.sleep(WAITTIME);
+
+	  //System.out.println(panoplyBeacon);
+	  ds.send(new DatagramPacket(baos.toByteArray(),
+				     panoplyBeacon.length(),
+				     InetAddress.getByName(DESTHOST),
+				     SRCPORT));
+	  Thread.sleep(WAITTIME);
       }
     }
     catch (Exception e) {
@@ -67,6 +86,7 @@ public class DiscoveryServer implements Runnable  {
    */
   public static void main(String argc[]) {
     DiscoveryServer ds = new DiscoveryServer();
+
     ds.run();
   }
 
