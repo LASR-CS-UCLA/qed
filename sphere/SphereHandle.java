@@ -40,7 +40,11 @@ public class SphereHandle implements Serializable{
 	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
 	    oos.writeObject(event);
 	    oos.flush();
-	    
+	    sock.getOutputStream().flush();
+	    Thread.sleep(100);
+	    oos.close();
+
+	    sock.close();
 	} catch (Exception e) {queueEvent(event);}
     }
    
@@ -49,11 +53,29 @@ public class SphereHandle implements Serializable{
 
     public void join (Sphere s) {  //Join this sphere
 	s.registerListener(SphereEvent.CONFIRM_JOIN_EVENT, SphereEvent.ONCE, this, new SphereEventListener() {   
-		public void eventReceived(SphereHandle sh, SphereEvent e) {
-		    
-		    
-		    
-		}
+		public void eventReceived(Sphere receiver,SphereHandle localhandle, SphereEvent incomingevent) {
+		    SphereConfirmJoinEvent joinevent = (SphereConfirmJoinEvent) incomingevent;
+		    if(localhandle.equals(joinevent.parent)) {
+			SphereState state = localhandle.getState();
+			
+			if(state.getBoolKey(SphereState.JoinKey) == true) {
+			    state.setBoolKey(SphereState.JoinedKey,true);
+			    state.setBoolKey(SphereState.JoinKey,false);
+			    System.out.println(receiver + " has new parent " + joinevent.parent);
+			    receiver.addParent(joinevent.parent);
+			    
+			    //receiver.notifyListeners(new SphereParentEvent());
+			    //need mechanism for local internal event creation/delivery
+			    //remove this listener
+			    //receiver.removeListener(this);
+		
+			} //are we in a Joining state?
+			//else throw Exception
+			
+		    } //does the handle correspond to our request?
+		    //else reset and wait for next event
+
+		} //eventReceived
 		
 		
 	    });
@@ -63,6 +85,10 @@ public class SphereHandle implements Serializable{
     
     //Confirm a join-request, by bouncing a SphereConfirmJoinEvent back 
     //to the requester.
+    
+    public SphereState getState() {
+	return state;
+    }
     
     public void confirmJoin (Sphere s) {  //Send join-confirmation this sphere
 	deliverEvent(new SphereConfirmJoinEvent(s.getHandle()),s);
