@@ -36,16 +36,22 @@ package qed.iface;
 
 import java.io.*;
 import java.util.*;
+
+import java.awt.*;
 import javax.swing.*;
+import javax.swing.border.*;
+import javax.swing.event.*;
 
 import qed.*;
 import qed.client.*;
 import qed.discovery.*;
 
 public class SwingInterface extends Interface implements EventListener {
-   protected BufferedReader in;
-   protected PrintStream out;
-   protected JFrame mainUI;
+    protected BufferedReader in;
+    protected PrintStream out;
+    protected JFrame mainUI;
+    protected JTabbedPane jtabs;
+    
   public SwingInterface() {
       this(System.in, System.out);
    }
@@ -65,11 +71,20 @@ public class SwingInterface extends Interface implements EventListener {
    }
 
     private void setupMainUI() {
+	jtabs = new JTabbedPane(SwingConstants.TOP);
+	JPanel jpanel = new JPanel();
 	mainUI = new JFrame();
 	mainUI.setSize(300,500);
+	jpanel.setLayout(new BorderLayout());
+	jtabs.setOpaque(true);
+	createTab();
+	createTab();
+	jpanel.add("Center",jtabs);
+
+	mainUI.getContentPane().add(jpanel);
+	mainUI.repaint();
 	mainUI.setVisible(true);
-
-
+	
     }
 
     protected Interface runInterface() {
@@ -120,5 +135,39 @@ public class SwingInterface extends Interface implements EventListener {
                 }
         }
 
+
+public void createTab() {
+    JLabel label = null;
+    switch (jtabs.getTabCount()%4) {
+      case 0:
+        label = new JLabel("Tab #" + jtabs.getTabCount(), 
+          null, SwingConstants.CENTER);
+        break;
+      case 1: 
+        label = new JLabel("Tab #" + jtabs.getTabCount(), 
+          null, SwingConstants.CENTER);
+        break;
+      case 2: 
+        label = new JLabel("Tab #" + jtabs.getTabCount(), 
+          null, SwingConstants.CENTER);
+        break;
+      case 3: 
+        label = new JLabel("Tab #" + jtabs.getTabCount(), 
+          null, SwingConstants.CENTER);
+        break;
+    }
+    label.setVerticalTextPosition(SwingConstants.BOTTOM);
+    label.setHorizontalTextPosition(SwingConstants.CENTER);
+    label.setOpaque(true);
+    label.setBackground(Color.white);
+    jtabs.addTab("Tab #" + jtabs.getTabCount(), 
+      null, label);
+    jtabs.setBackgroundAt(jtabs.getTabCount()-1, 
+      new Color(245,232,219));
+    jtabs.setForegroundAt(jtabs.getTabCount()-1, 
+      new Color(7,58,141));
+    jtabs.setSelectedIndex(jtabs.getTabCount()-1);
+    //setStatus(jtabs.getSelectedIndex());
+  }
 
 }
