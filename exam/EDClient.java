@@ -13,7 +13,11 @@ import java.net.*;
 public class EDClient implements Runnable {
     
     private final static int EDCLIENTPORT = 15001;
-    
+    private String platform;
+
+	public EDClient(String sPlatform) {
+		platform = sPlatform;
+	}
 
     /**
      * Starts the EDClient Thread
@@ -42,7 +46,7 @@ public class EDClient implements Runnable {
 	while(true) {
 	    // start a Processor once we get an incomming connection
 	    Socket s = welcomeSocket.accept();
-	    EDClientProcessor p = new EDClientProcessor(s);
+	    EDClientProcessor p = new EDClientProcessor(s, platform);
 	    Thread thread = new Thread(p);
 	    thread.start();
 	}
@@ -52,8 +56,13 @@ public class EDClient implements Runnable {
     
 
     public static void main(String Argv[]) {
+	if (Argv.length == 0) {
+	    System.out.println("usage: java EDClient platform_string");
+	    System.exit(-1);
+	}
+	
 	try {
-	    EDClient ed = new EDClient();
+	    EDClient ed = new EDClient(Argv[0]);
 	    ed.listen();
 	}
 	catch (Exception e) {

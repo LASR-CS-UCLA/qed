@@ -26,10 +26,12 @@ public class EDClientProcessor implements Runnable {
 
     private Socket _socket;
     private static final String _cacheDir = "cache/";
+    private String platform;
 
 
-    public EDClientProcessor(Socket s) {
+    public EDClientProcessor(Socket s, String sPlatform) {
 	_socket = s;
+	platform = sPlatform;
     }
 
 
@@ -62,48 +64,66 @@ public class EDClientProcessor implements Runnable {
 	/*
 	 * 1 & 2 & 3: get "name\nhash\n" from the stream and process
 	 */
-	String cName = inbuf.readLine();
-	String cHash = inbuf.readLine();
-
-	if (moduleExists(cName,cHash)) {
-	    // send a 'dontsend' response and load the local module
-	    outbuf.writeBytes("donotsendmodule\n");
-	    m = (EDModule) loadLocalModule(cName);
-	} else {
-	    // send a 'pleasesend; response and load the remote module
-	    outbuf.writeBytes("pleasesendmodule\n");
-	    m = (EDModule) loadRemoteModule(cName);
+	String str;
+	str = inbuf.readLine();
+	if (!str.equals("examplatform?")) {
+		throw new Exception("syntax error: '" + str + "'");
 	}
+	outbuf.writeBytes(platform + "\n");
 	
+	str = inbuf.readLine();
+	while (str != null) {
+		if (str.equals("module")) {
+			String cName = inbuf.readLine();
+			String cHash = inbuf.readLine();
 
-	/*
-	 * 4: Ask the module what it does
-	 */
-	// for now just print the message
-	System.out.println(m.getInfo());
-	
+			if (moduleExists(cName,cHash)) {
+				// send a 'dontsend' response and load the local module
+				outbuf.writeBytes("donotsendmodule\n");
+				m = (EDModule) loadLocalModule(cName);
+			} else {
+				// send a 'pleasesend; response and load the remote module
+				outbuf.writeBytes("pleasesendmodule\n");
+				m = (EDModule) loadRemoteModule(cName);
+			}
 
-	/*
-	 * 5 & 6: Decide whether to accept or not, and then run it
-	 */
-	boolean acceptModule = true; 	// just accept it for now
-	int moduleSucess;
-	if (!acceptModule) {
-	    System.out.println("EDClientProcessor: not accepting module");
-	    outbuf.writeBytes("modulenotaccepted\n");
-	    moduleSucess = 0;
+
+			/*
+			 * 4: Ask the module what it does
+			 */
+			// for now just print the message
+			System.out.println(m.getInfo());
+
+
+			/*
+			 * 5 & 6: Decide whether to accept or not, and then run it
+			 */
+			boolean acceptModule = true; 	// just accept it for now
+			int moduleSucess;
+			if (!acceptModule) {
+				System.out.println("EDClientProcessor: not accepting module");
+				outbuf.writeBytes("modulenotaccepted\n");
+				moduleSucess = 0;
+			}
+			else {
+				outbuf.writeBytes("moduleaccepted\n");
+				System.out.println("EDClientProcessor: accepting module and running...");
+				moduleSucess = m.start(_socket);
+			}
+
+
+			/*
+			 * 7: ???????? do something with the result of the module
+			 */
+			System.out.println("EDClientPRocessor: module return code: " + moduleSucess);
+		}
+		else if (str.equals("done")) {
+			return;
+		}
+		else {
+			throw new Exception("invalid command");
+		}
 	}
-	else {
-	    outbuf.writeBytes("moduleaccepted\n");
-	    System.out.println("EDClientProcessor: accepting module and running...");
-	    moduleSucess = m.start(_socket);
-	}
-
-
-	/*
-	 * 7: ???????? do something with the result of the module
-	 */
-	System.out.println("EDClientPRocessor: module return code: " + moduleSucess);
 
     }
 
