@@ -1,5 +1,6 @@
 import java.io.*;
 import java.net.*;
+import java.util.*;
 
 /** EDServer connects to the target platform and sends appropriate
  *  examination modules to be executed on the target. After examination
@@ -12,6 +13,7 @@ import java.net.*;
 public class EDServer implements Runnable {
 
     private static final int EDCLIENTPORT = 15001;
+    private static final String CONFNAME = "exam.conf";
     private InetAddress targetIP;
     private Socket sock;
     private BufferedReader inbuf;
@@ -27,6 +29,7 @@ public class EDServer implements Runnable {
 
     public void run() {
 		try {
+			loadConfig();
 			sock = new Socket(targetIP, EDCLIENTPORT);
 			inbuf = new BufferedReader(new InputStreamReader(sock.getInputStream()));
 			outbuf = new DataOutputStream(sock.getOutputStream());
@@ -81,6 +84,23 @@ public class EDServer implements Runnable {
 
     }
 
+	public void loadConfig() throws Exception {
+		File configFile = new File(CONFNAME);
+		FileReader fReader = new FileReader(configFile);
+		BufferedReader fBuf = new BufferedReader(fReader);
+		
+		String str;
+
+		str = fBuf.readLine();
+		while (str != null) {
+			if (!str.startsWith("#")) {
+				StringTokenizer strTok = new StringTokenizer(str, " ");
+				
+				System.out.println(strTok.nextToken());
+			}
+			str = fBuf.readLine();
+		}
+	}
 
 }
 
