@@ -33,7 +33,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     private Set justSpheres;
     private SphereManager sphereMgr;
     
-    private long sphereTimeout = 10000; // 10 secs 
+    private long sphereTimeout = 10000; // 10 seconds
     private long sphereRenotification = 10000; // 10 seconds
     
     private DiscoveryMessage disMsg = new DiscoveryMessage();
@@ -121,8 +121,6 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	if (!sphereMgr.containsLocalSphere(sphere)) {
 	    //new network detected!
 	    sphereMgr.addLocalSphere(sphere);
-	    disMsg.set(sphereMgr.getLocalSpheres());
-	    notifyListeners();
 	    //connectedNetworks = disMsg.get();
 	}
 	else sphereMgr.touchLocalSphere(sphere);
@@ -132,14 +130,17 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	try {
 	    for (Enumeration e = sphereMgr.getLocalSpheres().elements(); e.hasMoreElements();) {
 		tmp = ((Network)e.nextElement());
-		if (t - tmp.getTime() > sphereTimeout)
+		if ((t - tmp.getTime()) > sphereTimeout) {
 		    sphereMgr.delLocalSphere(tmp);
+		}
 	    }
 	}
 	catch (Exception e) {
 	    e.printStackTrace();
 	}
 	
+	disMsg.set(sphereMgr.getLocalSpheres());
+	notifyListeners();
     }
 
 

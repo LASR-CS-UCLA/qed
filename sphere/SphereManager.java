@@ -23,32 +23,32 @@ public class SphereManager {
 	localSpheres = incominglocals;
     }
 
-    public Vector getLocalSpheres() {
+    public synchronized Vector getLocalSpheres() {
 	return localSpheres;
     }
     
-    public void addLocalSphere(Network net) {
+    public synchronized void addLocalSphere(Network net) {
 	localSpheres.addElement(net);
     }
-    public void delLocalSphere(Network net) {
+    public synchronized void delLocalSphere(Network net) {
 	localSpheres.remove(net);
     }
     
-    public void clearLocalSpheres() {
+    public synchronized void clearLocalSpheres() {
 	localSpheres.clear();
 
     }
 
-    public boolean containsLocalSphere(Network net) {
+    public synchronized boolean containsLocalSphere(Network net) {
 	return localSpheres.contains(net);
     }
 
-    public void touchLocalSphere(Network net) {
+    public synchronized void touchLocalSphere(Network net) {
 	((Network )localSpheres.elementAt(localSpheres.indexOf(net))).touch();
 
     }
 
-    public void setDHCPSphere(byte mac[]) {
+    public synchronized void setDHCPSphere(byte mac[]) {
 	Network net;
 	for(Enumeration spheres = localSpheres.elements() ; spheres.hasMoreElements(); ) {
 	    net = (Network) spheres.nextElement();
@@ -59,7 +59,7 @@ public class SphereManager {
 	}
     }
 
-    public void setDHCPSphere(String essid, int channel) {
+    public synchronized void setDHCPSphere(String essid, int channel) {
 	Network net;
 	for(Enumeration spheres = localSpheres.elements() ; spheres.hasMoreElements(); ) {
 	    net = (Network) spheres.nextElement();

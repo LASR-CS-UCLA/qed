@@ -263,7 +263,7 @@ public class QEDClient implements EventListener {
       edthread.start();
       
       dc =  new DiscoveryClient(getProperty("NetworkDevice"));
-      dc.setSphereTimeout(600000);
+      //dc.setSphereTimeout(600000);
       
    }
 

@@ -171,8 +171,10 @@ public class SwingInterface extends Interface {
 	      }
 	      
 	      else if (s.equals("clear")) {
+		  synchronized(sphereList) {
 		  sphereMgr.clearLocalSpheres();
 		  sphereList.setListData(sphereMgr.getLocalSpheres());
+		  }
 	      }
 	      
 	      else if (s.equals("dhprobe")) {
@@ -215,18 +217,24 @@ public class SwingInterface extends Interface {
       } catch(Exception e){e.printStackTrace();}		
     return this; 
     }
+
     public void handleDiscoveryEvent(DiscoveryMessage dm)
         {
 	    try {
                         Vector allSeenSpheres = dm.get();
-			sphereMgr.registerLocalSpheres(allSeenSpheres);
-			
-			//for(int i=0;i<allSeenSpheres.size();i++) 
-			//out.println(allSeenSpheres.elementAt(i));
-                        //Vector v = new Vector();
-                        //v.add("panoply:MYUUIDGOESHERE"); // fake connection
-                        //dm.set(v);
-			sphereList.setListData(sphereMgr.getLocalSpheres());
+			synchronized (sphereList) {
+			    sphereMgr.registerLocalSpheres(allSeenSpheres);
+			    
+			    //for(int i=0;i<allSeenSpheres.size();i++) 
+			    //out.println(allSeenSpheres.elementAt(i));
+			    //Vector v = new Vector();
+			    //v.add("panoply:MYUUIDGOESHERE"); // fake connection
+			    //dm.set(v);
+			    SwingUtilities.invokeLater(new SetSphereListData(sphereList, sphereMgr));
+
+
+			    //sphereList.setListData(sphereMgr.getLocalSpheres());
+			}
                 }
                 catch (Exception e) {
                         e.printStackTrace();
@@ -243,5 +251,19 @@ public void createTab(String title, Component obj) {
     jtabs.setSelectedIndex(jtabs.getTabCount()-1);
 
   }
+
+}
+
+class SetSphereListData implements Runnable {
+    SphereManager sphereMgr;
+    JList sphereList;
+    public SetSphereListData(JList sl, SphereManager sm) {
+	sphereMgr = sm;
+	sphereList = sl;
+    }
+
+    public void run() {
+	sphereList.setListData(sphereMgr.getLocalSpheres());
+    }
 
 }
