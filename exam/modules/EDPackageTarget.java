@@ -153,7 +153,7 @@ public class EDPackageTarget extends EDModule {
       st.nextToken();
     }
 
-    System.out.println("Local packages we compare to: " + comparePackage);
+    //System.out.println("Local packages we compare to: " + comparePackage);
 
     // next get the rpminfo out and do the compare
     String returnResult = "";
@@ -161,16 +161,13 @@ public class EDPackageTarget extends EDModule {
     Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\\n%{BUILDTIME}\\n");
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     String pName;
-    System.out.println("waiting for query to finish");
     proc.waitFor();
-    System.out.println("qyery finished");
     while ((pName = in.readLine()) != null) {
       if (!pName.startsWith("package ")) {
 	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
 	  returnResult += pName + " ";
 	}
       }
-      System.out.println("checked package: " + pName);
     }
     in.close();
 
