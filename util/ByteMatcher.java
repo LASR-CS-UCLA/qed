@@ -1,10 +1,12 @@
+package qed.util;
+
 public class ByteMatcher {
 
 //Boyer-Moore matching algorithm
-static int match (byte[] text, byte[] p) {
-		/*
-		 * Compute last[] table
-		 */
+public static int match (byte[] text, byte[] p) {
+    /*
+     * Compute last[] table
+     */
 
 
 		int last[] = new int[256];
@@ -16,7 +18,7 @@ static int match (byte[] text, byte[] p) {
 
 
 		for (int i = 0; i < p.length; i++) {
-			last[p[i]] = i;
+			last[((int) p[i]) & 0xFF] = i;
 		}
 
 
@@ -38,7 +40,7 @@ static int match (byte[] text, byte[] p) {
 			else {
 				int
 				 n, /* how many characters skip */
-				 l = last[text[i]];
+				 l = last[((int) text[i] & 0xFF)];
 				n = j - l;
 				if (n < 0)
 					n = 1;

@@ -11,10 +11,6 @@ TARGETS = ./.java_version
 
 PROJECT_DIR = .
 
-LD_LIBRARY_PATH := $(PROJECT_DIR)
-CLASSPATH := $(PROJECT_DIR)
-export LD_LIBRARY_PATH ClASSPATH
-
 include Makefile.in
 
 immaculate: clean

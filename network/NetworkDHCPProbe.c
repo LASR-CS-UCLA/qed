@@ -5,7 +5,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <sys/ioctl.h>
-#include "NetworkDHCPProbe.h"
+#include "qed_network_NetworkDHCPProbe.h"
 
 JNIEXPORT jstring JNICALL Java_qed_network_NetworkDHCPProbe_getHwAddr(JNIEnv *env, jobject obj, jstring iface)
 {

@@ -1,26 +1,33 @@
 CC = gcc
 CCOPT = -shared -fpic -I/usr/src/Linux/include/ -I/usr/local/java/include/
 JNI = javah
-JNFLAGS = -jni
+JNIFLAGS = -jni
 
 SUBDIRS =
 
 TARGETS = WirelessConfig.class \
 	  Network.class \
-	  NetworkDHCPProbe.class
+	  NetworkDHCPProbe.class \
+	  NetworkDHCPQuickProbe.class \
 
 PROJECT_DIR = ../
 
+include $(PROJECT_DIR)/Build.in
+
 all:: jni lib
+clean::
+	rm ${PROJECT_DIR}/libhwaddr.so 
 
-jni: NetworkDHCPProbe.h
+jni: qed_network_NetworkDHCPProbe.h qed_network_NetworkDHCPQuickProbe.h
 
-NetworkDHCPProbe.h :
-	$(JNI) $(JNFLAGS) NetworkDHCPProbe
+qed_network_NetworkDHCPQuickProbe.h :
+	$(JNI) $(JNIFLAGS) qed.network.NetworkDHCPQuickProbe
+
+qed_network_NetworkDHCPProbe.h :
+	$(JNI) $(JNIFLAGS) qed.network.NetworkDHCPProbe
 
 lib: ${PROJECT_DIR}/libhwaddr.so
 
-${PROJECT_DIR}/libhwaddr.so: NetworkDHCPProbe.c NetworkDHCPProbe.h
-	$(CC) $(CCOPT) NetworkDHCPProbe.c -o ${PROJECT_DIR}/libhwaddr.so
+${PROJECT_DIR}/libhwaddr.so: NetworkDHCPProbe.c qed_network_NetworkDHCPQuickProbe.h qed_network_NetworkDHCPProbe.h
+	$(CC) $(CCOPT) NetworkDHCPProbe.c NetworkDHCPQuickProbe.c -o ${PROJECT_DIR}/libhwaddr.so
 
-include $(PROJECT_DIR)/Build.in

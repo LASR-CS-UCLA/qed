@@ -109,6 +109,7 @@ public class P80211
 				detail.append(getBeaconInterval(frame, 32));
 				detail.append(getCapabilityInfo(frame, 34));
 				detail.append(getTaggedParams(frame, 36));
+				detail.append(getTaggedParams(frame, 0));
 				break;
 
 			case MGT_ASSOC_REQ:

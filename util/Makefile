@@ -2,7 +2,8 @@ SUBDIRS =
 
 TARGETS = ViewBytes.class \
 	  P80211.class \
-          MognetUtils.class 
+          MognetUtils.class \
+	  ByteMatcher.class \
 
 
 PROJECT_DIR = ../

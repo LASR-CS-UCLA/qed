@@ -6,6 +6,8 @@ import java.util.Random;
 import java.util.StringTokenizer; 
 import edu.bucknell.net.JDHCP.*;
 
+import qed.sphere.*;
+
 //----------------------------------------------------------------
 // Network DHCP Probe: Joins a network, sends a DISCOVER packet
 // and waits for an OFFER.
@@ -13,12 +15,14 @@ import edu.bucknell.net.JDHCP.*;
 
 public class NetworkDHCPProbe extends Thread
 {
-	String Iface;
-	String Hwaddr;
-	String Essid[];
-	String Mode[];
-	int numNetworks;
-	int tries;
+    String Iface;
+    String Hwaddr;
+    String Essid[];
+    String Mode[];
+    int Channel[];
+    int numNetworks;
+    int tries;
+    public SphereManager sphereMgr;
 
 	static {
 		try {
@@ -28,7 +32,7 @@ public class NetworkDHCPProbe extends Thread
 
 	private native String getHwAddr(String iface);
 
-	public NetworkDHCPProbe(String iface, String essid[], String mode[], int numNets, int tr)
+	public NetworkDHCPProbe(String iface, String essid[], String mode[], int channel[], int numNets, int tr, SphereManager sm)
 	throws Exception
 	{
 		Iface = iface;
@@ -36,11 +40,15 @@ public class NetworkDHCPProbe extends Thread
 		//System.out.println(Hwaddr);
 		Essid = new String[numNets];
 		Mode = new String[numNets];
+		Channel = new int[numNets];
 		Essid = essid;
 		Mode = mode;
+		Channel = channel;
+		
 		numNetworks = numNets;
 		tries = tr;
-		//System.out.println(iface+":"+essid[0] + ":"+mode[0]);
+		sphereMgr = sm;
+	//System.out.println(iface+":"+essid[0] + ":"+mode[0]);
 	}
 
 	public void run()
@@ -56,9 +64,10 @@ public class NetworkDHCPProbe extends Thread
 			try{
 			wconf.setESSID(Essid[i]);
 			wconf.setMode((Mode[i].equals("ad-hoc") ? 1:0));
+			wconf.setChannel(Channel[i]);
 			//System.out.println(Iface+":"+Essid[i] + ":"+Mode[i]);
 			DHCPSocket mySocket = new DHCPSocket(DHCPMessage.CLIENT_PORT);
-        		Client x = new Client(mySocket, Hwaddr,tries);
+        		Client x = new Client(mySocket, Hwaddr,tries,sphereMgr,Essid[i],Channel[i]);
 			x.start();
 			while(x.isAlive()) {}
 			mySocket.close();
@@ -94,14 +103,17 @@ class Client extends Thread {
     static final int MESSAGE_TYPE = 53;
     static final int T1_TIME = 58;
     static final int T2_TIME = 59;
-
+    
     int MAX_TRIES = 10;
-
+    String essid;
+    int channel;
+    
+    SphereManager sphereMgr;
     //----------------------------------------------------------------
     // Constructor for Client class
     //----------------------------------------------------------------
 
-    public Client(DHCPSocket inSocket, String inHwaddr, int tries) {
+    public Client(DHCPSocket inSocket, String inHwaddr, int tries, SphereManager sm, String Essid, int Channel) {
     	MAX_TRIES = tries;
 	bindSocket = inSocket;
 	hwaddr = ChaddrToByte(inHwaddr); 
@@ -110,6 +122,9 @@ class Client extends Thread {
 	// would still be the default. 
 	serverIP = DHCPMessage.BROADCAST_ADDR;  // localnet broadcast
 	portNum = DHCPMessage.SERVER_PORT; // default DHCP server port
+	sphereMgr = sm;
+	essid = Essid;
+	channel = Channel;
     }
     
     //----------------------------------------------------------------
@@ -132,6 +147,7 @@ class Client extends Thread {
 				System.out.print(this.getName());
 			    System.out.print(" received a DHCPOFFER for ");
 			    System.out.println(bytesToString(messageIn.getYiaddr()));
+			    sphereMgr.setDHCPSphere(essid, channel);
 		    	break;
 			}
 			else if(messageType[0] == 0)

@@ -48,6 +48,30 @@ public class SphereManager {
 
     }
 
+    public void setDHCPSphere(byte mac[]) {
+	Network net;
+	for(Enumeration spheres = localSpheres.elements() ; spheres.hasMoreElements(); ) {
+	    net = (Network) spheres.nextElement();
+	    if(net.hasMac(mac)) { 
+		net.setDHCP(true);
+		System.out.println("Set DHCP flag for network.");
+	    }
+	}
+    }
+
+    public void setDHCPSphere(String essid, int channel) {
+	Network net;
+	for(Enumeration spheres = localSpheres.elements() ; spheres.hasMoreElements(); ) {
+	    net = (Network) spheres.nextElement();
+	    if(net.networkName().equals(essid) && 
+	       net.networkChannel()==channel) { 
+		net.setDHCP(true);
+		System.out.println("Set DHCP flag for network.");
+	    }
+	}
+    }
+    
+    
     public Vector getConnectedSpheres() {
 	return connectedSpheres;
     }

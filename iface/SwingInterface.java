@@ -61,6 +61,7 @@ public class SwingInterface extends Interface {
   public SwingInterface() {
       this(System.in, System.out);
       sphereList = new JList(sphereMgr.getLocalSpheres());
+      sphereList.setCellRenderer(new SphereListRenderer());
       sphereList.addMouseListener(new MouseAdapter() {
 	      public void mousePressed(MouseEvent e) {
 		  sphereList.setSelectedIndex(sphereList.locationToIndex(e.getPoint()));
@@ -77,11 +78,13 @@ public class SwingInterface extends Interface {
 			  	int index = sphereList.locationToIndex(e.getPoint());
 				String[] essid = new String[1];
 				String[] mode = new String[1];
+				int[] channel = new int[1];
 				Network nw = (Network) sphereMgr.getLocalSpheres().elementAt(index);
 				essid[0] = nw.networkName();
 				mode[0] = nw.networkMode();
+				channel[0] = nw.networkChannel();
 				try{
-				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,1,3);
+				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,1,3,sphereMgr);
 				ndhcp.start();
 				} catch (Exception ex) {}
 			  }
@@ -176,14 +179,33 @@ public class SwingInterface extends Interface {
 		  Vector locals = sphereMgr.getLocalSpheres();
 		  String[] essid = new String[locals.size()];
 		  String[] mode = new String[locals.size()];
+		  int[] channel = new int[locals.size()];
 		  for(int i=0;i<locals.size();i++)
 		  {
 		  	Network nw = (Network) sphereMgr.getLocalSpheres().elementAt(i);
 		  	essid[i] = nw.networkName();
 		  	mode[i] = nw.networkMode();
+			channel[i] = nw.networkChannel();
 		  }
 		  try{
-		  NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,locals.size(),1);
+		  NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,locals.size(),1,sphereMgr);
+		  ndhcp.start();
+		  } catch (Exception ex) {}
+	      }
+	      else if (s.equals("qdhprobe")) {
+		  Vector locals = sphereMgr.getLocalSpheres();
+		  String[] essid = new String[locals.size()];
+		  String[] mode = new String[locals.size()];
+		  int[] channel = new int[locals.size()];
+		  for(int i=0;i<locals.size();i++)
+		  {
+		  	Network nw = (Network) sphereMgr.getLocalSpheres().elementAt(i);
+		  	essid[i] = nw.networkName();
+		  	mode[i] = nw.networkMode();
+			channel[i] = nw.networkChannel();
+		  }
+		  try{
+		  NetworkDHCPQuickProbe ndhcp = new NetworkDHCPQuickProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,locals.size(),1,sphereMgr);
 		  ndhcp.start();
 		  } catch (Exception ex) {}
 	      }

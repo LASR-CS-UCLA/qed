@@ -73,7 +73,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	    pc = new PacketCapture();
 	    
 	    System.out.println("Opening Device: " + device);
-	    pc.open(device, true);
+	    pc.open(device, 512, true, 1000); //512 is snaplen, 1000 is timeout
 	    
 	    pc.setFilter(FILTER, true);
 	    
@@ -231,6 +231,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 public Network processPacket(RawPacket packet)
 	{
 		byte[] frame		=packet.getData();
+		byte[] packetdata = new byte[frame.length-4];
 		int frameMainType	=(frame[0] & 0x0c) >> 2;
 
 		int frameSubType	=(frame[0] & 0xf0) >> 4;
@@ -245,6 +246,9 @@ public Network processPacket(RawPacket packet)
 
 		//		data[0]			=(String)P80211.subtypeHash.get(new Integer(frameType));
 
+		//		    System.out.println(P80211.dissect(frame));
+
+		
 		switch(frameType)
 		{
 			case P80211.DATA:
@@ -275,6 +279,14 @@ public Network processPacket(RawPacket packet)
 				System.arraycopy(frame, 60, network, 0, frame.length-60);
 				data[3]=new String(network);
 				data[1]=new String(srcMac);
+				//				System.out.println(ViewBytes.viewBytes(frame,16));
+				if(frame.length>302) {
+				    ViewBytes.viewBytes(network,16);
+				    if(network[240]==53 && network[241]==1 && network[242] == 2) {
+					sphereMgr.setDHCPSphere(srcMac);
+				    }
+				}
+
 				if(((String)data[3]).matches(".*QED.*")) {
 				    System.out.println(frame.length);
 				    System.out.println("Found QED net.");
@@ -310,7 +322,7 @@ public Network processPacket(RawPacket packet)
 		    data[2]=MognetUtils.getHex(destMac);
 		    data[3]=new String(ssid);
 		    net = new Network(1,(String) data[3],
-				      (new Integer(channel)).intValue());
+				      (new Integer(channel)).intValue(),srcMac);
 		    net.setManaged(IBSS.length() < 1 ? true : false);
 		    net.setWEP(wepenabled == 1 ? true : false);
 		     return net;

@@ -19,6 +19,14 @@ public class WirelessConfig {
 	} catch (Exception ioe){ioe.printStackTrace();}
     }
     
+    public void setChannel(int chan) {
+	try {
+	    (rt.exec("/sbin/iwconfig " + iface + " channel " + chan)).waitFor();
+	    System.out.println("Channel set to "+chan);
+	} catch (Exception ioe){ioe.printStackTrace();}
+    }
+
+
     /*************
      ** setMode **
      *************
@@ -92,8 +100,7 @@ public class WirelessConfig {
 
     public void getAddress(Network target) {
 	String clientapp;
-	if(target.networkType() == 1) clientapp = "/sbin/dhclient.orig";
-	else clientapp = "/sbin/dhclient";
+	clientapp = "/sbin/dhclient.orig";
 
 	try {
 	    (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();

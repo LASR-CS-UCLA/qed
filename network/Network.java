@@ -5,6 +5,7 @@ import java.lang.*;
 import java.net.*;
 import java.util.*;
 
+import qed.util.*;
 
 public class Network implements Serializable {
 
@@ -14,9 +15,11 @@ public class Network implements Serializable {
     String networkname = null;
     boolean managed = false;
     boolean wep = false;
+    boolean answersdhcp = false;
     long timeseen = 0;
     InetAddress ipsecgateway = null;
-
+    byte []macaddr = new byte[] {0,0,0,0,0,0};
+    Vector members = new Vector();
     public Network(int type, String name) {
 	networktype=type;
 	networkname=name;
@@ -27,6 +30,14 @@ public class Network implements Serializable {
 	networktype=type;
 	networkname=name;
 	channel=chan;
+	touch();
+    }
+
+    public Network(int type, String name, int chan, byte []addr) {
+	networktype=type;
+	networkname=name;
+	channel=chan;
+	macaddr = addr;
 	touch();
     }
     
@@ -44,7 +55,15 @@ public class Network implements Serializable {
 	   n.channel==channel &&
 	   n.networkname.equals(networkname) &&
 	   n.managed == managed &&
+	   //	   n.answersdhcp == answersdhcp &&
+	   n.macaddr[0] == macaddr[0] && 
+	   n.macaddr[1] == macaddr[1] && 
+	   n.macaddr[2] == macaddr[2] && 
+	   n.macaddr[3] == macaddr[3] && 
+	   n.macaddr[4] == macaddr[4] && 
+	   n.macaddr[5] == macaddr[5] && 
 	   n.wep == wep) return true;
+	
 	return false;
 
     }
@@ -60,7 +79,27 @@ public class Network implements Serializable {
     public void setIPSecGateway(InetAddress gw) {
 	ipsecgateway = gw;
     }
+   
+    public void setDHCP(boolean dhcp) {
+	answersdhcp = dhcp;
+    }  
+  
+    public boolean answersDHCP() {
+	return answersdhcp;
+    }
+
+    public boolean hasMac(byte nmacaddr[]) {
+	   if(nmacaddr[0] == macaddr[0] && 
+	      nmacaddr[1] == macaddr[1] && 
+	      nmacaddr[2] == macaddr[2] && 
+	      nmacaddr[3] == macaddr[3] && 
+	      nmacaddr[4] == macaddr[4] && 
+	      nmacaddr[5] == macaddr[5]) 
+	       return true;
+	   else return false;
+    }
     
+
     public int networkType() { 
 		return networktype;
 	} 
@@ -68,11 +107,15 @@ public class Network implements Serializable {
 		return networkname;
 	} 
 
+	public int networkChannel() {
+		return channel;
+	}
+
 	public String networkMode() {
 		return managed == false ? "ad-hoc" : "Managed";
 	}
 
 public String toString() {
-	return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : managed " + managed ));
+    return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : managed " + managed + " : mac " + ViewBytes.viewBytes(macaddr,6)));
     }	
 }
