@@ -48,10 +48,12 @@ public class SphereHandle implements Serializable{
 	Thread t = new Thread(s);
 	s.start();
 	t.start();
+	System.out.println(sh);
 	sh.join(s);
+
     }
 
     public String toString() {
-	return new String("" + net);
+	return net.writeOut();
     }
 }
