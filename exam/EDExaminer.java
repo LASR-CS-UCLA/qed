@@ -193,7 +193,7 @@ public class EDExaminer implements Runnable {
     if (line.startsWith(EDConsts.rModuleAccept)) {
       System.out.println("");
       byte examModBytes[] = getModBytes(platform, module, false);
-      EDModule m = (EDModule) loadModule(module, examModBytes);
+      qed.exam.modules.EDModule m = (qed.exam.modules.EDModule) loadModule("qed.exam.modules."+module, examModBytes);
       result = m.start(is,os,args);
     }
     else {

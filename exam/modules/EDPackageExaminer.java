@@ -84,7 +84,7 @@ public class EDPackageExaminer extends EDModule {
       else {
 	result = is.readLine();
 	System.out.println(EDConsts.mExecute + " Null " + result);
-	return EDConsts.mExecute + " qed.exam.RpmUpdate " + packageFile + " " + result;
+	return EDConsts.mExecute + " RpmUpdate " + packageFile + " " + result;
       }
     }
     catch (Exception e) {
