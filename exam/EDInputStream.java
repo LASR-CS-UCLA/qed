@@ -50,7 +50,7 @@ public class EDInputStream {
     byte[] b = new byte[1];
     int i = 0, x;
     while ((x = is.read(b)) >= 0) {
- 	if (x != 0) {
+	if (x != 0) {
  		if ((char) b[0] == '\n') {
 			break;
       		}

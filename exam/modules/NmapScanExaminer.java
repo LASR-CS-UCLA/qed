@@ -20,6 +20,10 @@ public class NmapScanExaminer extends EDModule {
   EDInputStream is;
   String nmapQuery = "nmap ";
   String ports = "";
+  Vector openTCP = new Vector(50,10);
+  Vector openUDP = new Vector(50,10);
+  Vector filTCP = new Vector(50,10);
+  Vector filUDP = new Vector(50,10);
 
   public String start(EDInputStream _is, OutputStream _os, String args)
   {
@@ -34,16 +38,44 @@ public class NmapScanExaminer extends EDModule {
     String portFile = stok.nextToken();
     
     parseFile(portFile);
+    runPortScan(host);
 
-    String res = runPortScan(host);
-    System.out.println(res);
-    writeOut(EDConsts.mContinue + " " + res);
+    while(true)
+    {
+  	String pres = shutPorts();
+  	writeOut("PORTS "+pres+"\n");
+    	String ret = is.readLine();
+	if(ret.equals("DONE"))
+	{
+       	   ports = "";
+	   openTCP.removeAllElements();
+	   openUDP.removeAllElements();
+	   filTCP.removeAllElements();
+	   filUDP.removeAllElements();
+	   boolean ch = checkScan(host);
+	   if(ch)
+	   {
+		writeOut("OK\n");
+		break;
+	   }
+	}
+     }
    }
    catch(Exception e){}
     return EDConsts.mContinue;
   }
 
-  public String runPortScan(String host)
+
+  /* Possible Protocol
+   * I command the client to shut down all the services that I find "open"
+   * and that I don't want it to run.
+   * If certain ports are "filtered" and if I am interested in them, then I
+   * will command it to shut down those services if it is running them.
+   * Port scanning should be a continuous process if it is to be effective,
+   * else a client might restart a forbidden service as soon as ED is over.
+   */
+
+  public void runPortScan(String host)
   throws Exception
   {
       Runtime rt = Runtime.getRuntime();
@@ -51,20 +83,131 @@ public class NmapScanExaminer extends EDModule {
       	ports = "-p " + ports + " ";
       String command = nmapQuery + ports + host;
 
-      System.out.println(command);
       Process proc = rt.exec(command);
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 	    
-      String returnResult =  "";
+      String result = "";
       proc.waitFor();
       String input = in.readLine();
       while(input != null) {
-	returnResult += input + " ";
+        result += input + "\n";
 	input = in.readLine();
       }
       in.close();
-      return returnResult;
+      StringTokenizer stok = new StringTokenizer(result,"\n");
+      while(true)
+      {
+        String st = stok.nextToken();
+        if(st.indexOf("completed") >= 0)
+	    break;
+	if(st.startsWith("Port"))
+        {
+	   while(true)
+	   {
+		String line = stok.nextToken();
+		if(line.indexOf('/') < 0)
+		    break;
+		if(line.indexOf("open") >= 0)
+		{
+		    StringTokenizer stok1 = new StringTokenizer(line," ");
+		    String inf = stok1.nextToken();
+		    stok1 = new StringTokenizer(inf,"/");
+		    String pnum = stok1.nextToken();
+		    String prot = stok1.nextToken();
+		    if(prot.equals("tcp"))
+		    	openTCP.addElement(pnum);
+		    if(prot.equals("udp"))
+		    	openUDP.addElement(pnum);
+		}
+		if(line.indexOf("filtered") >= 0)
+		{
+		    StringTokenizer stok1 = new StringTokenizer(line," ");
+		    String inf = stok1.nextToken();
+		    stok1 = new StringTokenizer(inf,"/");
+		    String pnum = stok1.nextToken();
+		    String prot = stok1.nextToken();
+		    if(prot.equals("tcp"))
+		    	filTCP.addElement(pnum);
+		    if(prot.equals("udp"))
+		    	filUDP.addElement(pnum);
+		}
+	   }
+	   break;
+	}
+     } 
   }
+
+  /* Runs a port scan again to check if client has obeyed orders.
+   * If not, ask client to filter ports once more.
+   */
+
+  public boolean checkScan(String host)
+  throws Exception
+  {
+      Runtime rt = Runtime.getRuntime();
+      if(!ports.equals(""))
+      	ports = "-p " + ports + " ";
+      String command = nmapQuery + ports + host;
+
+      Process proc = rt.exec(command);
+      BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+
+      String result = "";
+      proc.waitFor();
+      String input = in.readLine();
+      while(input != null) {
+        result += input + "\n";
+	input = in.readLine();
+      }
+      in.close();
+      StringTokenizer stok = new StringTokenizer(result,"\n");
+      while(true)
+      {
+        String st = stok.nextToken();
+        if(st.indexOf("completed") >= 0)
+	    break;
+	if(st.startsWith("Port"))
+        {
+	   while(true)
+	   {
+		String line = stok.nextToken();
+		if(line.indexOf('/') < 0)
+		    break;
+		if(line.indexOf("open") >= 0)
+		{
+		    StringTokenizer stok1 = new StringTokenizer(line," ");
+		    String inf = stok1.nextToken();
+		    stok1 = new StringTokenizer(inf,"/");
+		    String pnum = stok1.nextToken();
+		    String prot = stok1.nextToken();
+		    if(prot.equals("tcp"))
+		    	openTCP.addElement(pnum);
+		    if(prot.equals("udp"))
+		    	openUDP.addElement(pnum);
+		}
+	   }
+	   break;
+	}
+     }
+     if(openTCP.size() == 0)
+     	return true;
+     else
+     	return false;
+  }
+
+  public String shutPorts()
+  {
+      String res = "";
+      for(int i=0;i<openTCP.size();i++)
+      	res = res + "T:"+(openTCP.elementAt(i)).toString() + " ";
+      for(int i=0;i<filTCP.size();i++)
+      	res = res + "T:"+(filTCP.elementAt(i)).toString() + " ";
+      for(int i=0;i<openUDP.size();i++)
+      	res = res + "U:"+(openUDP.elementAt(i)).toString() + " ";
+      for(int i=0;i<filTCP.size();i++)
+      	res = res + "U:"+(filUDP.elementAt(i)).toString() + " ";
+      return res;
+   }
 
   /*
    * Parse the input file to extract all the scan input info.
@@ -74,8 +217,8 @@ public class NmapScanExaminer extends EDModule {
    * [UDP]
    * [UDP-ports]
    * [RPC]
-   * [FTP
-   * FTP-info]
+   * May also add the OS detection option at some point of time (-O)
+   * May also add the IP protocol detection option (-sO)
    */
   public void parseFile(String filename)
   throws Exception
@@ -107,32 +250,8 @@ public class NmapScanExaminer extends EDModule {
 		{
 			// Do something. Don;t know what yet!
 		}
-		if(s2.equals("FTP"))
-		{
-			// Do something. Don;t know what yet!
-		}
 	}
   }
-
-  /*public Vector[] openPorts()
-  {
-  }
-
-  public Vector[] filteredPorts()
-  {
-  }
-
-  public Vector[] unfliteredPorts()
-  {
-  }
-
-  public Vector[] rpcPorts()
-  {
-  }
-
-  public boolean ftpRelay()
-  {
-  }*/
 
   /**
    * This simple writes the string we want to the output
@@ -151,18 +270,6 @@ public class NmapScanExaminer extends EDModule {
   public String getInfo() {
     return "This will list all the active ports on which the client is listening";
 
-  }
-
-
-  public static void main(String args[]) {
-    EDModule te = new NmapScanExaminer();
-    String arg;
-    
-    if (args.length > 0)
-      arg = args[0];
-    else
-      arg = "";
-    System.out.println(te.start(new EDInputStream(System.in), System.out, arg));
   }
 
 }

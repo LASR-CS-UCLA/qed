@@ -5,6 +5,7 @@ import qed.exam.EDConsts;
 import qed.exam.EDModule;
 import java.io.*;
 import java.util.*;
+import java.net.*;
 
 /*
  * This module performs an Nmap scan to find a list of active
@@ -18,8 +19,7 @@ public class NmapScanTarget extends EDModule {
 
   OutputStream os;
   EDInputStream is;
-  String nmapQuery = "nmap ";
-  String ports = "";
+  Vector inf = new Vector(50,10);
 
   public String start(EDInputStream _is, OutputStream _os, String args)
   {
@@ -28,102 +28,74 @@ public class NmapScanTarget extends EDModule {
     os = _os;
 	
    try{
-   
+  
+    while(true)
+    {
       String scanRes = is.readLine();
-      System.out.println(scanRes);
+      if(scanRes.startsWith("OK"))
+      	break;
+      if(scanRes.startsWith("PORTS"))
+      	shutPorts(scanRes);
+    }
+    System.out.println("BROKEN");
    }
    catch(Exception e){}
     
    return EDConsts.mContinue;
   }
 
-  public String runPortScan(String host)
+  public void getInterfaces()
   throws Exception
   {
-      Runtime rt = Runtime.getRuntime();
-      String command = nmapQuery + ports + host;
-
-      Process proc = rt.exec(command);
-      BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-	    
-      String returnResult =  "";
-      proc.waitFor();
-      String input = in.readLine();
-      while(input != null) {
-	returnResult += input + " ";
-	input = in.readLine();
-      }
-      in.close();
-      return returnResult;
+  	  Enumeration e = NetworkInterface.getNetworkInterfaces();
+	  while(e.hasMoreElements())
+	  {
+	  	String s = (e.nextElement()).toString();
+		StringTokenizer sto = new StringTokenizer(s," ");
+		String st = sto.nextToken();
+		sto = new StringTokenizer(st,":");
+		sto.nextToken();
+		st = sto.nextToken();
+		if(st.equals("lo"))
+			continue;
+		sto = new StringTokenizer(s,"/");
+		String ss = sto.nextToken();
+		ss = sto.nextToken();
+		ss = ss.substring(0,ss.length()-2);
+		inf.addElement(ss);
+	  }
   }
 
-  /*
-   * Parse the input file to extract all the scan input info.
-   * Format:
-   * [TCP]
-   * [TCP-ports]
-   * [UDP]
-   * [UDP-ports]
-   * [RPC]
-   * [FTP
-   * FTP-info]
-   */
-  public void parseFile(String filename)
+  public void shutPorts(String portList)
   throws Exception
   {
-  	FileReader fr = new FileReader(filename);
-	BufferedReader br = new BufferedReader(fr);
-
-	while(true)
-	{
-		String s1 = br.readLine();
-		if(s1 == null)
-			break;
-		String s2 = s1.trim();
-		if(s2.equals("TCP"))
+      getInterfaces();
+	  for(int i=0;i<inf.size();i++)
+	  {
+	  	String add = (String)(inf.elementAt(i));
+		StringTokenizer stok = new StringTokenizer(portList," ");
+		while(stok.hasMoreTokens())
 		{
-			nmapQuery = nmapQuery + "-sT ";
-			s1 = (br.readLine()).trim();
-			if(!s1.equals("0"))
-				ports = ports+"T:"+s1;
-		}
-		if(s2.equals("UDP"))
-		{
-			nmapQuery = nmapQuery + "-sU ";
-			s1 = (br.readLine()).trim();
-			if(!s1.equals("0"))
-				ports = ports+"U:"+s1;
-		}
-		if(s2.equals("RPC"))
-		{
-			// Do something. Don;t know what yet!
-		}
-		if(s2.equals("FTP"))
-		{
-			// Do something. Don;t know what yet!
+			String s = stok.nextToken();
+			if(s.indexOf(":") < 0)
+				continue;
+			StringTokenizer sto = new StringTokenizer(s,":");
+			String prot = sto.nextToken();
+			if(prot.equals("T"))
+				prot = "tcp";
+			if(prot.equals("U"))
+				prot = "udp";
+			String port = sto.nextToken();
+	  		Runtime rt = Runtime.getRuntime();
+		    	add = "localhost";
+			String command = "iptables -A INPUT -p "+prot+" -d "+add+" --destination-port "+port+" -j DROP";
+			Process proc = rt.exec(command);
+	  	    	proc.waitFor();
 		}
 	}
+	writeOut("DONE\n");
   }
 
-  /*public Vector[] openPorts()
-  {
-  }
-
-  public Vector[] filteredPorts()
-  {
-  }
-
-  public Vector[] unfliteredPorts()
-  {
-  }
-
-  public Vector[] rpcPorts()
-  {
-  }
-
-  public boolean ftpRelay()
-  {
-  }*/
 
   /**
    * This simple writes the string we want to the output
@@ -142,18 +114,6 @@ public class NmapScanTarget extends EDModule {
   public String getInfo() {
     return "This will list all the active ports on which the client is listening";
 
-  }
-
-
-  public static void main(String args[]) {
-    EDModule te = new NmapScanTarget();
-    String arg;
-    
-    if (args.length > 0)
-      arg = args[0];
-    else
-      arg = "";
-    System.out.println(te.start(new EDInputStream(System.in), System.out, arg));
   }
 
 }
