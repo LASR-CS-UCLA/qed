@@ -275,9 +275,15 @@ public Network processPacket(RawPacket packet)
 				System.arraycopy(frame, 60, network, 0, frame.length-60);
 				data[3]=new String(network);
 				data[1]=new String(srcMac);
-				if(((String)data[3]).matches("QED.*"))
-				    return (new Network(0,new String((String) data[3] + (String) data[2])));
-				else return null;
+				if(((String)data[3]).matches(".*QED.*")) {
+				    System.out.println(frame.length);
+				    System.out.println("Found QED net.");
+				    System.out.println(((String) data[3]).length() - ((String)data[3]).indexOf("QED"));
+				}
+				//if(((String)data[3]).matches(".*QED.*"))
+				//  return (new Network(0,new String((String) data[3] + (String) data[2])));
+				//else 
+				return null;
 			    }
 				
 				data[1]=MognetUtils.getHex(srcMac);
