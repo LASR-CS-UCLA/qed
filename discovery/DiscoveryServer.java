@@ -45,16 +45,18 @@ public class DiscoveryServer implements Runnable  {
 
 	NetworkInterface nic = NetworkInterface.getByName(iface);
 	Enumeration addresses = nic.getInetAddresses();
-
+	byte []qedheader = (new String("QED")).getBytes();
 	localadd = (InetAddress) addresses.nextElement();
-	localnet = new Network(0,"QED",3);
+	localnet = new Network(0,"QED-Boelter-3564",3);
 	localnet.setManaged(false);
 	localnet.setWEP(false);
 	localnet.setIPSecGateway(localadd);
-
+	
+	
 	DatagramSocket ds = new DatagramSocket(SRCPORT,localadd);
 	ByteArrayOutputStream baos = new ByteArrayOutputStream();
 	ObjectOutputStream oos = new ObjectOutputStream(baos);
+	baos.write(qedheader,0,qedheader.length);
 	oos.writeObject(localnet);
 	
       while (!_die) {

@@ -250,35 +250,35 @@ public Network processPacket(RawPacket packet)
 			case P80211.DATA:
 			    if(toDS==0 && fromDS==0)
 				{
-					System.arraycopy(frame, 4, destMac, 0, 6);
-					System.arraycopy(frame, 10, srcMac, 0, 6);
+				    System.arraycopy(frame, 4, destMac, 0, 6);
+				    System.arraycopy(frame, 10, srcMac, 0, 6);
 				}
-				else if(toDS==0 && fromDS==1)
+			    else if(toDS==0 && fromDS==1)
 				{
-					System.arraycopy(frame, 4, destMac, 0, 6);
-					System.arraycopy(frame, 16, srcMac, 0, 6);
+				    System.arraycopy(frame, 4, destMac, 0, 6);
+				    System.arraycopy(frame, 16, srcMac, 0, 6);
 				}
-				else if(toDS==1 && fromDS==0)
+			    else if(toDS==1 && fromDS==0)
 				{
-					System.arraycopy(frame, 16, destMac, 0, 6);
-					System.arraycopy(frame, 10, srcMac, 0, 6);
+				    System.arraycopy(frame, 16, destMac, 0, 6);
+				    System.arraycopy(frame, 10, srcMac, 0, 6);
 				}
-				else if(toDS==1 && fromDS==1)
+			    else if(toDS==1 && fromDS==1)
 				{
-					System.arraycopy(frame, 16, destMac, 0, 6);
-					System.arraycopy(frame, 24, srcMac, 0, 6);
+				    System.arraycopy(frame, 16, destMac, 0, 6);
+				    System.arraycopy(frame, 24, srcMac, 0, 6);
 				}
-				
-				data[3]=new String();
-				if(frame.length>60) {
-				    byte[] network = new byte[frame.length-60];
-				    System.arraycopy(frame, 60, network, 0, frame.length-60);
-				    data[3]=new String(network);
-				    data[1]=new String(srcMac);
-				    if(((String)data[3]).matches("QED.*"))
-					return (new Network(0,new String((String) data[3] + (String) data[2])));
-					else return null;
-				}
+			    
+			    data[3]=new String();
+			    if(frame.length>60) {
+				byte[] network = new byte[frame.length-60];
+				System.arraycopy(frame, 60, network, 0, frame.length-60);
+				data[3]=new String(network);
+				data[1]=new String(srcMac);
+				if(((String)data[3]).matches("QED.*"))
+				    return (new Network(0,new String((String) data[3] + (String) data[2])));
+				else return null;
+			    }
 				
 				data[1]=MognetUtils.getHex(srcMac);
 				data[2]=MognetUtils.getHex(destMac);
