@@ -1,0 +1,33 @@
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.IOException;
+
+/**
+ * This is the Target version of the NullModule. It sends a 1 to the
+ * Examiner. Please see EDModule.java for the method definitions.
+ */
+public class EDNullTarget extends EDModule {
+
+    public String start(InputStream is, OutputStream os) {
+	try {
+	    byte[] b = new byte[1];
+	    b[0] = 0x01;
+	    os.write(b);
+	}
+	catch (IOException e) {
+	    e.printStackTrace();
+	    System.out.println("EDNullTargetModule: error writing to socket");
+	    return "EDNullTargetModule: error writing to socket";
+	}
+	return "EDNullTargetModule: sent 0x01 sucessfully";
+    }	
+
+    public String getInfo() {
+	return "This is the NullTargetModule. It simple returnes a 0x01 to the Examiner.";
+    }
+
+
+
+}
+
