@@ -1,0 +1,15 @@
+#!/bin/bash
+
+echo "/panoply/integrityfiles/RH73Files/" > /panoply/integrityfiles/RH73
+cd /panoply/integrityfiles/update
+./updateintegrity.pl ../RH73Files/ /panoply/packagelists/updates/RH73/
+cd ../RH73Files
+rpm -qp *.rpm --queryformat "%{NAME}|%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm\n" >> /panoply/integrityfiles/RH73  
+
+
+echo "/panoply/integrityfiles/RH90Files/" > /panoply/integrityfiles/RH90
+cd /panoply/integrityfiles/update
+./updateintegrity.pl ../RH90Files/ /panoply/packagelists/updates/RH90/
+cd ../RH90Files
+rpm -qp *.rpm --queryformat "%{NAME}|%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}.rpm\n" >> /panoply/integrityfiles/RH90
+  
