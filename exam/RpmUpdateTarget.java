@@ -109,6 +109,7 @@ public class RpmUpdateTarget extends EDModule {
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 	    
       String returnResult =  "";
+      proc.waitFor();
       String input = in.readLine();
       while(input != null) {
 	returnResult += input + " ";
