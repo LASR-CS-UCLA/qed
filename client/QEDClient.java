@@ -32,12 +32,12 @@ public class QEDClient implements EventListener {
   {
     try {
       String modInfo = m.get();
-      System.out.println(modInfo);
+      //      System.out.println(modInfo);
 
       // -- call off into other methods to query user
       //      Thread.sleep(2000);
 
-      System.out.println("Accepting module");
+      //      System.out.println("Accepting module");
       m.set(EDMessage.ACCEPTMODULE);
     }
     catch (Exception e) {

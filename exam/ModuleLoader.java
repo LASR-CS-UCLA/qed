@@ -42,7 +42,7 @@ public class ModuleLoader extends ClassLoader {
      * THIS FROM OUTSIDE THIS CLASS
      */
     public Class findClass(String name) {
-	System.out.println("Definind class: " + name);
+      //	System.out.println("Definind class: " + name);
 	return defineClass(name, _classBytes, 0, _classBytes.length);
     }
     
