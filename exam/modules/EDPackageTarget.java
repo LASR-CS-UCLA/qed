@@ -268,7 +268,7 @@ public class EDPackageTarget extends EDModule {
 	//	returnResult += tempone;
 	//	returnResult += "|" + in.readLine();
 	
-	if(returnResult.indexOf("foo")>=0) break;
+	if(returnResult.indexOf("zzzzzzzzzzzzzzz")>=0) break;
 	
     }
     

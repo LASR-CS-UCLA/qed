@@ -304,25 +304,29 @@ public class EDExaminer implements Runnable {
     
     try {
       if(Argv.length<1) {
-	proc = Runtime.getRuntime().exec("tail -f -n0 /var/log/messages");
+	proc = Runtime.getRuntime().exec("tail -f -n0 /var/log/secure");
 	br = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 	while(true) {
 	    while(br.ready()) {
 		currline = br.readLine();
-	if(currline.indexOf("dhcpd") >=0)
-		    if(currline.indexOf("DHCPACK")>=0) {
-			StringTokenizer st = new StringTokenizer(currline);
-			for(int i=0;i<8;i++) ip = st.nextToken();
+		if(currline.indexOf("pluto") >=0)
+		  if(currline.indexOf("SA established")>=0) {
+		    System.out.println(currline);
+		    StringTokenizer st = new StringTokenizer(currline," \t\"");
+		    for(int i=0;i<6;i++) ip = st.nextToken();
+		    ip=ip.substring(4,ip.length());
+		    InetAddress IP = InetAddress.getByName(ip);
+		    long begintime = System.currentTimeMillis();
+		    EDExaminer ed = new EDExaminer(IP);
+		    System.out.println("Examining " + ip);
+		    ed.run();
+		    long endtime = System.currentTimeMillis();
+		    System.out.println("\n\n\n--------------------------------\nTotal ED run time was:\n" + (endtime - begintime) + " miliseconds\n-----------------------------\n\n\n");
 
-			InetAddress IP = InetAddress.getByName(ip);
-			long begintime = System.currentTimeMillis();
-			EDExaminer ed = new EDExaminer(IP);
-			System.out.println("Examining " + ip);
-			ed.run();
-			long endtime = System.currentTimeMillis();
-			System.out.println("\n\n\n--------------------------------\nTotal ED run time was:\n" + (endtime - begintime) + " miliseconds\n-----------------------------\n\n\n");
-			
-		    }
+		    currline = br.readLine();		    
+		    currline = br.readLine();		    
+		  }
+
 	    }
 	    
 	    
