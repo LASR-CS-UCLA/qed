@@ -1,3 +1,5 @@
+package qed.network;
+
 public class WirelessConfig {
     String iface;
     Runtime rt;

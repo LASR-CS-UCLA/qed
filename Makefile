@@ -3,7 +3,8 @@ SUBDIRS = sphere \
 	  client \
           iface  \
           exam  \
-	  heartbeat           
+	  heartbeat \
+	  network          
           
           
 TARGETS = ./.java_version
