@@ -11,13 +11,13 @@ import java.net.*;
  */
 public class DiscoveryServer implements Runnable  {
 
-    private static final int WAITTIME = 2000;
+    private static final int WAITTIME = 500;
     public int beaconvar = 0;
     private boolean _die = false;
     private String panapolyBeaconbase = "QED-Boelter-3564";
     private String panapolyBeacon;
   private static final int SRCPORT = 4999;
-  private static final String BCAST = "255.255.255.255";
+  private static final String BCAST = "131.179.188.255";
   private static final String DESTHOST = BCAST;
 
 
@@ -39,8 +39,8 @@ public class DiscoveryServer implements Runnable  {
       DatagramSocket ds = new DatagramSocket(SRCPORT);
       //ds.setBroadcast(true);
       while (!_die) {
-	  panapolyBeacon = panapolyBeaconbase +":"+ (beaconvar++);
-	  System.out.println(panapolyBeacon);
+	  panapolyBeacon = panapolyBeaconbase ;
+	  //System.out.println(panapolyBeacon);
 				ds.send(new DatagramPacket(panapolyBeacon.getBytes(),
 																	 panapolyBeacon.length(),
 																	 InetAddress.getByName(DESTHOST),
