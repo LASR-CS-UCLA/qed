@@ -1,4 +1,4 @@
-cd RH73
+cd /home/qed/qed/exam/packagelists/updates/RH73
 wget -Nr -r -nH --cut-dirs=4 -i ../RH73source -a ../RH73.log
 rpm -qp * --queryformat '%{NAME}|%{BUILDTIME}\n' > ../../RH73updates
 cd ../RH90
