@@ -1,8 +1,9 @@
 SUBDIRS = sphere \
 	  discovery \
 	  client \
-          iface  \
-          exam  \
+	  edu \
+      iface  \
+      exam  \
 	  heartbeat \
 	  network \
   	  util        

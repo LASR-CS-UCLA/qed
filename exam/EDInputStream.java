@@ -58,7 +58,7 @@ public class EDInputStream {
       		i++;
       	}
     }
-    return new String(result,0,i);
+	return new String(result,0,i);
   }
 
 

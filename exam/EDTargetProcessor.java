@@ -193,7 +193,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	if(!edm.get().equals(EDMessage.ACCEPTMODULE)) {
 	  acceptmodule = false;
 	}
-	
+
 	String result;
 	if (acceptmodule) {
 	  System.out.println(EDConsts.rModuleAccept + " Request Accepted, running " + modName + ":");
