@@ -12,6 +12,9 @@ public class Network implements Serializable {
     int networktype = 0; //0 indicates Panoply sphere, 1 indicates
 			 //legacy 802.11
     int channel = 0;
+
+    int port = 0;//port used to access Sphere
+
     String networkname = null;
     boolean managed = false;
     boolean wep = false;
@@ -61,6 +64,7 @@ public class Network implements Serializable {
     public boolean equals(Object o) {
 	Network n = (Network) o;
 	if(n.networktype==networktype && 
+	   n.port==port &&
 	   n.channel==channel &&
 	   n.networkname.equals(networkname) &&
 	   n.managed == managed &&
@@ -123,7 +127,7 @@ public class Network implements Serializable {
 	public String networkMode() {
 		return managed == false ? "ad-hoc" : "Managed";
 	}
-
+    
     public String writeOut() {
 	StringBuffer sb = new StringBuffer();
 	sb.append("<network name="+networkname);
@@ -147,6 +151,8 @@ public class Network implements Serializable {
 	if(attr.equals("name")) networkname=value;
 	
 	if(attr.equals("channel")) channel=Integer.parseInt(value.trim());
+	
+	if(attr.equals("port")) port=Integer.parseInt(value.trim());
 	
 	if(attr.equals("managed")) managed=(value.equals("true") ? true : false);
 	
