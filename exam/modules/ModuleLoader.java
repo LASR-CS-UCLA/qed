@@ -34,7 +34,7 @@ public class ModuleLoader extends ClassLoader {
      * @throws Exception if something goes wrong
      */
     public Object loadModule(String name) throws Exception {
-	return loadClass("qed.exam.modules." + name,true).newInstance();
+	return loadClass(name,true).newInstance();
     }
 
     /**
