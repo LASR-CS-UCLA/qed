@@ -7,6 +7,7 @@ import qed.network.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import java.beans.*;
 
 
 /**
@@ -55,9 +56,9 @@ public class DiscoveryServer implements Runnable  {
 	
 	DatagramSocket ds = new DatagramSocket(SRCPORT,localadd);
 	ByteArrayOutputStream baos = new ByteArrayOutputStream();
-	ObjectOutputStream oos = new ObjectOutputStream(baos);
+	XMLEncoder xenc = new XMLEncoder(baos);
 	baos.write(qedheader,0,qedheader.length);
-	oos.writeObject(localnet);
+	xenc.writeObject(localnet);
 	
       while (!_die) {
 	
