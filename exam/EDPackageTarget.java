@@ -239,10 +239,12 @@ public class EDPackageTarget extends EDModule {
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     writeOut(modID + " " + gotNamesOK + "\n");
     String returnResult = in.readLine();
-    while (!returnResult.substring(returnResult.length()-1).equals("|")) {
+    while (!returnResult.substring(returnResult.length()-1).equals("|") &&
+	   in.ready() ) {
       returnResult += "|" + in.readLine();
     }
-        System.out.println("sending: " + returnResult);
+
+    //    System.out.println("sending: " + returnResult);
     writeOut(returnResult + "\n");
     in.close();
   }
