@@ -60,6 +60,16 @@ public class Sphere extends HashMap implements Runnable {
 	System.out.println("Adding child.");
     } 
     
+    //is the sphere connected to an external network?
+    //note, a parent sphere of any type counts as an external network
+    //this does not imply an Internet connection
+    public boolean connected() { 
+	return true;
+	
+    }
+
+
+
     //we're joining another sphere
     public void joinParent(SphereHandle parent) { } 
     
