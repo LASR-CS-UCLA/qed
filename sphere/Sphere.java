@@ -163,8 +163,10 @@ public class Sphere extends HashMap implements Runnable {
     //notify listeners who have registered to hear a given
     //event
     public void notifyListeners(SphereEvent event) {
+	System.out.println("Notifying listeners re: event type " + event.eventtype);
 	Enumeration listeners = eventListeners[event.eventtype].elements();
 	while(listeners.hasMoreElements()) {
+	    System.out.println("Triggering listener.");
 	    ((RegisteredListener) listeners.nextElement()).triggerListener(this, event);
 	}
     }

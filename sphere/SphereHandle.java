@@ -119,7 +119,17 @@ public class SphereHandle implements Serializable{
 
     }
 
+    public boolean equals(Object o) {
+	if(!(o instanceof Network)) return false;
+	if(((SphereHandle) o).net.getGateway().equals(this.net.getGateway())) return true;
+	return false;
+	
+    }
+    
+
     public String toString() {
 	return net.writeOut();
     }
+
+
 }

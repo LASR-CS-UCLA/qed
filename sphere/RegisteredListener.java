@@ -12,6 +12,7 @@ public class RegisteredListener {
     }
 
     public void triggerListener(Sphere s, SphereEvent e) {
+	System.out.println("Listener triggered.");
 	sel.eventReceived(s, sh, e);
     }
 }
