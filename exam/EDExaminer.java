@@ -49,18 +49,16 @@ public class EDExaminer implements Runnable {
   
   private InetAddress targetIP;
   private Socket sock;
-  private InputStream is;
+  private EDInputStream is;
   private OutputStream os;
-  private BufferedReader bin;
   private ConfPlatformList cpl;
   
 
   public EDExaminer(InetAddress tip) throws Exception {
     targetIP = tip;
     sock = new Socket(targetIP, EDTARGETPORT);
-    is = sock.getInputStream();
+    is = (EDInputStream) sock.getInputStream();
     os = sock.getOutputStream();
-    bin = new BufferedReader(new InputStreamReader(is));
     loadConfig();
   }
   
@@ -73,7 +71,7 @@ public class EDExaminer implements Runnable {
       // send the init
       writeOut(cSCAN +"\n");
       
-      String line = bin.readLine();
+      String line = is.readLine();
       System.out.println(line);
       
       if ((line == null) || !line.startsWith(rPlatform)) {
@@ -175,7 +173,7 @@ public class EDExaminer implements Runnable {
     System.out.print(cVRFY + " " + module + " " + modHash + "\n");
     writeOut(cVRFY + " " + module + " " + modHash + "\n");
     
-    String line = bin.readLine();
+    String line = is.readLine();
     if (line.startsWith(rSendYes)) {
 
       // send module
@@ -195,7 +193,7 @@ public class EDExaminer implements Runnable {
 	//os.write(modBytes, 0, modBytes.length );
 	os.flush();
 	
-	line = bin.readLine();
+	line = is.readLine();
 	if (line.startsWith(rReceiveOK)) {
 	  System.out.println(line);
 	  return true;
@@ -238,7 +236,7 @@ public class EDExaminer implements Runnable {
       writeOut(cLOAD + " " + module + "\n");
     }
     
-    String line = bin.readLine();
+    String line = is.readLine();
     System.out.println(line);
     String result;
     if (line.startsWith(rModuleAccept)) {

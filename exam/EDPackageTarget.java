@@ -30,17 +30,13 @@ public class EDPackageTarget extends EDModule {
   private static final String targetUptoDate = "UP2D";
   private static final String targetOutofDate = "OUTD";
 
-  BufferedReader br;
   OutputStream os;
-  InputStream is;
-  DataInputStream dis;
+  EDInputStream is;
 
   public String start(InputStream _is, OutputStream _os, String args) {
 
-    is = _is;
+    is = (EDInputStream) _is;
     os = _os;
-    br = new BufferedReader(new InputStreamReader(_is));
-    dis = new DataInputStream(_is);
 
     // get the ExamineLocation and process...
     StringTokenizer st = new StringTokenizer(args," ");
@@ -112,7 +108,7 @@ public class EDPackageTarget extends EDModule {
    */
   private String getRemotePackageInfo() throws Exception {
     
-    String result = br.readLine();
+    String result = is.readLine();
     System.out.println(result);
     
     if (!result.startsWith(modID + " " + sendingAll)) {
@@ -129,11 +125,13 @@ public class EDPackageTarget extends EDModule {
     */
 
     //    int size = Integer.valueOf(st.nextToken()).intValue();
-    int size = Integer.valueOf(result.substring(9)).intValue();
+    int size = Integer.valueOf(result.substring(10)).intValue();
     byte[] dataBytes = new byte[size];
-    System.out.println(dis.available());
-    dis.readFully(dataBytes);
-    
+    int readBytes = 0;
+    while (readBytes < size) {
+      is.read(dataBytes,readBytes,size=readBytes);
+    }
+
     writeOut(modID + " " + gotAllOK + "\n");
     return new String(dataBytes);
     
@@ -204,7 +202,7 @@ public class EDPackageTarget extends EDModule {
 
     // get package info from the examiner
     try {
-      String response = br.readLine();
+      String response = is.readLine();
       System.out.println(response);
       if (!response.equals(modID + " " + sendingNames)) {
 	System.out.println(mError + " Invalid command from Examiner ");
@@ -213,16 +211,16 @@ public class EDPackageTarget extends EDModule {
       }
 
       // get, process, and send the info
-      sendPackageInfo(br.readLine());
+      sendPackageInfo(is.readLine());
 
       // now listen for the list of packages
-      response = br.readLine();
+      response = is.readLine();
       System.out.println(response);
       if (response.equals(modID + " " + targetUptoDate)) {
 	return mContinue + " local target is uptodate";
       }
       else {
-	response = br.readLine();
+	response = is.readLine();
 	return mExecute + " Null " + response;
       }
     } catch (Exception e) {

@@ -32,18 +32,17 @@ public class EDPackageExaminer extends EDModule {
 
   private static final int sendRetry = 1;
 
-  BufferedReader br;
   OutputStream os;
-  InputStream is;
+  EDInputStream is;
   HashMap examHM;
 
-	String packageFile;
+  String packageFile;
 
   public String start(InputStream _is, OutputStream _os, String args) {
 
-    is = _is;
+    is = (EDInputStream) _is;
     os = _os;
-    br = new BufferedReader(new InputStreamReader(is));
+
     
     // get the ExamineLocation and process...
     StringTokenizer st = new StringTokenizer(args," ");
@@ -90,14 +89,14 @@ public class EDPackageExaminer extends EDModule {
       // send the info
       sendAllInfo(fileBytes);
       // get response
-      String response = br.readLine();
+      String response = is.readLine();
       System.out.println(response);
       if (response.equals(modID + " " + targetUptoDate)) {
 	//	System.out.println(mContinue + " Target Packages are up to date");
 	return mContinue + " Target Packages are up to date";
       }
       else {
-	response = br.readLine();
+	response = is.readLine();
 	System.out.println(mExecute + " Null " + response);
 	return mExecute + " RpmUpdate " + packageFile + " " + response;
       }
@@ -123,7 +122,7 @@ public class EDPackageExaminer extends EDModule {
     while (!(response.startsWith(modID + " " + gotAllOK) || retry == 0)) {
       writeOut(modID + " " + sendingAll + " " + fileBytes.length + "\n");
       os.write(fileBytes);
-      response = br.readLine();
+      response = is.readLine();
       retry--;
     }
     System.out.println(response);
@@ -201,11 +200,11 @@ public class EDPackageExaminer extends EDModule {
     // now send the names and wait for response
     writeOut(modID + " " + sendingNames + "\n");
     writeOut(sendPackage + "\n");
-    String response = br.readLine();
+    String response = is.readLine();
     if (!response.startsWith(modID + " " + gotNamesOK)) {
       throw new Exception(mError + " Error sending package names to target");
     }
-    return br.readLine();
+    return is.readLine();
     
   }
 

@@ -31,11 +31,8 @@ public class EDTargetProcessor implements Runnable {
   private Socket socket;
   private static final String cacheDir = "cache/";
   private String platform;
-  private InputStream is;
+  private EDInputStream is;
   private OutputStream os;
-  private BufferedReader bin;
-  private DataInputStream dis;
-
 
   private static final String hashAlgorithm = "MD5";
   // other hash algorithms are MD2, MD5, SHA-1 ... see the following link
@@ -70,10 +67,8 @@ public class EDTargetProcessor implements Runnable {
   
   public EDTargetProcessor(Socket s, String sPlatform) throws Exception{
     socket = s;
-    is = socket.getInputStream();
+    is = (EDInputStream) socket.getInputStream();
     os = socket.getOutputStream();
-    bin = new BufferedReader(new InputStreamReader(is));
-    dis = new DataInputStream(is);
     platform = sPlatform;
   }
   
@@ -85,8 +80,10 @@ public class EDTargetProcessor implements Runnable {
   public void run() {
     try {
       beginProcess();
+      is.close();
+      os.close();
       socket.close();
-    }	
+    }  
     catch (Exception e) {
       e.printStackTrace();
     }	
@@ -110,7 +107,7 @@ public class EDTargetProcessor implements Runnable {
     String line, command;
     StringTokenizer strTok;
     
-    line = bin.readLine();
+    line = is.readLine();
     
     if (!line.startsWith(cSCAN)) {
       throw new Exception("EDTargetProcessor: netcomm error... expectin SEND");
@@ -122,13 +119,13 @@ public class EDTargetProcessor implements Runnable {
      * 1 & 2 & 3: get module name and check if we accpet it
      */
 	 
-    line = bin.readLine();
+    line = is.readLine();
     
     while (line != null) {
       System.out.println(line);
       strTok = new StringTokenizer(line, " ");
       if (!strTok.hasMoreTokens()) {
-	line = bin.readLine();
+	line = is.readLine();
 	continue;
       }
 	    
@@ -137,7 +134,7 @@ public class EDTargetProcessor implements Runnable {
       if (command.equals(cVRFY)) {
 	if (strTok.countTokens() != 2) {
 	  writeOut(rErrorVerify + " Incorrect Parameters\n");
-	  line = bin.readLine();
+	  line = is.readLine();
 	  continue;
 	}
 	String modName = strTok.nextToken();
@@ -153,7 +150,7 @@ public class EDTargetProcessor implements Runnable {
       else if (command.equals(cSEND)) {
 	if (strTok.countTokens() != 3) {
 	  writeOut(rErrorSend1 + " Incorrect Parameters\n");
-	  line = bin.readLine();
+	  line = is.readLine();
 	  continue;
 	}
 	
@@ -164,21 +161,15 @@ public class EDTargetProcessor implements Runnable {
 	}
 	catch (NumberFormatException e) {
 	  writeOut(rErrorSend2 + " Parse Error\n");
-	  line = bin.readLine();
+	  line = is.readLine();
 	  continue;
 	}
 	String modHash = strTok.nextToken();
-// 	byte[] b1 = new byte[1];
-//	b1[0] = 0;
-//	os.write(b1);	
 	byte modBytes[] = new byte[modSize];
-//	System.out.println("About to receive module");
-//	for(int i =0; i < modSize; i++) {
-//		int r = is.read(modBytes,i,1);
-//		System.out.println("Readbytes " + r + " into " + i + " as " + modBytes[i]);
-//	}		
-	//		is.read(modBytes,0,modSize);
-	dis.readFully(modBytes);		
+	int gotBytes = 0;
+	while (gotBytes < modSize) { // readFully
+	  gotBytes = is.read(modBytes,gotBytes,modSize-gotBytes);
+	}
 
 	if (modHash.equals(getModHash(modBytes))) {
 	  writeOut(rReceiveOK + " Received Module OK\n"); 
@@ -192,7 +183,7 @@ public class EDTargetProcessor implements Runnable {
       else if (command.equals(cLOAD)) {
 	if (strTok.countTokens() < 1) {
 	  writeOut(rErrorLoad + " Incorrect Parameters\n");
-	  line = bin.readLine();
+	  line = is.readLine();
 	  continue;
 	}
 	String modName = strTok.nextToken();
@@ -235,7 +226,7 @@ public class EDTargetProcessor implements Runnable {
 	writeOut(rErrorUnknown + " Invalid Command\n");
       }
       
-      line = bin.readLine();
+      line = is.readLine();
       
     }
     

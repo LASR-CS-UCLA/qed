@@ -7,13 +7,12 @@ import java.io.*;
  */
 public class EDTestExaminer extends EDModule {
   
-  public String start(InputStream is, OutputStream os, String args) {
-    BufferedReader bin = new BufferedReader(new InputStreamReader(is));
-    
+  public String start(InputStream _is, OutputStream os, String args) {
+    EDInputStream is = (EDInputStream) _is;
     String line;
     try {
       System.out.println("Test Module (" + args + ")");
-      line = bin.readLine();
+      line = is.readLine();
       System.out.println("Got " + line);
     }
     catch (IOException e) {
