@@ -5,6 +5,8 @@ import java.util.*;
 
 /**
  * The EDClientProcessor does the following in this order.
+ * 0: Get 'Prepare to be scanned message'
+ * 0.5: Send local platform name
  * 1: Obtains the EDModule name and hash code from the EDServer
  * 2: Checks the local cache to see if the modules exists
  * 3: If the modules exists, then continue to 4, otherwise d/l the
@@ -13,7 +15,8 @@ import java.util.*;
  * 5: Decide whether to accept the modules or not and let the
  *    EDServer know 
  * 6: Run the module
- * 7: ????? talk to whoever is controlling this thread ?????
+ * 7: goto 1 if sever requests it
+ * 8: ????? talk to whoever is controlling this thread ?????
  *
  * At some point this might actually be an interactive processes, so
  * the user can decide whether to accept the ED module or not... or
@@ -24,13 +27,17 @@ import java.util.*;
  */
 public class EDClientProcessor implements Runnable {
 
-    private Socket _socket;
-    private static final String _cacheDir = "cache/";
+    private Socket socket;
+    private static final String cacheDir = "cache/";
     private String platform;
+    private InputStream is;
+    private OutputStream os;
 
 
-    public EDClientProcessor(Socket s, String sPlatform) {
-	_socket = s;
+    public EDClientProcessor(Socket s, String sPlatform) throws Exception{
+	socket = s;
+	is = socket.getInputStream();
+	os = socket.getOutputStream();
 	platform = sPlatform;
     }
 
@@ -41,7 +48,7 @@ public class EDClientProcessor implements Runnable {
     public void run() {
 	try {
 	    beginProcess();
-	    _socket.close();
+	    socket.close();
 	}	
 	catch (Exception e) {
 	    e.printStackTrace();
@@ -57,73 +64,103 @@ public class EDClientProcessor implements Runnable {
      */
     private void beginProcess() throws Exception {
 	
-	BufferedReader inbuf = new BufferedReader(new InputStreamReader(_socket.getInputStream()));
-	DataOutputStream outbuf = new DataOutputStream(_socket.getOutputStream());
 	EDModule m;
 
+
+
 	/*
-	 * 1 & 2 & 3: get "name\nhash\n" from the stream and process
+	 * 0 & 0.5 get initialization and send platform name
 	 */
-	String str;
-	str = inbuf.readLine();
-	if (!str.equals("examplatform?")) {
-		throw new Exception("syntax error: '" + str + "'");
+	byte[] oneByte = new byte[1];
+	is.read(oneByte);
+
+	if (oneByte[0] != 0x01) {
+	    throw new Exception("EDClientProcessor: netcomm error... expectin 0x01");
 	}
-	outbuf.writeBytes(platform + "\n");
+
+	byte[] twoByte = new byte[2];
+	twoByte[0] = 0x02;
+	if (platform.length() < 255) {
+	    twoByte[1] = (byte) platform.length();
+	    os.write(platform.getBytes());
+	} else {
+	    twoByte[1] = (byte) 0xFF;
+	    os.write((platform.substring(0,254)).getBytes());
+	}
+	os.write(twoByte);
 	
-	str = inbuf.readLine();
-	while (str != null) {
-		if (str.equals("module")) {
-			String cName = inbuf.readLine();
-			String cHash = inbuf.readLine();
-
-			if (moduleExists(cName,cHash)) {
-				// send a 'dontsend' response and load the local module
-				outbuf.writeBytes("donotsendmodule\n");
-				m = (EDModule) loadLocalModule(cName);
-			} else {
-				// send a 'pleasesend; response and load the remote module
-				outbuf.writeBytes("pleasesendmodule\n");
-				m = (EDModule) loadRemoteModule(cName);
-			}
 
 
-			/*
-			 * 4: Ask the module what it does
-			 */
-			// for now just print the message
-			System.out.println(m.getInfo());
-
-
-			/*
-			 * 5 & 6: Decide whether to accept or not, and then run it
-			 */
-			boolean acceptModule = true; 	// just accept it for now
-			int moduleSucess;
-			if (!acceptModule) {
-				System.out.println("EDClientProcessor: not accepting module");
-				outbuf.writeBytes("modulenotaccepted\n");
-				moduleSucess = 0;
-			}
-			else {
-				outbuf.writeBytes("moduleaccepted\n");
-				System.out.println("EDClientProcessor: accepting module and running...");
-				moduleSucess = m.start(_socket);
-			}
-
-
-			/*
-			 * 7: ???????? do something with the result of the module
-			 */
-			System.out.println("EDClientPRocessor: module return code: " + moduleSucess);
-		}
-		else if (str.equals("done")) {
-			return;
-		}
-		else {
-			throw new Exception("invalid command");
-		}
+	/*
+	 * 1 & 2 & 3: get module name and check if we accpet it
+	 */
+	is.read(oneByte);
+	if (oneByte[0] != 0x04) {
+	    throw new Exception("EDClientProcessor: netcomm error... expectin 0x04");
 	}
+	
+	while (oneByte[0] != 0x04) {
+	    // get size
+	    is.read(oneByte);
+	    int size = (int) oneByte[0];
+
+	    // get module name
+	    byte[] modn = new byte[size];
+	    is.read(modn);
+	    String cName = new String(modn);
+	    String cHash = new String("");
+	    
+	    // check if exists, and load
+	    if (moduleExists(cName,cHash)) {
+		oneByte[0] = 0x06;
+		os.write(oneByte);
+		m = (EDModule) loadRemoteModule(cName);
+	    } else {
+		oneByte[0] = 0x07;
+		os.write(oneByte);
+		m = (EDModule) loadLocalModule(cName);
+	    }
+
+	    
+	    
+	    /*
+	     * 4: Ask the module what it does
+	     */
+	    // for now just print the message
+	    System.out.println(m.getInfo());
+	    
+
+	    
+	    /*
+	     * 5 & 6: Decide whether to accept or not, and then run it
+	     */
+	    boolean acceptModule = true; 	// just accept it for now
+	    String moduleSucess;
+	    if (!acceptModule) {
+		System.out.println("EDClientProcessor: not accepting module");
+		oneByte[0] = 0x0A;
+		os.write(oneByte);
+		moduleSucess = "0";
+	    }
+	    else {
+		System.out.println("EDClientProcessor: accepting module and running...");
+		oneByte[0] = 0x0B;
+		os.write(oneByte);
+		moduleSucess = m.start(is,os);
+	    }
+	    
+
+	    /*
+	     * 7 & 8
+	     */
+	    is.read(oneByte);
+	    if (oneByte[0] != 0x04 || oneByte[0] != 0x0C) {
+		throw new Exception("EDClientProcessor: netcomm error... expectin 0x0C or 0x04");
+	    }
+	    System.out.println("EDClientPRocessor: module return code: " + moduleSucess);
+
+	}
+
 
     }
 
@@ -142,11 +179,11 @@ public class EDClientProcessor implements Runnable {
 	// first read in the file
 	File classFile;
 	try {
-	    classFile = new File(_cacheDir + className + ".class");
+	    classFile = new File(cacheDir + "ED" + className + "Target.class");
 	}
 	catch (NullPointerException e) {
 	    e.printStackTrace();
-	    System.out.println("EDClientProcessor: Invalid path name: " + _cacheDir + className);
+	    System.out.println("EDClientProcessor: Invalid path name: " + cacheDir + className);
 	    throw new FileNotFoundException("EDClientProcessor: Somethings wrong. Class was in the cache, but has disappeared");
 	}
 
@@ -174,30 +211,36 @@ public class EDClientProcessor implements Runnable {
 
 	/*
 	 * The protocol is:
-	 * size\n
+	 * 1 byte 0x08
+	 * 4 bytes size
 	 * rawbytes from class
 	 *
 	 */
+	byte[] oneByte = new byte[1];
+	is.read(oneByte);
+	if (oneByte[0] != 0x08) {
+	    throw new Exception("EDClientProcessor: netcomm error... expectin 0x08");
+	}
 
 	// read the file size from the socket
-	BufferedReader inbuf = new BufferedReader(new InputStreamReader(_socket.getInputStream()));
-	int size = Integer.parseInt(inbuf.readLine());
+	int size = (new DataInputStream(is)).readInt();
+
+
 
 	byte[] classBytes = new byte[size];
-	DataInputStream dbuf = new DataInputStream(_socket.getInputStream());	
-	dbuf.read(classBytes,0,size);
+	is.read(classBytes);
 
 	// Save the class to the cache dir
 	File classFile;
 	try {
-	    classFile = new File(_cacheDir + className + ".class");
+	    classFile = new File(cacheDir + "ED" + className + "Target.class");
 	    FileOutputStream outStream = new FileOutputStream(classFile);
 	    outStream.write(classBytes);
 	    outStream.close();
 	}
 	catch (NullPointerException e) {
 	    e.printStackTrace();
-	    System.out.println("EDClientProcessor: Cannot store file "  + _cacheDir + className + ".class in cache...");
+	    System.out.println("EDClientProcessor: Cannot store file "  + cacheDir + className + ".class in cache...");
 	}
 	
 	// now instantiate the module
@@ -222,10 +265,10 @@ public class EDClientProcessor implements Runnable {
 
 	// first check if the file even exists...
 	try {
-	    classFile = new File(_cacheDir + className + ".class");
+	    classFile = new File(cacheDir + "ED" + className + "Target.class");
 	}
 	catch (NullPointerException e) {
-	    System.out.println("EDClientProcessor: Invalid path name: " + _cacheDir + className);
+	    System.out.println("EDClientProcessor: Invalid path name: " + cacheDir + className);
 	    System.out.println("EDClientProcessor: File not in cache");
 	    return false;
 	}	

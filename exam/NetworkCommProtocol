@@ -6,12 +6,13 @@ Examiner -> Target (Prepare to be scaned!)
 
 Target -> Examiner (Here is my platform)
   0x02  followed by
-	Null Terminated String
+	size byte of following string followed by
+	String.getBytes()
 
 Examiner -> Target (Do you have this module?)
   0x04  followed by
-	size byte
-	dat siez of above byte
+	size byte of following string followed by
+	String.getBytes() of module name
    Files can be named as follows:
             'ED' + above String + 'Target.class'
             'ED' + above String + 'Examiner.class'
