@@ -3,6 +3,9 @@ package qed.sphere;
 import qed.network.*;
 import java.util.*;
 import java.net.*;
+import java.nio.*;
+import java.nio.channels.*;
+
 
 public class SphereHandle {
     protected Network net;  
@@ -18,6 +21,6 @@ public class SphereHandle {
     public void leave () { }; //Leave this sphere
     public void reconnect () { };
     public void disconnect () { };
-    public void getServices() { };
-    
+    public void getServices () { };
+    public void requestService ( ) { };
 }

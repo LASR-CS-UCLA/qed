@@ -10,7 +10,8 @@ import qed.network.*;
 public class Sphere extends HashMap implements Runnable {
 
     
-    static public int INCOMING_PORT = 1701;
+    static public int EXT_INCOMING_PORT = 2010;
+    static public int INT_INCOMING_PORT = 2011;
     boolean physical = false; //do we represent a physical area or grouping?
     
     String myname; //local identifier
@@ -30,7 +31,9 @@ public class Sphere extends HashMap implements Runnable {
     private DiscoveryServer ds;
     private String iface = new String("eth0"); //read from properties,
 					       //or autodetect
-    static private ServerSocket srvSock = null;                           
+    static private ServerSocket extSrvSock = null;                           
+    static private ServerSocket intSrvSock = null;                           
+
     public Sphere(String spherename) {
 	myname = spherename;
 	
@@ -75,7 +78,13 @@ public class Sphere extends HashMap implements Runnable {
 	    } catch (SocketException se) {se.printStackTrace();}
 	}
 	
-	//identify other local spheres
+	//identify other local spheres 
+	//attempt to reconnect to past relations
+	//and discovery new relations
+	//this may imply turning on wifi discovery
+	
+
+
 	//register with other spheres as appropriate
 	//wait for incoming connections
 	System.out.println((physical == true ? "physical " : "" )+"Sphere " + myname + " started.");
@@ -87,16 +96,13 @@ public class Sphere extends HashMap implements Runnable {
 	//Open a server socket and wait for incoming connections
 	
 	try {
-	    srvSock = new ServerSocket(Sphere.INCOMING_PORT);
-	    while(true) {
-		Socket connection = srvSock.accept();
-		(new Worker(connection)).start();
-	    }
+	    (new ExtSphereMgr()).start();
+	    (new IntSphereMgr()).start();
 	}
 	
 	catch(Exception e) {
 	    e.printStackTrace();
-		}
+	}
 	
     }
 
@@ -107,18 +113,6 @@ public class Sphere extends HashMap implements Runnable {
 	if(args.length > 1 && args[1].equals("physical")) me.physical = true;
 	me.start();
 	me.run();
-    }
-
-    protected void finalize() {
-        if (srvSock != null) {
-            try {
-		System.out.println("Closing server socket.");
-                srvSock.close();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            srvSock = null;
-        }
     }
 
 }
@@ -135,20 +129,99 @@ to sphere B and sphere B accepts.
 
 
 */
-class Worker extends Thread {
-	Socket sock = null;
-	Worker(Socket s) {
-		sock = s;
+
+class ExtSphereMgr extends Thread {
+    
+    private ServerSocket extSrvSock = null;
+    
+    public void run() {
+	System.out.println("ExtSphereMgr running");
+	
+	//Open a server socket and wait for incoming connections
+	
+	try {
+	    extSrvSock = new ServerSocket(Sphere.EXT_INCOMING_PORT);
+	    while(true) {
+		Socket connection = extSrvSock.accept();
+	    (new Worker(connection)).start();
+	    }
 	}
 	
-	public void run() {
-		try {
-		    
-			sock.close();
-		}
-		catch (Exception e) {
-			e.printStackTrace();
-		}
+	catch(Exception e) {
+	    e.printStackTrace();
 	}
-							
+	
+	
+    }
+
+    protected void finalize() {
+	if (extSrvSock != null) {
+	    try {
+		System.out.println("Closing server socket.");
+		extSrvSock.close();
+	    } catch (Exception e) {
+		e.printStackTrace();
+	    }
+            extSrvSock = null;
+	}
+	
+    }
+    
+}
+
+
+class IntSphereMgr extends Thread {
+    private ServerSocket intSrvSock = null;
+    public void run() {
+	System.out.println("IntSphereMgr running");
+	
+	//Open a server socket and wait for incoming connections
+	
+	try {
+	    intSrvSock = new ServerSocket(Sphere.INT_INCOMING_PORT);
+	    while(true) {
+		Socket connection = intSrvSock.accept();
+		(new Worker(connection)).start();
+	    }
+	}
+	
+	catch(Exception e) {
+	    e.printStackTrace();
+	}
+	
+	
+    }
+    
+    protected void finalize() {
+	if (intSrvSock != null) {
+	    try {
+		System.out.println("Closing server socket.");
+		intSrvSock.close();
+	    } catch (Exception e) {
+		e.printStackTrace();
+	    }
+            intSrvSock = null;
+	}
+	
+    }
+    
+    
+}
+
+class Worker extends Thread {
+    Socket sock = null;
+	Worker(Socket s) {
+	    sock = s;
+	}
+    
+    public void run() {
+	try {
+	    
+	    sock.close();
+	}
+	catch (Exception e) {
+	    e.printStackTrace();
+	}
+    }
+    
 }

@@ -1,7 +1,8 @@
 SUBDIRS =
 
-TARGETS = SphereManager.class \
-	  Sphere.class \
+TARGETS = Sphere.class \
+	  SphereManager.class \
+	  SphereHandle.class \
 
 
 PROJECT_DIR = ../
