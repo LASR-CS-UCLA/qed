@@ -1,4 +1,4 @@
-// $Id: DHCPOptions.java,v 1.4 2003/12/02 00:58:01 vrama Exp $
+// $Id: DHCPOptions.java,v 1.5 2003/12/05 04:33:04 vrama Exp $
 
 package edu.bucknell.net.JDHCP;
 
@@ -11,6 +11,8 @@ import java.util.*;
  * @version 1.1.1 9/06/1999
  */
 public class DHCPOptions {
+
+    public static final int MAX_OPTION_BUFFER_SIZE = 900;
 
     /**
      *This inner class represent an entry in the Option Table
@@ -89,7 +91,7 @@ public class DHCPOptions {
 	DHCPOptionsEntry opt = 
 	    new DHCPOptionsEntry(entryCode, (byte) value.length, value);
 	optionsTable.put(new Byte(entryCode), opt);
-    }
+	}
 
     /**
      * Returns the option value of a specified option code in a byte array
@@ -99,25 +101,33 @@ public class DHCPOptions {
      * @return byte array containing the value for the option
      */
     private byte[] getArrayOption(int length, int position, byte options[]) {
-	/*if(length == (byte) 255)
-		len = 255;
-	else
-		len = (int) length;
-	if(len == 255)
+	byte value[] = new byte[length];
+	int leng = length;
+	if(length > 255)
 	{
+		int len = 255;
+		leng = leng - len;
+		int count = 0;
 		while(true)
 		{
-			byte code = value[position + len];
-			if(code != opcode)
+			for (int i = count; i < len; i++)
+	    		value[i] = options[position + i];
+			count = count + len;
+			position = position + len + 2;
+			if(leng <= 0)
 				break;
-			
+			if(leng > 255)
+				len = 255;
+			else
+				len = leng;
+			leng = leng - len;
+		}
 	}
 	else
-	{*/
-		byte value[] = new byte[length];
-		for (int i = 0; i < (int) length; i++)
+	{
+		for (int i = 0; i < length; i++)
 	    		value[i] = options[position + i];
-	//}
+	}
 	return value;
     }
 
@@ -133,34 +143,35 @@ public class DHCPOptions {
 	byte code, length;
     	byte value[];
 
-    	while (optionsArray[pos] != (byte) 255) { // until end option
+	    while (optionsArray[pos] != (byte) 255) { // until end option
 	    code = optionsArray[pos++];
 	    length = optionsArray[pos++];
-	    /*if(length == (byte) 255)
-	    {
-	    	int len = 255;
-		int total_len = 255;
-		int tpos = pos;
-		while(true)
-		{
-	    		System.out.println(len);
-			byte opcode = optionsArray[tpos + len];
-			if(code != opcode)
-				break;
-			byte b = optionsArray[tpos + len + 1];
-			tpos = tpos + len + 2;
-			len = b < 0 ? 256 + b : b;
-			total_len = total_len + len;
-		}
-	    	System.out.println(total_len);
-	    }*/
 	    int len = length < 0 ? 256 + length : length;
-	    if(code == 90)
-	    	return;
+	    int tpos = 0;
+	    if(len == 255)
+	    {
+			int total_len = 255;
+			tpos = pos;
+			while(true)
+			{
+				byte opcode = optionsArray[tpos + len];
+				if(code != opcode)
+					break;
+				byte b = optionsArray[tpos + len + 1];
+				tpos = tpos + len + 2;
+				len = b < 0 ? 256 + b : b;
+				total_len = total_len + len;
+			}
+			tpos = tpos + len;
+			len = total_len;
+	    }
 	    value = getArrayOption(len, pos, optionsArray);
 	    setOption(code, value);
-	    pos += length;	// increment position pointer
-	}
+	    if(tpos == 0)
+			pos += len;	// increment position pointer
+	    else
+			pos = tpos;
+	  }
     }
 
 
@@ -170,7 +181,7 @@ public class DHCPOptions {
      */
     // todo provide overflow return
     public byte[] externalize() {
-        byte[] options = new byte[312];
+        byte[] options = new byte[MAX_OPTION_BUFFER_SIZE];
 
 	options[0] = (byte) 99;    // insert vendor magic cookie
 	options[1] = (byte) 130;
@@ -180,9 +191,10 @@ public class DHCPOptions {
         int position = 4;
         for(Enumeration e = optionsTable.elements(); e.hasMoreElements(); ) {
             DHCPOptionsEntry entry = (DHCPOptionsEntry) e.nextElement();
-            options[position++] = entry.code;
+	    options[position++] = entry.code;
             options[position++] = entry.length;
-            for(int i = 0; i < entry.length; ++i) {
+            int entlength =  entry.length < 0 ? 256 + entry.length : entry.length;
+	    for(int i = 0; i < entlength; ++i) {
                 options[position++] = entry.content[i];
             }
         }

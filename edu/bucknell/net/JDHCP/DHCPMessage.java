@@ -1,12 +1,13 @@
 /** DHCPMessage Class */
 /* by Jason Goldschmidt and Nick Stone last updated 1999/09/12*/
 
-// $Id: DHCPMessage.java,v 1.6 2003/12/03 04:11:23 vrama Exp $
+// $Id: DHCPMessage.java,v 1.7 2003/12/05 04:33:04 vrama Exp $
 
 package edu.bucknell.net.JDHCP;
 
 import java.net.*;
 import java.io.*;
+
 
 /**
  * This class represents a DHCP Message.
@@ -319,8 +320,8 @@ public class DHCPMessage extends Object {
 	    inStream.readFully(chaddr, 0, 16);
 	    inStream.readFully(sname, 0, 64);
 	    inStream.readFully(file, 0, 128);
-	    byte[] options = new byte[312];
-	    inStream.readFully(options, 0, 312);
+	    byte[] options = new byte[DHCPOptions.MAX_OPTION_BUFFER_SIZE];
+	    inStream.readFully(options, 0, DHCPOptions.MAX_OPTION_BUFFER_SIZE);
 	    optionsList.internalize(options);
 	} catch (IOException e) {
             System.err.println(e);
@@ -368,12 +369,12 @@ public class DHCPMessage extends Object {
 	    outStream.write(chaddr, 0, 16);
 	    outStream.write(sname, 0, 64);
 	    outStream.write(file, 0, 128);
-	    byte[] options = new byte[312];
+		byte[] options = new byte[DHCPOptions.MAX_OPTION_BUFFER_SIZE];
 	    if (optionsList == null) {
 		Initialize();
 	    }
 	    options = optionsList.externalize();
-	    outStream.write(options, 0, 312);
+	    outStream.write(options, 0, DHCPOptions.MAX_OPTION_BUFFER_SIZE);
 	} catch (IOException e) {
             System.err.println(e);
         }  // end catch
@@ -414,8 +415,8 @@ public class DHCPMessage extends Object {
 	    inStream.readFully(chaddr, 0, 16);
 	    inStream.readFully(sname, 0, 64);
 	    inStream.readFully(file, 0, 128);
-	    byte[]  options = new byte[312];
-	    inStream.readFully(options, 0, 312);
+	    byte[]  options = new byte[DHCPOptions.MAX_OPTION_BUFFER_SIZE];
+	    inStream.readFully(options, 0, DHCPOptions.MAX_OPTION_BUFFER_SIZE);
 	    if (optionsList == null) {
 		Initialize();
 	    }
