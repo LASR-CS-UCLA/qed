@@ -27,6 +27,8 @@ public class BaseMD5Examiner extends EDModule {
   private static final String modDone = "DONE";
   HashMap packNames;
 
+  private static String rpmPrefix;
+
   public String start(EDInputStream _is, OutputStream _os, String args) {
     
     os = _os;
@@ -144,6 +146,7 @@ public class BaseMD5Examiner extends EDModule {
    */
   private String createPackageList(String fileContents) {
     StringTokenizer st = new StringTokenizer(fileContents, " \n|");
+    rpmPrefix = st.nextToken();
     String returnMe = "";
     packNames = new HashMap();
     while (st.hasMoreTokens()) {
@@ -170,7 +173,7 @@ public class BaseMD5Examiner extends EDModule {
     byte [] fileBytes;
     // now send each file
     while (st.hasMoreTokens()) {
-      String fileName = (String) packNames.get(st.nextToken());
+      String fileName = rpmPrefix + (String) packNames.get(st.nextToken());
       File rpm = new File(fileName);
       if (!rpm.exists()) { throw new Exception("File " + fileName + " does not exists"); }
 
