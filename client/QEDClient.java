@@ -5,6 +5,8 @@ import java.net.*;
 
 import qed.iface.*;
 import qed.exam.*;
+import qed.discovery.DiscoveryClient;
+import qed.discovery.DiscoveryMessage;
 
 /**
  * Filler class until the QED Client is actually completed.
@@ -19,6 +21,7 @@ public class QEDClient implements EventListener {
    /** The list of properties read from the properties file */
     private static Properties props;
 	private static String hostname;
+
   /**
    * This _MUST_ be implemented by whatever wants to receive the
    * events from the EDTargetProcessor
@@ -45,7 +48,7 @@ public class QEDClient implements EventListener {
 
   public static void main(String argv[]) throws Exception
   {
-    if (argv.length == 0) {
+    if (argv.length < 1) {
       System.out.println("usage: java EDTarget platform_string");
       System.exit(-1);
     }
