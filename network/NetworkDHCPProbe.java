@@ -58,7 +58,7 @@ public class NetworkDHCPProbe extends Thread
 		(rt.exec("/sbin/iptables -t nat -F")).waitFor();
 		(rt.exec("/sbin/iptables -t nat -A PREROUTING -j DNAT -p udp --sport " + Integer.toString(DHCPMessage.SERVER_PORT) + " --dport " + Integer.toString(DHCPMessage.CLIENT_PORT) + " --to-destination 255.255.255.255:"+Integer.toString(DHCPMessage.CLIENT_PORT))).waitFor();
 		WirelessConfig wconf = new WirelessConfig(Iface);
-		//wconf.setMonitor(false);
+		wconf.setMonitor(false);
 		for(int i=0; i<numNetworks; i++)
 		{
 			try{
@@ -78,7 +78,7 @@ public class NetworkDHCPProbe extends Thread
 			System.err.println("to this port");
     		} catch (Exception e) {}
 		}
-		//wconf.setMonitor(true);
+		wconf.setMonitor(true);
 		(rt.exec("/sbin/iptables -t nat -F")).waitFor();
 		} catch (Exception e) {}
 	}
