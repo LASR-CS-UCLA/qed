@@ -10,10 +10,7 @@ public class EDInputStream {
   protected InputStream is;
 
 
-  protected EDInputStream(InputStream _is) {
-    try {
-    System.out.println(_is.available());
-    } catch (Exception e) {}
+  protected EDInputStream(InputStream _is) {    
     is = _is;
   }
 
@@ -52,8 +49,6 @@ public class EDInputStream {
     char[] result = new char[200];
     byte[] b = new byte[1];
     int i = 0;
-    int value = is.read(b);
-      System.out.println(value + " Got char " + (char) b[0] + " byte " + b[0]);
     while (is.read(b) > 0) {
       if ((char) b[0] == '\n') {
 	break;
