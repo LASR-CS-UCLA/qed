@@ -4,8 +4,8 @@ SUBDIRS = sphere \
           iface  \
           exam  \
 	  heartbeat \
-	  network          
-          
+	  network \
+  	  util        
           
 TARGETS = ./.java_version
 

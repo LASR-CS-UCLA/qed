@@ -12,12 +12,15 @@ import net.sourceforge.jpcap.capture.*;
 
 import qed.client.QEDClient;
 import qed.iface.*;
+import qed.util.*;
+
+
 
 /**
  * The Discovery Client listens for spheres and tells the panapoly
  * about them.
  */
-public class DiscoveryClient extends EventObject implements Runnable,  PacketListener {
+public class DiscoveryClient extends EventObject implements Runnable,  RawPacketListener {
     
     // -1 := listen indefinitly
     private static final int PACKET_COUNT = -1;
@@ -62,7 +65,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
 	    
 	    pc.setFilter(FILTER, true);
 	    
-	    pc.addPacketListener(this);
+	    pc.addRawPacketListener(this);
 	    
 	    pc.capture(PACKET_COUNT);
 	    
@@ -89,10 +92,11 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
   /**
    * Implements the PacketListener interface.
    */
-    public void packetArrived(Packet packet) {
+    public void rawPacketArrived(RawPacket packet) {
     // we know it must be a UDP packet because of the filter.
-    System.out.println("GOT A PACKET!!!");
-    /*	
+
+
+    	/*	
     UDPPacket udpP = (UDPPacket) packet;
     byte[] data = new byte[udpP.getUDPData().length];
     System.arraycopy( udpP.getUDPData(), 0, data, 0, data.length);
@@ -142,10 +146,10 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
 	e.printStackTrace();
     }
 */
-	System.out.println(((EthernetPacket) packet).getProtocol());
-	System.out.println(new String(packet.getData()));  
-}
 
+	//System.out.println(ViewBytes.viewBytes(packet.getData(),8));  
+	System.out.println(processPacket(packet));  
+}
 
 
   /**
@@ -232,18 +236,88 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
   public Object getSource() { return this; }
 
   
+
+public String processPacket(RawPacket packet)
+	{
+		byte[] frame		=packet.getData();
+		int frameMainType	=(frame[0] & 0x0c) >> 2;
+
+		int frameSubType	=(frame[0] & 0xf0) >> 4;
+		int frameType		=(frameMainType << 4) | frameSubType;
+		int toDS		=frame[1] & P80211.FLAG_TO_DS;
+		int fromDS		=frame[1] & P80211.FLAG_FROM_DS;
+
+		Object[] data		=new Object[4];
+		byte[] destMac		=new byte[6];
+		byte[] srcMac		=new byte[6];
+
+		//		data[0]			=(String)P80211.subtypeHash.get(new Integer(frameType));
+
+		switch(frameType)
+		{
+			case P80211.DATA:
+			    if(toDS==0 && fromDS==0)
+				{
+					System.arraycopy(frame, 4, destMac, 0, 6);
+					System.arraycopy(frame, 10, srcMac, 0, 6);
+				}
+				else if(toDS==0 && fromDS==1)
+				{
+					System.arraycopy(frame, 4, destMac, 0, 6);
+					System.arraycopy(frame, 16, srcMac, 0, 6);
+				}
+				else if(toDS==1 && fromDS==0)
+				{
+					System.arraycopy(frame, 16, destMac, 0, 6);
+					System.arraycopy(frame, 10, srcMac, 0, 6);
+				}
+				else if(toDS==1 && fromDS==1)
+				{
+					System.arraycopy(frame, 16, destMac, 0, 6);
+					System.arraycopy(frame, 24, srcMac, 0, 6);
+				}
+				
+				data[3]=new String();
+				if(frame.length>35) {
+				    byte[] network = new byte[frame.length-35];
+				    System.arraycopy(frame, 35, network, 0, frame.length-35);
+				    data[3]=new String(network);
+				}
+				
+				data[1]=MognetUtils.getHex(srcMac);
+				data[2]=MognetUtils.getHex(destMac);
+				
+				
+				break;
+
+		case P80211.MGT_BEACON:
+		    System.arraycopy(frame, 4, destMac, 0, 6);
+		    System.arraycopy(frame, 10, srcMac, 0, 6);
+		    int length=frame[37] & 0xff;
+		    byte[] ssid=new byte[length];
+		    
+		    if(38+length<frame.length)
+			{
+			    System.arraycopy(frame, 38, ssid, 0, length);
+			}
+		    
+		    data[1]=MognetUtils.getHex(srcMac);
+		    data[2]=MognetUtils.getHex(destMac);
+		    data[3]=new String(ssid);
+		    break;
+		    
+		default:
+		    data[1]=new String();
+		    data[2]=data[1];
+		    data[3]=data[1];
+		    break;
+				
+		}
+		return (String) data[3];
+	}
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 
