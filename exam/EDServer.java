@@ -90,17 +90,68 @@ public class EDServer implements Runnable {
 		BufferedReader fBuf = new BufferedReader(fReader);
 		
 		String str;
+		String plat = "default";
 
 		str = fBuf.readLine();
 		while (str != null) {
 			if (!str.startsWith("#")) {
 				StringTokenizer strTok = new StringTokenizer(str, " ");
-				
-				System.out.println(strTok.nextToken());
+				String token = strTok.nextToken();
+				if (token.equals(""));
+				System.out.println(token);
 			}
 			str = fBuf.readLine();
 		}
+		
+		ConfPlatformEntry cpe = new ConfPlatformEntry("linux");
+		cpe.addEntry("mod1", "fail");
+		cpe.addEntry("mod2", "fail2");
+		cpe.print();
 	}
 
+	private class ConfPlatformList {
+		private LinkedList platforms;
+		
+		public ConfPlatformList() {
+			platforms = new LinkedList();
+		}
+		
+		public ConfPlatformEntry findEntry(String tag) {
+			
+
+	private class ConfPlatformEntry {
+		private LinkedList modules;
+		public String platform;
+		
+		public ConfPlatformEntry(String sPlatform) {
+			platform = sPlatform;
+			modules = new LinkedList();
+		}
+		
+		public void addEntry(String sModule, String sFail) {
+			modules.add(new ConfModuleEntry(sModule, sFail));
+		}
+		
+		public void print() {
+			ListIterator li = modules.listIterator(0);
+			while (li.hasNext()) {
+				((ConfModuleEntry)li.next()).print();
+			}
+		}
+	}
+	
+	private class ConfModuleEntry {
+		public String module;
+		public String failmodule;
+		
+		public ConfModuleEntry(String sModule, String sFail) {
+			module = sModule;
+			failmodule = sFail;
+		}
+		
+		public void print() {
+			System.out.println("Module: " + module + ", Fail: " + failmodule);
+		}
+	}
 }
 
