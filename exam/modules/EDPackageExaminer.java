@@ -1,5 +1,7 @@
-package qed.exam;
+package qed.exam.modules;
 
+import qed.exam.EDInputStream;
+import qed.exam.EDConsts;
 import java.io.*;
 import java.util.*;
 

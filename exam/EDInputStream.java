@@ -11,8 +11,7 @@ public class EDInputStream {
 
   protected InputStream is;
 
-
-  protected EDInputStream(InputStream _is) {    
+  public EDInputStream(InputStream _is) {    
     is = _is;
   }
 

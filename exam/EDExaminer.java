@@ -4,7 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import java.security.MessageDigest;
-
+import qed.exam.modules.*;
 
 /** EDExaminer connects to the target platform and sends appropriate
  *  examination modules to be executed on the target. After examination
