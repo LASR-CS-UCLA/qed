@@ -16,17 +16,11 @@ public class charsend {
 		}
 
 		DatagramSocket ds = new DatagramSocket();
-		
 		DatagramPacket dp =
-			new DatagramPacket(argv[0].getBytes(), 1, 
-												 InetAddress.getByName("127.0.0.1"),
-												 10011);
-
+		    new DatagramPacket(argv[0].getBytes(), 1, 
+				       InetAddress.getByName("127.0.0.1"), 
+				       10011);
 		ds.send(dp);
-		
 		ds.close();
-
-
 	}
-
 }

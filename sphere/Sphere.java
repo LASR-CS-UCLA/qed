@@ -148,7 +148,7 @@ class ExtSphereMgr extends Thread {
 	    extSrvSock = new ServerSocket(Sphere.EXT_INCOMING_PORT);
 	    while(true) {
 		Socket connection = extSrvSock.accept();
-	    (new SphereCommMgr(connection)).start();
+	    (new SphereCommMgr(connection,localSphere)).start();
 	    }
 	}
 	
@@ -178,15 +178,19 @@ class ExtSphereMgr extends Thread {
 class SphereCommMgr extends Thread {
     Socket sock = null;
     SphereEvent event = null;
-    SphereCommMgr(Socket s) {
-	    sock = s;
-	}
+    Sphere localSphere = null;
+    
+    SphereCommMgr(Socket s, Sphere caller) {
+	sock = s;
+	localSphere = caller;
+    }
     
     public void run() {
 	try {
 	    ObjectInputStream ois = new ObjectInputStream(sock.getInputStream());
 	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
 	    event = (SphereEvent) ois.readObject();
+	    event.handler(localSphere);
 	}
 	
 	catch (Exception e) {

@@ -20,6 +20,11 @@ public class Network implements Serializable {
     InetAddress ipsecgateway = null;
     byte []macaddr = new byte[] {0,0,0,0,0,0};
     Vector members = new Vector();
+
+    public Network() {
+
+    }
+
     public Network(int type, String name) {
 	networktype=type;
 	networkname=name;
@@ -115,19 +120,42 @@ public class Network implements Serializable {
 		return managed == false ? "ad-hoc" : "Managed";
 	}
 
-public String writeOut() {
-  StringBuffer sb = new StringBuffer();
-  sb.append("<network name="+networkname);
-  sb.append(" channel="+channel);
-  sb.append(" managed="+managed);
-  sb.append(" ipsecgw="+ipsecgateway.toString());
-  sb.append(" answersdhcp="+answersdhcp);
-  sb.append(">");
-  
-  sb.append("</network>");
-  return new String(sb);
-}
-  
+    public String writeOut() {
+	StringBuffer sb = new StringBuffer();
+	sb.append("<network name="+networkname);
+	sb.append(" channel="+channel);
+	sb.append(" managed="+managed);
+	sb.append(" ipsecgw="+ipsecgateway.toString());
+	sb.append(" answersdhcp="+answersdhcp);
+	sb.append(">");
+	
+	sb.append("</network>");
+	return new String(sb);
+    }
+    
+    static public Network readIn(String netdesc) {
+	NetworkParser np = new NetworkParser(netdesc);
+	return np.parse();
+    }
+    
+    public void setAttr(String attr, String value) {
+	
+	if(attr.equals("name")) networkname=value;
+	
+	if(attr.equals("channel")) channel=Integer.parseInt(value.trim());
+	
+	if(attr.equals("managed")) managed=(value.equals("true") ? true : false);
+	
+	if(attr.equals("ipsecgw")) 
+	    try {
+		ipsecgateway=InetAddress.getByName(value);
+	    } catch (UnknownHostException uhe) {uhe.printStackTrace();}
+
+	if(attr.equals("managed")) answersdhcp=(value.equals("true") ? true : false);
+    }
+    
+
+    
 public String toString() {
     return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : time " + timeseen ));
     }	
