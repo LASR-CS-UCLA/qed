@@ -43,7 +43,7 @@ import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.event.*;
 
-import qed.*;
+
 import qed.client.*;
 import qed.discovery.*;
 import qed.sphere.*;
@@ -56,13 +56,13 @@ public class SwingInterface extends Interface {
     protected JTabbedPane jtabs;
     protected SphereManager sphereMgr = new SphereManager();
     protected JList sphereList;
-    
+    protected Thread discoveryThread;
+
   public SwingInterface() {
       this(System.in, System.out);
       sphereList = new JList(sphereMgr.getLocalSpheres());
       sphereList.addMouseListener(new MouseAdapter() {
 	      public void mousePressed(MouseEvent e) {
-
 		  sphereList.setSelectedIndex(sphereList.locationToIndex(e.getPoint()));
 	      }
      public void mouseClicked(MouseEvent e) {
@@ -88,7 +88,7 @@ public class SwingInterface extends Interface {
       myThread.setPriority(Thread.MIN_PRIORITY);
 
       QEDClient.dc.addDiscoveryListener(this);
-      Thread discoveryThread = new Thread(QEDClient.dc);
+      discoveryThread = new Thread(QEDClient.dc);
       discoveryThread.start();
    }
 
@@ -140,6 +140,18 @@ public class SwingInterface extends Interface {
 		      out.println(">>>>> " + tarray[i].toString());
 		  }
 	      }
+	      else if (s.equals("kill discovery")) {
+		  QEDClient.dc.close();
+	      }
+
+	      else if (s.equals("start discovery")) {
+		
+		  discoveryThread = new Thread(QEDClient.dc);
+		  discoveryThread.start();
+	      }
+
+	      
+
 	 } 
 	  
       } catch(Exception e){e.printStackTrace();}		
@@ -151,8 +163,8 @@ public class SwingInterface extends Interface {
                         Vector allSeenSpheres = dm.get();
 			sphereMgr.registerLocalSpheres(allSeenSpheres);
 			
-			for(int i=0;i<allSeenSpheres.size();i++) 
-			    out.println(allSeenSpheres.elementAt(i));
+			//for(int i=0;i<allSeenSpheres.size();i++) 
+			//out.println(allSeenSpheres.elementAt(i));
                         //Vector v = new Vector();
                         //v.add("panoply:MYUUIDGOESHERE"); // fake connection
                         //dm.set(v);

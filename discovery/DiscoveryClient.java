@@ -23,7 +23,7 @@ import qed.network.*;
 public class DiscoveryClient extends EventObject implements Runnable,  RawPacketListener {
     
     // -1 := listen indefinitly
-    private static final int PACKET_COUNT = -1;
+    private static final int PACKET_COUNT = 10;
     // port packets will be comming from
     private static final String SRCPORT = "4999"; 
     // the sepcific packets we are looking for
@@ -35,13 +35,16 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     private Vector connectedNetworks;
     private Hashtable spheres;
     private Set justSpheres;
-    private long sphereTimeout = 600000; // 10 mins
+    private long sphereTimeout = 10000; // 10 secs 
     private long sphereRenotification = 10000; // 10 seconds
     
     private DiscoveryMessage disMsg = new DiscoveryMessage();
     
-    private PacketCapture pc;
-    
+    public PacketCapture pc;
+    private WirelessConfig wl;
+
+    boolean die = false;
+
     public DiscoveryClient(String _d) {
 	super(new Object());
 	device = _d;
@@ -49,8 +52,15 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	justSpheres = spheres.keySet();
 	connectedNetworks = new Vector();
 	listeners = new Vector();
+	wl = new WirelessConfig(device);
   }
 
+
+    public void close() {
+
+	die=true;
+    }
+    
 
   /**
    * Part of the Runnable interface. This will setup and start the
@@ -58,6 +68,8 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
    */
     public void run() {
 	try {
+	    die = false;
+	    wl.setMonitor(true);
 	    pc = new PacketCapture();
 	    
 	    System.out.println("Opening Device: " + device);
@@ -67,8 +79,14 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	    
 	    pc.addRawPacketListener(this);
 	    
-	    pc.capture(PACKET_COUNT);
+	    while(!die) {
+		
+		pc.capture(PACKET_COUNT);
+
+	    }
 	    
+	    System.out.println("Discovery agent closing.");
+	    wl.setMonitor(false);
 	}
     catch (CaptureDeviceOpenException cdoE) {
       System.out.println("Invalid device name passed to Mognet.");
@@ -273,8 +291,9 @@ public Network processPacket(RawPacket packet)
 				    byte[] network = new byte[frame.length-60];
 				    System.arraycopy(frame, 60, network, 0, frame.length-60);
 				    data[3]=new String(network);
+				    data[1]=new String(srcMac);
 				    if(((String)data[3]).matches("QED.*"))
-					return (new Network(0,(String) data[3]));
+					return (new Network(0,new String((String) data[3] + (String) data[2])));
 					else return null;
 				}
 				
@@ -287,6 +306,7 @@ public Network processPacket(RawPacket packet)
 		    System.arraycopy(frame, 4, destMac, 0, 6);
 		    System.arraycopy(frame, 10, srcMac, 0, 6);
 		    int length=frame[37] & 0xff;
+		    int webenabled=(frame[1] & P80211.FLAG_WEP) >> 6;
 		    byte[] ssid=new byte[length];
 		    
 		    if(38+length<frame.length)
@@ -297,8 +317,8 @@ public Network processPacket(RawPacket packet)
 		    data[1]=MognetUtils.getHex(srcMac);
 		    data[2]=MognetUtils.getHex(destMac);
 		    data[3]=new String(ssid);
-		    return (new Network(1,(String) data[3]));
 
+		    return (new Network(1,new String((String) data[3] +" : " + (String) data[1] + " : " + webenabled)));
 		    
 		default:
 		    data[1]=new String();

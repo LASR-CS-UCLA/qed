@@ -1,8 +1,11 @@
 package qed.network;
 
+import java.io.*;
+
 public class WirelessConfig {
     String iface;
     Runtime rt;
+    boolean monitoring = false;
     public WirelessConfig(String device) {
 	iface = device;
 	rt = Runtime.getRuntime();
@@ -11,7 +14,7 @@ public class WirelessConfig {
     public void setESSID(String essid) {
 	try {
 	rt.exec("/sbin/iwconfig " + iface + " essid " + essid);
-	} catch (Exception e){}
+	} catch (Exception ioe){ioe.printStackTrace();}
     }
     
     /*************
@@ -24,13 +27,50 @@ public class WirelessConfig {
     public void setMode(int mode) {
 	try {
 	rt.exec("/sbin/iwconfig " + iface + " mode " + (mode==1 ? "ad-hoc" : "managed"));
-	} catch(Exception e) {}
+	} catch (Exception ioe){ioe.printStackTrace();}
+
+    }
+    
+    /****************
+     ** setMonitor **
+     ****************
+     ** setMonitor turns on/off monitoring
+     ** false -- turn off monitoring (reset interface) 
+     ** true -- turn on monitoring
+     *******************************************************************/
+    public void setMonitor(boolean monitor) {
+	if(monitoring && (monitor==false)) { 
+	    
+	    resetIface();
+	    monitoring = false;
+	}
+	else if(!monitoring && (monitor==true)) {
+	    monitorIface();
+	    monitoring=true;
+	}
+    }
+
+    public void resetIface() {
+	System.out.println("resetting interface.");	
+             try {
+	    rt.exec("/sbin/iwpriv " + iface + " 0 0");
+ 	    //rt.exec("/etc/rc.d/init.d/pcmcia restart");
+	} catch (Exception ioe){ioe.printStackTrace();}
+
+    }
+    
+    public void monitorIface() {
+	try {
+	    rt.exec("/sbin/iwpriv " + iface + " 2 2");
+	} catch (Exception ioe){ioe.printStackTrace();}
     }
     
     public static void main(String args[]) {
 	WirelessConfig wc = new WirelessConfig(args[0]);
 	wc.setESSID(args[1]);
 	wc.setMode(Integer.parseInt(args[2]));
-
+	
     }
+    
+    
 }
