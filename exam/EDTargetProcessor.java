@@ -266,7 +266,7 @@ public class EDTargetProcessor implements Runnable {
   private Object loadModule(String modName, byte[] modBytes) throws Exception {
     // instnatiate the module
     ModuleLoader ml = new ModuleLoader(modBytes);
-    return ml.loadModule("ED" + modName + "Target");
+    return ml.loadModule(modName + "Target");
   }
   
   
@@ -282,7 +282,7 @@ public class EDTargetProcessor implements Runnable {
     // first read in the file
     File modFile;
     try {
-      modFile = new File(cacheDir + "ED" + modName + "Target.class");
+      modFile = new File(cacheDir + "/" + modName + "Target.class");
     }
     catch (NullPointerException e) {
       e.printStackTrace();
@@ -312,7 +312,7 @@ public class EDTargetProcessor implements Runnable {
   private void cacheModule(String modName, byte[] modBytes) throws Exception {
     File modFile;
     try {
-      modFile = new File(cacheDir + "ED" + modName + "Target.class");
+      modFile = new File(cacheDir + "/" + modName + "Target.class");
       FileOutputStream outStream = new FileOutputStream(modFile);
       outStream.write(modBytes);
       outStream.close();
@@ -367,7 +367,7 @@ public class EDTargetProcessor implements Runnable {
     
     // first check if the file even exists...
     try {
-      modFile = new File(cacheDir + "ED" + modName + "Target.class");
+      modFile = new File(cacheDir + "/" + modName + "Target.class");
     }
     catch (NullPointerException e) {
       System.out.println("EDTargetProcessor: Invalid path name: " + cacheDir + modName);

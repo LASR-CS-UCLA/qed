@@ -285,14 +285,14 @@ public class EDExaminer implements Runnable {
     File modFile;
     try {
       if (target) {
-	modFile = new File(modDir + platform + "/ED" + modName + "Target.class");
+	modFile = new File(modDir + platform + "/" + modName + "Target.class");
       } else {
-	modFile = new File(modDir + platform + "/ED" + modName + "Examiner.class");
+	modFile = new File(modDir + platform + "/" + modName + "Examiner.class");
       }
     }
     catch (NullPointerException e) {
       e.printStackTrace();
-      System.out.println("EDExaminer: Invalid path name: " + modDir + platform + "/ED" + modName);
+      System.out.println("EDExaminer: Invalid path name: " + modDir + platform + "/" + modName);
       throw new FileNotFoundException("EDTargetProcessor: Somethings wrong. Class was in the cache, but has disappeared");
     }
     
@@ -314,7 +314,7 @@ public class EDExaminer implements Runnable {
   private Object loadModule(String modName, byte[] modBytes) throws Exception {
     // instnatiate the module
     ModuleLoader ml = new ModuleLoader(modBytes);
-    return ml.loadModule("ED" + modName + "Examiner");
+    return ml.loadModule(modName + "Examiner");
   }
 
   

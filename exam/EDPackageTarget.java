@@ -33,12 +33,14 @@ public class EDPackageTarget extends EDModule {
   BufferedReader br;
   OutputStream os;
   InputStream is;
+  DataInputStream dis;
 
   public String start(InputStream _is, OutputStream _os, String args) {
 
     is = _is;
     os = _os;
-    br = new BufferedReader(new InputStreamReader(is));
+    br = new BufferedReader(new InputStreamReader(_is));
+    dis = new DataInputStream(_is);
 
     // get the ExamineLocation and process...
     StringTokenizer st = new StringTokenizer(args," ");
@@ -127,7 +129,6 @@ public class EDPackageTarget extends EDModule {
 
     int size = Integer.valueOf(st.nextToken()).intValue();
     byte[] dataBytes = new byte[size];
-    DataInputStream dis = new DataInputStream(is);
     dis.readFully(dataBytes);
     
     writeOut(modID + " " + gotAllOK + "\n");
