@@ -123,6 +123,8 @@ public class Sphere extends HashMap implements Runnable {
 
     }
 
+    
+    public String toString() { return localnet.writeOut(); }
 
     public static void main(String args[]) { //boot strap a sphere
 
@@ -204,16 +206,19 @@ class SphereCommMgr extends Thread {
     }
     
     public void run() {
+	ObjectInputStream ois = null;
+	ObjectOutputStream oos = null;
 	try {
-	    ObjectInputStream ois = new ObjectInputStream(sock.getInputStream());
-	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
-	    event = (SphereEvent) ois.readObject();
-	    event.handler(localSphere);
-	}
+	ois = new ObjectInputStream(sock.getInputStream());
+	oos = new ObjectOutputStream(sock.getOutputStream());
+	} catch (IOException ioe) {ioe.printStackTrace();}
+	try {
+	    try {
+		event = (SphereEvent) ois.readObject();
+	    } catch (ClassNotFoundException cnfe) {cnfe.printStackTrace();}
+	}	catch (IOException ioe) {ioe.printStackTrace();}
 	
-	catch (Exception e) {
-	    System.out.println("SphereCommMgr: I/O Exception");
-	}
+	event.handler(localSphere);
     }
     
 }
