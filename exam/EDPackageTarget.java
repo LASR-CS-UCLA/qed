@@ -168,7 +168,6 @@ public class EDPackageTarget extends EDModule {
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     String pName;
     while ((pName = in.readLine()) != null) {
-      System.out.println("PT: doing compare for: " + pName);
       if (!pName.startsWith("package ")) {
 	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
 	  returnResult += pName + " ";
@@ -234,12 +233,16 @@ public class EDPackageTarget extends EDModule {
    * @param packages is the list of packages to lookup
    */
   private void sendPackageInfo(String packages) throws Exception {
-    String returnResult;
     Runtime rt = Runtime.getRuntime();
     Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     writeOut(modID + " " + gotNamesOK + "\n");
-    writeOut(in.readLine() + "\n");
+    String returnResult = in.readLine();
+    while (!returnResult.substring(returnResult.length()-1).equals("|")) {
+      returnResult += "|" + in.readLine();
+    }
+    System.out.println("sending: " + returnResult);
+    writeOut(returnResult + "\n");
     in.close();
   }
 

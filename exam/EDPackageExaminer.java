@@ -82,8 +82,6 @@ public class EDPackageExaminer extends EDModule {
       fs.read(fileBytes);
       fs.close();
 
-      System.out.println("Going to send:\n" + new String(fileBytes));
-      
       // send the info
       sendAllInfo(fileBytes);
 
@@ -152,6 +150,7 @@ public class EDPackageExaminer extends EDModule {
     try {
       // do everything
       String outdatedPackages = doCompare(sendPackageNames(getPackageInfo(f)));
+      
 
       if (outdatedPackages.equals("")) {
 	writeOut(modID + " " + targetUptoDate + "\n");
@@ -213,7 +212,8 @@ public class EDPackageExaminer extends EDModule {
    * @return String the packages which are outdated on the Target
    */
   private String doCompare(String tpi) {
-
+    System.out.println("Got following from target: " + tpi);
+    
     StringTokenizer st = new StringTokenizer(tpi, "| \n");
     String outdatedPackages = "";
     String pName;
@@ -221,7 +221,7 @@ public class EDPackageExaminer extends EDModule {
       pName = st.nextToken();
       if (pName.startsWith("package")) {
 	// if the package didn't exist on the target, we need to skip
-	// past the 'package %{NAME} is not on localhost'
+	// past the 'package %{NAME} is not installed'
 	st.nextToken(); st.nextToken(); st.nextToken(); st.nextToken();
       }
       else {
