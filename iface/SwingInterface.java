@@ -86,7 +86,7 @@ public class SwingInterface extends Interface {
 				try{
 				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice1"),essid,mode,channel,1,3,sphereMgr);
 				ndhcp.start();
-				} catch (Exception ex) {}
+				} catch (Exception ex) {ex.printStackTrace();}
 			  }
 		  }
 	      }

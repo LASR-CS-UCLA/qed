@@ -33,7 +33,7 @@ public class NetworkDHCPProbe extends Thread
 	private native String getHwAddr(String iface);
 
 	public NetworkDHCPProbe(String iface, String essid[], String mode[], int channel[], int numNets, int tr, SphereManager sm)
-	throws Exception
+throws Exception
 	{
 		Iface = iface;
 		Hwaddr = getHwAddr(iface);
@@ -79,6 +79,7 @@ public class NetworkDHCPProbe extends Thread
     		} catch (Exception e) {}
 		}
 		wconf.setMonitor(true);
+
 		(rt.exec("/sbin/iptables -t nat -F")).waitFor();
 		} catch (Exception e) {}
 	}
