@@ -61,10 +61,15 @@ public class SwingInterface extends Interface {
       this(System.in, System.out);
       sphereList = new JList(sphereMgr.getLocalSpheres());
       sphereList.addMouseListener(new MouseAdapter() {
+	      public void mousePressed(MouseEvent e) {
+
+		  sphereList.setSelectedIndex(sphereList.locationToIndex(e.getPoint()));
+	      }
      public void mouseClicked(MouseEvent e) {
          if (e.getClickCount() == 2) {
              int index = sphereList.locationToIndex(e.getPoint());
-             System.out.println("Double clicked on Item " + index);
+	     
+	     
 	 }
      }
 	  });
