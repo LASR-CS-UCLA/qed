@@ -23,7 +23,6 @@ public class SphereHandle implements Serializable{
 	    sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
 	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
 	    oos.writeObject(new SphereJoinEvent(s.getHandle()));
-	    oos.close();
 
 
 
@@ -53,6 +52,6 @@ public class SphereHandle implements Serializable{
     }
 
     public String toString() {
-	return net.writeOut();
+	return net.toString();
     }
 }
