@@ -10,7 +10,7 @@ public class HeartBeatServer {
 
     static final int broadcastPort = 5555;
     //    static final String broadcastIP = "131.179.192.255";
-    static final String broadcastIP = "127.0.0.1";
+    static final String broadcastIP = "131.179.188.255";
 
     static final int queryPort = 4444;
     static final int queryBufferSize = 2048;

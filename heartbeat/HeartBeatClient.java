@@ -32,8 +32,11 @@ public class HeartBeatClient {
 	InetAddress[] revoked;
 	InetAddress[] added;
 
+	Runtime rt = Runtime.getRuntime(); //runtime object to call iptables
+
 	int seqNum;
-	
+	int exitVal = 0; //exit value from iptables process
+
 	notary.loadPublicKey("rsa");
 
 	try {
@@ -61,22 +64,37 @@ public class HeartBeatClient {
 	    message = new HeartBeatMessage(payload);
 	    
 	    if(notary.verify(message)) {
-		System.out.println(message.toString());
-		
-		if(message.getPacketRevoked() > 0) {
-		    revoked = message.getRevokedAddresses();
-		    for(int i = 0; i < revoked.length; ++i) {
-			//System.out.println("Revoking: " + 
-			//revoked[i].getHostAddress());
+		//System.out.println(message.toString());
+		try {
+		    if(message.getPacketRevoked() > 0) {
+			revoked = message.getRevokedAddresses();
+			for(int i = 0; i < revoked.length; ++i) {
+			    System.out.println("Revoking: " + 
+					       revoked[i].getHostAddress());
+			    exitVal = rt.exec("/sbin/iptables -I block -s " +
+					      revoked[i].getHostAddress() + 
+					      " -j droplog").waitFor();
+			    if(exitVal != 0) {
+				System.out.println("Error returning from " + 
+						   "/sbin/iptables revoke call.");
+			    }
+			}
 		    }
-		}
-		if(message.getPacketAdded() > 0) {
-		    added = message.getAddedAddresses();
-		    for(int i = 0; i < added.length; ++i) {
-			//System.out.println("Announced: " +
-			//added[i].getHostAddress());
+		    if(message.getPacketAdded() > 0) {
+			added = message.getAddedAddresses();
+			for(int i = 0; i < added.length; ++i) {
+			    System.out.println("Now accepting: " +
+					       added[i].getHostAddress());
+			    exitVal = rt.exec("/sbin/iptables -I block -s " +
+					      added[i].getHostAddress() + 
+					      " -j ACCEPT").waitFor();
+			}
+			if(exitVal != 0) {
+			    System.out.println("Error returning from " + 
+					       "/sbin/iptables accept call.");
+			}
 		    }
-		}
+		} catch (Exception e) { e.printStackTrace(); }
 		
 	    }
 	    else{
