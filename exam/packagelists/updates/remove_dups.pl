@@ -33,17 +33,20 @@ for (my $i = 0; $i < @rpms; $i++) {
   $temp =~ /(.+?)\-[0-9]+\..*/;
   if (_remove($1)) {
     print "deleting $rpms[$i]\n";
-    unlink "$pathname/$rpms[$i]";
+    system "mv $pathname/$rpms[$i] $pathname/$rpms[$i]/moved/";
+#    unlink "$pathname/$rpms[$i]";
   }
   elsif ($nameHash{$1}) {
     if (-M "$pathname/$rpms[$i]" gt -M "$pathname/$nameHash{$1}") {
       print "deleting $nameHash{$1}\n";
-      unlink "$pathname/$nameHash{$1}";
+      system "mv $pathname/$nameHash{$1} $pathname/$nameHash{$1}/moved/";
+#      unlink "$pathname/$nameHash{$1}";
       print "keeping $rpms[$i]\n";
     }
     else {
       print "deleting $rpms[$i]\n";
-      unlink "$pathname/$rpms[$i]";
+      system "mv $pathname/$rpms[$i] $pathname/$rpms[$i]/moved/";
+#      unlink "$pathname/$rpms[$i]";
       print "keeping $nameHash{$1}\n";
     }
   }
