@@ -48,6 +48,11 @@ mysql-server|1051723941|mysql-server-3.23.56-1.9.i386.rpm
 nfs-utils|1056158595|nfs-utils-1.0.1-3.9.i386.rpm
 nptl-devel|1049758185|nptl-devel-2.3.2-27.9.i686.rpm
 nscd|1049754952|nscd-2.3.2-27.9.i386.rpm
+openssh|1057297329|openssh-3.5p1-6.9.i386.rpm
+openssh-askpass|1057297329|openssh-askpass-3.5p1-6.9.i386.rpm
+openssh-askpass-gnome|1057297329|openssh-askpass-gnome-3.5p1-6.9.i386.rpm
+openssh-clients|1057297329|openssh-clients-3.5p1-6.9.i386.rpm
+openssh-server|1057297329|openssh-server-3.5p1-6.9.i386.rpm
 openssl|1048104792|openssl-0.9.7a-5.i686.rpm
 openssl-devel|1048105070|openssl-devel-0.9.7a-5.i386.rpm
 openssl-perl|1048105070|openssl-perl-0.9.7a-5.i386.rpm

@@ -280,11 +280,11 @@ openldap-clients|1039812021|openldap-clients-2.0.27-2.7.3.i386.rpm
 openldap-devel|1039812021|openldap-devel-2.0.27-2.7.3.i386.rpm
 openldap-servers|1039812021|openldap-servers-2.0.27-2.7.3.i386.rpm
 openldap12|1043732597|openldap12-1.2.13-8.i386.rpm
-openssh|1025121382|openssh-3.1p1-6.i386.rpm
-openssh-askpass|1025121382|openssh-askpass-3.1p1-6.i386.rpm
-openssh-askpass-gnome|1025121382|openssh-askpass-gnome-3.1p1-6.i386.rpm
-openssh-clients|1025121382|openssh-clients-3.1p1-6.i386.rpm
-openssh-server|1025121382|openssh-server-3.1p1-6.i386.rpm
+openssh|1057297277|openssh-3.1p1-8.i386.rpm
+openssh-askpass|1057297277|openssh-askpass-3.1p1-8.i386.rpm
+openssh-askpass-gnome|1057297277|openssh-askpass-gnome-3.1p1-8.i386.rpm
+openssh-clients|1057297277|openssh-clients-3.1p1-8.i386.rpm
+openssh-server|1057297277|openssh-server-3.1p1-8.i386.rpm
 openssl|1048106258|openssl-0.9.6b-32.7.i686.rpm
 openssl-devel|1048106285|openssl-devel-0.9.6b-32.7.i386.rpm
 openssl-perl|1048106285|openssl-perl-0.9.6b-32.7.i386.rpm
@@ -354,6 +354,7 @@ sendmail-devel|1048675657|sendmail-devel-8.11.6-25.73.i386.rpm
 sendmail-doc|1048675657|sendmail-doc-8.11.6-25.73.i386.rpm
 shadow-utils|1045095758|shadow-utils-20000902-9.7.i386.rpm
 squid|1025225126|squid-2.4.STABLE6-6.7.3.i386.rpm
+stunnel|1057873381|stunnel-3.22-5.7.3.i386.rpm
 tar|1031656258|tar-1.13.25-4.7.1.i386.rpm
 tcpdump|1052833519|tcpdump-3.6.3-17.7.3.3.i386.rpm
 tetex|1031329943|tetex-1.0.7-47.1.i386.rpm
