@@ -32,12 +32,20 @@ public class EDClientProcessor implements Runnable {
     private String platform;
     private InputStream is;
     private OutputStream os;
+    private BufferedReader bin;
+	private	DataInputStream din;
+    private DataOutputStream dout;
 
 
     public EDClientProcessor(Socket s, String sPlatform) throws Exception{
 	socket = s;
+	
 	is = socket.getInputStream();
 	os = socket.getOutputStream();
+	bin = new BufferedReader(new InputStreamReader(is));
+	din = new DataInputStream(is);
+	dout = new DataOutputStream(os);
+
 	platform = sPlatform;
     }
 
@@ -71,73 +79,116 @@ public class EDClientProcessor implements Runnable {
 	/*
 	 * 0 & 0.5 get initialization and send platform name
 	 */
-	byte[] oneByte = new byte[1];
-	is.read(oneByte);
-
-	if (oneByte[0] != 0x01) {
-	    throw new Exception("EDClientProcessor: netcomm error... expectin 0x01");
-	}
-
-	byte[] twoByte = new byte[2];
-	twoByte[0] = 0x02;
-	if (platform.length() < 255) {
-	    twoByte[1] = (byte) platform.length();
-	    os.write(twoByte);
-	    os.write(platform.getBytes());
-	} else {
-	    twoByte[1] = (byte) 0xFF;
-	    os.write(twoByte);
-	    os.write((platform.substring(0,254)).getBytes());
+	
+	String line, command;
+	StringTokenizer strTok;
+	
+	line = bin.readLine();
+	
+	if (!line.equals("SCAN")) {
+	    throw new Exception("EDClientProcessor: netcomm error... expectin SEND");
 	}
 	
-
-
+	System.out.println("Received scan");
+	dout.writeBytes("100 " + platform + "\n");
+	
 	/*
 	 * 1 & 2 & 3: get module name and check if we accpet it
 	 */
-	is.read(oneByte);
-	if (oneByte[0] != 0x04) {
-		System.out.println(oneByte[0]);
-	    throw new Exception("EDClientProcessor: netcomm error... expectin 0x04");
+	 
+	line = bin.readLine();
+	
+	while (line != null) {
+		strTok = new StringTokenizer(line, " ");
+		if (!strTok.hasMoreTokens()) {
+			line = bin.readLine();
+			continue;
+		}
+		
+		command = strTok.nextToken();
+		
+		if (command.equals("VRFY")) {
+			System.out.println("Received verify");
+			if (strTok.countTokens() != 2) {
+				dout.writeBytes("900 Incorrect Parameters\n");
+				line = bin.readLine();
+				continue;
+			}
+			String modName = strTok.nextToken();
+			String modHash = strTok.nextToken();
+
+/*
+// check if exists, and load
+if (moduleExists(cName,cHash)) {
+oneByte[0] = 0x06;
+os.write(oneByte);
+m = (EDModule) loadRemoteModule(cName);
+} else {
+oneByte[0] = 0x07;
+os.write(oneByte);
+m = (EDModule) loadLocalModule(cName);
+}
+
+// for now just print the message
+System.out.println(m.getInfo());
+*/
+			if (moduleExists(modName, modHash)) {
+				dout.writeBytes("201 Module Found\n");
+			}
+			else {
+				dout.writeBytes("200 Module Not Found\n");
+			}
+		}
+		else if (command.equals("SEND")) {
+			System.out.println("Received send");
+			if (strTok.countTokens() != 2) {
+				dout.writeBytes("901 Incorrect Parameters\n");
+				line = bin.readLine();
+				continue;
+			}
+			
+			String modName = strTok.nextToken();
+			int modSize;
+			try {
+				modSize = Integer.parseInt(strTok.nextToken());
+			}
+			catch (NumberFormatException e) {
+				dout.writeBytes("902 Parse Error\n");
+				line = bin.readLine();
+				continue;
+			}
+			
+			byte modBytes[] = new byte[modSize];
+			din.readFully(modBytes);
+			
+			System.out.println("'" + new String(modBytes) + "'");
+			dout.writeBytes("300 Receive OK\n"); // Really?
+		}
+		else if (command.equals("LOAD")) {
+			if (strTok.countTokens() != 1) {
+				dout.writeBytes("901 Incorrect Parameters\n");
+				line = bin.readLine();
+				continue;
+			}
+			System.out.println("Received load");
+		
+			String modName = strTok.nextToken();
+			
+			dout.writeBytes("401 Request Denied\n");
+		}
+		else if (command.equals("QUIT")) {
+			System.out.println("Received quit");
+			break;
+		}
+		else {
+			System.out.println("Invalid command: " + command);
+			dout.writeBytes("900 Invalid Command\n");
+		}
+		
+		line = bin.readLine();
 	}
 	
-	while (oneByte[0] == 0x04) {
-	    // get size
-	    is.read(oneByte);
-	    int size = (int) oneByte[0];
-
-	    // get module name
-	    byte[] modn = new byte[size];
-	    is.read(modn);
-	    String cName = new String(modn);
-	    String cHash = new String("");
-	    
-	    System.out.println("mod name: " + cName);
-	    
-	    // check if exists, and load
-	    if (moduleExists(cName,cHash)) {
-		oneByte[0] = 0x06;
-		os.write(oneByte);
-		m = (EDModule) loadRemoteModule(cName);
-	    } else {
-		oneByte[0] = 0x07;
-		os.write(oneByte);
-		m = (EDModule) loadLocalModule(cName);
-	    }
-
-	    
-	    
-	    /*
-	     * 4: Ask the module what it does
-	     */
-	    // for now just print the message
-	    System.out.println(m.getInfo());
-	    
-
-	    
-	    /*
-	     * 5 & 6: Decide whether to accept or not, and then run it
-	     */
+/*
 	    boolean acceptModule = true; 	// just accept it for now
 	    String moduleSucess;
 	    if (!acceptModule) {
@@ -156,7 +207,6 @@ public class EDClientProcessor implements Runnable {
 
 	    /*
 	     * 7 & 8
-	     */
 	    is.read(oneByte);
 	    if (oneByte[0] != 0x04 || oneByte[0] != 0x0C) {
 		throw new Exception("EDClientProcessor: netcomm error... expectin 0x0C or 0x04");
@@ -164,8 +214,9 @@ public class EDClientProcessor implements Runnable {
 	    System.out.println("EDClientPRocessor: module return code: " + moduleSucess);
 
 	}
+*/
 
-
+	socket.close();
     }
 
 

@@ -18,6 +18,9 @@ public class EDServer implements Runnable {
     private Socket sock;
     private InputStream is;
     private OutputStream os;
+    private BufferedReader bin;
+	private	DataInputStream din;
+    private DataOutputStream dout;
     private ConfPlatformList cpl;
 
 	public EDServer(InetAddress tip) throws Exception {
@@ -25,6 +28,9 @@ public class EDServer implements Runnable {
 		sock = new Socket(targetIP, EDCLIENTPORT);
 		is = sock.getInputStream();
 		os = sock.getOutputStream();
+		bin = new BufferedReader(new InputStreamReader(is));
+		din = new DataInputStream(is);
+		dout = new DataOutputStream(os);
 		loadConfig();
 	}
 
@@ -33,44 +39,65 @@ public class EDServer implements Runnable {
 
     public void run() {
 		try {
-			loadConfig();
+			dout.writeBytes("SCAN\n");
 			
-			byte oneByte[] = new byte[1];
-			byte twoByte[] = new byte[2];
-			oneByte[0] = 0x01;
-			os.write(oneByte);
-			is.read(twoByte);
-			if (twoByte[0] != 0x02) {
-				throw new Exception("comm error, expected code 0x02");
+			String line, code;
+			
+			line = bin.readLine();
+			
+			if ((line == null) || !line.startsWith("100")) {
+				throw new Exception("Expected code 100");
 			}
-			byte tempBuf[] = new byte[twoByte[1]];
-			is.read(tempBuf);
-			String platform = new String(tempBuf);
+			
+			if (line.length() < 5) {
+				throw new Exception("Expected platform in code 100");
+			}
+			
+			String platform = line.substring(4);
+			System.out.println("Platform read " + platform);
 			
 			ConfPlatformEntry cpe = cpl.findEntry(platform);
 			if (cpe == null) {
-				throw new Exception("Platform not found");
+				throw new Exception("Platform not found in config");
 			}
 			
 			ListIterator li = cpe.modules.listIterator(0);
 			while (li.hasNext()) {
 				ConfModuleEntry cme = (ConfModuleEntry)li.next();
-				twoByte[0] = 0x04;
-				if (cme.module.length() < 255) {
-					twoByte[1] = (byte) cme.module.length();
-					os.write(twoByte);
-					os.write(cme.module.getBytes());
-				}
-				else {
-					twoByte[1] = (byte) 0xFF;
-					os.write(twoByte);
-					os.write((cme.module.substring(0,254)).getBytes());
-				}
-				byte modBytes[] = loadModule("modules/" + platform + "/ED" + cme.module + "Target.class");
-				System.out.println(modBytes.length);
 				cme.print();
+				
+				System.out.print("VRFY " + cme.module + " 9999\n");
+				dout.writeBytes("VRFY " + cme.module + " 9999\n"); // replace 9999 with module hash (size?)
+				
+				byte modBytes[] = loadModule("modules/" + platform + "/ED" + cme.module + "Target.class"); // prefetch from disk
+				
+				line = bin.readLine();
+				if (line.startsWith("200")) {
+					// send module
+					System.out.print("SEND " + cme.module + " " + modBytes.length + "\n");
+					dout.writeBytes("SEND " + cme.module + " " + modBytes.length + "\n");
+					dout.write(modBytes, 0, modBytes.length); // does not work... buffered stream probably cause
+					
+					dout.writeBytes("\n");
+					
+					line = bin.readLine();
+					System.out.println(line);
+				}
+				else if (!line.startsWith("201")) {
+					throw new Exception ("Invalid return 2xx");
+				}
+				// load module
+				dout.writeBytes("LOAD " + cme.module + "\n");
+				
+				// next load module on server
+				// then execute module
+				// then find return code... if failed, load fail module
+				// else continue to next
+				
+				System.out.println(modBytes.length);
 			}
 			
+			dout.writeBytes("QUIT\n");
 			// sock.close();
 		}
 		catch (Exception e) {

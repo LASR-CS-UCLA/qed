@@ -1,0 +1,35 @@
+Examiner -> Target (Prepare to be scaned!)
+SCAN
+
+Target -> Examiner (Here is my platform)
+100 platform_string
+
+Examiner -> Target (Do you have this module?)
+VRFY module_name module_hash
+
+Target -> Examiner (Module response)
+200 (don't have module)
+201 (have module)
+
+IF NEED TO SEND MODULE
+Examiner -> Target
+SEND module_name module_size
+*payload*
+
+Target -> Examiner
+300 (receive ok)
+301 (receive failed)
+
+Examiner -> Target
+LOAD module_name
+
+400 (will load)
+401 (will not load)
+
+Examiner -> Target
+QUIT
+
+if necessary,
+900 Invalid command
+901 Incorrect parameters
+902 Could not parse
