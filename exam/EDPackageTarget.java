@@ -226,6 +226,7 @@ public class EDPackageTarget extends EDModule {
     // now listen for the list of packages
     try {
       String result = br.readLine();
+      System.out.println(" list of packages: " + result);
       if (result.equals(modID + " " + targetUptoDate)) {
 	return mContinue + " local target is uptodate";
       }
@@ -245,7 +246,7 @@ public class EDPackageTarget extends EDModule {
   private void sendPackageInfo(String packages) throws Exception {
     String returnResult;
     Runtime rt = Runtime.getRuntime();
-    Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME} %{BUILDTIME} ");
+    Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     writeOut(modID + " " + gotNamesOK + "\n");
     writeOut(in.readLine() + "\n");

@@ -35,6 +35,7 @@ public class EDPackageExaminer extends EDModule {
   BufferedReader br;
   OutputStream os;
   InputStream is;
+  HashMap examHM;
 
   public String start(InputStream _is, OutputStream _os, String args) {
 
@@ -167,52 +168,19 @@ public class EDPackageExaminer extends EDModule {
       return mError + " Error reading file of packagesnames in PackageExaminer";
     }
 
-    // figure out what to send
-    StringTokenizer st1 = new StringTokenizer(packageInfo, "| \n");
-    HashMap examHM = new HashMap();
-    String sendPackage = "";
-    // first get all the names and stuff into a data structure
-    while (st1.hasMoreTokens()) {
-      String name = st1.nextToken();
-      sendPackage += name + " ";
-      examHM.put(name, new Integer(st1.nextToken()));
-    }
-
-    System.out.println("Sending: " + sendPackage);
-
-    // send and wait for the correct information
+    // figure out what to send and send and wait for the correct
+    // information
     String targetPackageInfo;
     try {
-      writeOut(modID + " " + sendingNames + "\n");
-      writeOut(sendPackage + "\n");
-      String response = br.readLine();
-      if (!response.startsWith(modID + " " + gotNamesOK)) {
-	return mError + " Error sending package names to target";
-      }
-      targetPackageInfo = br.readLine();
+      targetPackageInfo = sendPackageNames(packageInfo);
     } catch (Exception e) {
       e.printStackTrace();
       return mError + " error sending or receiving package info with Target";
     }
 
     // now do the compare
-    StringTokenizer st3 = new StringTokenizer(targetPackageInfo, "| \n");
-    String outdatedPackages = "";
-    String pName;
-    while (st3.hasMoreTokens()) {
-      pName = st3.nextToken();
-      if (pName.startsWith("package")) {
-	st3.nextToken(); st3.nextToken(); st3.nextToken(); st3.nextToken();
-      }
-      else {
-	if ((new Integer(st3.nextToken())).compareTo(examHM.get(pName)) < 0) {
-	  outdatedPackages += pName;
-	}
-      }
-    }
+    String outdatedPackages = doCompare(targetPackageInfo);
 
-    System.out.println("Target has these outdated pacakges " + outdatedPackages);
-    
     // now send target the packates that were out of date
     try {
       if (outdatedPackages.equals("")) {
@@ -222,7 +190,7 @@ public class EDPackageExaminer extends EDModule {
       else {
 	writeOut(modID + " " + targetOutofDate + "\n");
 	writeOut(outdatedPackages + "\n");
-	return mExecute + " Null " + outdatedPackages;
+	return mExecute + " Null " + outdatedPackages + "\n";
       }
 
     } catch (Exception e) {
@@ -230,11 +198,59 @@ public class EDPackageExaminer extends EDModule {
       return mError + " Error sending package update info to Target " + outdatedPackages; 
     }
 
-    // send/recv response and  take action
-    //    return mContinue;
 
   }
 
+
+
+  private String sendPackageNames(String packageInfo) throws Exception {
+
+    StringTokenizer st = new StringTokenizer(packageInfo, "| \n");
+    examHM = new HashMap();
+    String sendPackage = "";
+
+    // first get all the names and stuff into a data structure
+    while (st.hasMoreTokens()) {
+      String name = st.nextToken();
+      sendPackage += name + " ";
+      examHM.put(name, new Integer(st.nextToken()));
+    }
+    System.out.println("Sending: " + sendPackage);
+
+    // now send the names and wait for response
+    writeOut(modID + " " + sendingNames + "\n");
+    writeOut(sendPackage + "\n");
+    String response = br.readLine();
+    if (!response.startsWith(modID + " " + gotNamesOK)) {
+      return mError + " Error sending package names to target";
+    }
+    return br.readLine();
+    
+  }
+
+
+  private String doCompare(String tpi) {
+
+    // now do the compare
+    StringTokenizer st = new StringTokenizer(tpi, "| \n");
+    String outdatedPackages = "";
+    String pName;
+    while (st.hasMoreTokens()) {
+      pName = st.nextToken();
+      if (pName.startsWith("package")) {
+	st.nextToken(); st.nextToken(); st.nextToken(); st.nextToken();
+      }
+      else {
+	if ((new Integer(st.nextToken())).compareTo(examHM.get(pName)) < 0) {
+	  outdatedPackages += pName;
+	}
+      }
+    }
+
+    System.out.println("Target has these outdated pacakges " + outdatedPackages);
+    return outdatedPackages;
+
+  }
 
   
   /**
@@ -253,24 +269,6 @@ public class EDPackageExaminer extends EDModule {
 
   public String getInfo() {
     return "This is the PackageExaminer Module";
-
-  }
-
-
-  private void sendPackageNames() throws Exception {
-    //    StringTokenizer st = new StringTokenizer(packageInfo, "| \n");
-    //    String sendMe = "";
-
-    //    while (st.hasMoreTokens()) {
-      
-    //      st.nextToken();
-    //    }
-
-
-
-  }
-
-  private void getPackageDates() throws Exception {
 
   }
 
