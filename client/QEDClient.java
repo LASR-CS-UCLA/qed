@@ -24,7 +24,11 @@ public class QEDClient implements EventListener {
 
     private Interface clientinterface;
     
-    public static DiscoveryClient dc;
+    public static DiscoveryClient dc; 
+    public static QEDClient qc;
+    public static String startTime;
+    public static String dhcpTime;
+    public static String ipsecTime;
     
    /**
    * This _MUST_ be implemented by whatever wants to receive the
@@ -54,6 +58,7 @@ public class QEDClient implements EventListener {
   public static void main(String argv[]) throws Exception
   {
     QEDClient qedc = new QEDClient();
+    QEDClient.qc = qedc;
     qedc.go(argv);
     
   }
