@@ -3,6 +3,7 @@ package qed.discovery;
 
 import java.util.Vector;
 import java.util.Hashtable;
+import java.util.Set;
 import java.util.Date;
 import java.util.EventObject;
 import net.sourceforge.jpcap.net.*;
@@ -25,16 +26,20 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
 
   private final String device;
   private Vector listeners;
-  private Vector connectedNetwork;
+  private Vector connectedNetworks;
   private Hashtable spheres;
-  private long sphere_timeout = 10000;
+	private Set justSpheres;
+  private long sphereTimeout = 600000; // 10 mins
+	private long sphereRenotification = 10000; // 10 seconds
 
+	private DiscoveryMessage disMsg = new DiscoveryMessage();
 
   public DiscoveryClient(String _d) {
     super(new Object());
     device = _d;
     spheres = new Hashtable();
-    connectedNetwork = new Vector();
+		justSpheres = spheres.keySet();
+    connectedNetworks = new Vector();
     listeners = new Vector();
   }
 
@@ -52,7 +57,6 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
 
       pc.setFilter(FILTER, true);
 
-      //      pc.addPacketListener(new PacketHandler());
       pc.addPacketListener(this);
 
       pc.capture(PACKET_COUNT);
@@ -87,7 +91,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     byte[] data = new byte[udpP.getUDPData().length -20];
     System.arraycopy( udpP.getUDPData(), 20, data, 0, data.length);
     //System.out.println("");
-    //    System.out.println("Packet: " + udpP.toColoredString(true));
+    //System.out.println("Packet: " + udpP.toColoredString(true));
     //System.out.println("Data: " + new String(data) + ".");
 
     String sphere = new String(data);
@@ -97,33 +101,72 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
 
 
     if (spheres.get(sphere) == null) {
-      System.out.println("New network (" + sphere + ") detected, notifying client...");
+      System.out.println("\nNew network (" + sphere + ") detected, notifying client...");
       spheres.put(sphere,l);
-      //      connectedNetwork.add(sphere);
+			disMsg.set(new Vector(justSpheres));
+			notifyListeners();
+			connectedNetworks = disMsg.get();
     }
-    else if ( !connectedNetwork.contains(sphere) &&
-	      (t - ((Long) spheres.get(sphere)).longValue() >= sphere_timeout))  {
-      System.out.println("Seen the same network... > than 10 seconds... notifying listerns");
+    else if ( !connectedNetworks.contains(sphere) &&
+	      (t - ((Long) spheres.get(sphere)).longValue() >= sphereRenotification))  {
+      System.out.println("\nSeen the same network... > than " + sphereRenotification + " mili-seconds... notifying listerns");
       spheres.put(sphere,l);
+			disMsg.set(new Vector(justSpheres));
+			notifyListeners();
+			connectedNetworks = disMsg.get();
     }
 
-    // clean out the spheres vector...
 
-    System.out.print(".");
+		// clean up spheres list
+		// NEED TO OPTIMIZE THE BELOW!!!  TOO MUCH OVERHEAD!!!
+		try {
+			Vector removeMe = new Vector();
+			Object [] sa = justSpheres.toArray();
+			for (int i = 0; i < sa.length; i++) {
+				if (t-((Long) spheres.get((String) sa[i])).longValue() > sphereTimeout &&
+						!connectedNetworks.contains((String) sa[i])) {
+					removeMe.add(sa[i]);
+				}
+			}
+			for (int i = 0; i < removeMe.size(); i++) {
+				spheres.remove(removeMe.elementAt(i));
+			}
+		}
+		catch (Exception e) {
+			e.printStackTrace();
+		}
+
+
+
+		 System.out.print(".");
     
   }
 
 
+
   /**
    * Get the sphere timeout
-   * @returns time between renotifications
+   * @return time until sphere is removed from list
    */
-  public long getSphereTimeout() { return sphere_timeout; }
+  public long getSphereTimeout() { return sphereTimeout; }
   /**
-   * Set hte sphere timeout
+   * Set the sphere timeout
+   * @param t time until sphere is removed from list
+   */
+  public void setSphereTimeout(long t) { sphereTimeout = t;}
+	
+  /**
+   * Get the sphere renotification
+   * @return time between renotifications
+   */
+  public long getSphereRenotification() { return sphereRenotification; }
+  /**
+   * Set the sphere renotification
    * @param t is the time between renotifications
    */
-  public void setSphereTimeout(long t) { sphere_timeout = t;}
+  public void setSphereRenotification(long t) { sphereRenotification = t;}
+	
+
 
 
   /**
@@ -153,32 +196,35 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
    *
    * @param el is the listner to register
    */
-  public void addDiscoveryListener(QEDClient q) { listeners.add(q); }
+  //public void addDiscoveryListener(QEDClient q) { listeners.add(q); }
+	public void addDiscoveryListener(Object q) { listeners.add(q); }
 
   /**
    * Unregister a listener.
    *
    * @param el is the listener to unregister
    */
-  public void removeDiscoveryListener(QEDClient q) { listeners.remove(q); }
+	//  public void removeDiscoveryListener(QEDClient q) { listeners.remove(q); }
+  public void removeDiscoveryListener(Object q) { listeners.remove(q); }
 
   /**
    * Call this once we see a new network
    *
    * @param s network name to pass to the QEDClient
    */
-  public void notifyListeners(String s) {
+  public void notifyListeners() {
     for (int i = 0; i < listeners.size(); i++) {
-      QEDClient q = (QEDClient) listeners.elementAt(i);
-      //q.handleDiscoveryEvent(s);
-      System.out.println("Sending Discovery Event: Found network " + s);
+			DiscoveryTest q = (DiscoveryTest) listeners.elementAt(i);
+			//QEDClient q = (QEDClient) listeners.elementAt(i);
+			q.handleDiscoveryEvent(disMsg);
+			System.out.println("Sending DiscvoeryMessage");
     }
   }
 
   /**
    * EventObject's getSource implementation returns self as source
    *
-   * @returns this source
+   * @return this source
    */
   public Object getSource() { return this; }
 

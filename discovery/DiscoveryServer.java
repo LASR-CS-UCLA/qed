@@ -39,11 +39,11 @@ public class DiscoveryServer implements Runnable  {
       DatagramSocket ds = new DatagramSocket(SRCPORT);
       //ds.setBroadcast(true);
       while (!_die) {
-	ds.send(new DatagramPacket(panapolyBeacon.getBytes(),
-				   panapolyBeacon.length(),
-				   InetAddress.getByName(DESTHOST),
-				   SRCPORT));
-	Thread.sleep(WAITTIME);
+				ds.send(new DatagramPacket(panapolyBeacon.getBytes(),
+																	 panapolyBeacon.length(),
+																	 InetAddress.getByName(DESTHOST),
+																	 SRCPORT));
+				Thread.sleep(WAITTIME);
       }
     }
     catch (Exception e) {
