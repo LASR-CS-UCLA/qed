@@ -20,16 +20,14 @@ public class RpmUpdateExaminer extends EDModule {
   private static final String updatedOK = "UPOK";
   private static final String doneSending = "DONE";
 
-  BufferedReader br;
   OutputStream os;
-  InputStream is;
+  EDInputStream is;
   HashMap fileNameHM;
 
-  public String start(InputStream _is, OutputStream _os, String args) {
+  public String start(EDInputStream _is, OutputStream _os, String args) {
     
     is = _is;
     os = _os;
-    br = new BufferedReader(new InputStreamReader(is));
     
     StringTokenizer argsST = new StringTokenizer(args);
     
@@ -51,7 +49,7 @@ public class RpmUpdateExaminer extends EDModule {
 
     try {
       writeOut(doneSending + "\n");
-      String response = br.readLine();
+      String response = is.readLine();
       if(!response.startsWith(updatedOK)) {
 	System.out.println(mError + " " + response);
 	return mError + " " + response;

@@ -20,17 +20,13 @@ public class RpmUpdateTarget extends EDModule {
 
   private static final String tmpRpmDir = "rpms/";
 
-  BufferedReader br;
   OutputStream os;
-  InputStream is;
-  DataInputStream dis;
+  EDInputStream is;
 
-  public String start(InputStream _is, OutputStream _os,  String args) {
+  public String start(EDInputStream _is, OutputStream _os,  String args) {
     
     is = _is;
     os = _os;
-    br = new BufferedReader(new InputStreamReader(is));
-    dis = new DataInputStream(is);
     
     try {
       File tempdir = new File(tmpRpmDir);
@@ -44,7 +40,7 @@ public class RpmUpdateTarget extends EDModule {
     }
 
     try {
-      String line = br.readLine();
+      String line = is.readLine();
       while (!line.startsWith(doneSending)) {
 	StringTokenizer st = new StringTokenizer(line);
 	if(!line.startsWith(sendingFile) || st.countTokens() < 3) {
@@ -81,7 +77,10 @@ public class RpmUpdateTarget extends EDModule {
   private void getRpm(String rpmFileName, int length) throws Exception {
     FileOutputStream rpmFileOut = new FileOutputStream(new File(tmpRpmDir + rpmFileName));
     byte[] rpmBytes = new byte[length];
-    dis.readFully(rpmBytes);
+    int readBytes = 0;
+    while (readBytes < length) {
+	is.read(rpmBytes,readBytes,length-readBytes);
+    } 
     rpmFileOut.write(rpmBytes);
     rpmFileOut.close();
   }

@@ -289,7 +289,7 @@ public class EDPackageExaminer extends EDModule {
       arg = args[0];
     else
       arg = "";
-    System.out.println(te.start(System.in, System.out, arg));
+    System.out.println(te.start(new EDInputStream(System.in), System.out, arg));
   }
 
 
