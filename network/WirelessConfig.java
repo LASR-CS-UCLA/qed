@@ -54,8 +54,8 @@ public class WirelessConfig {
 	System.out.println("resetting interface.");	
              try {
 	    (rt.exec("/usr/bin/killall qedhopper")).waitFor();
-            (rt.exec("/sbin/iwpriv " + iface + " monitor 0 0")).waitFor();
- 	    (rt.exec("/sbin/iwpriv " + iface + " card_reset")).waitFor();
+    	    (rt.exec("/sbin/iwpriv " + iface + " monitor 0 0")).waitFor();
+            (rt.exec("/sbin/iwpriv " + iface + " card_reset")).waitFor();
 	} catch (Exception ioe){ioe.printStackTrace();}
 
     }
@@ -69,7 +69,8 @@ public class WirelessConfig {
      
      public void joinNetwork(Network target) {
 	try {
- 	    (rt.exec("/sbin/iwpriv " + iface + " card_reset")).waitFor();
+            (rt.exec("/sbin/iwpriv " + iface + " card_reset")).waitFor();
+            (rt.exec("/sbin/iwpriv " + iface + " monitor 0 0")).waitFor();
 	    Thread.sleep(500);
 	    (rt.exec(new String[] { "/sbin/iwconfig", 
 				    iface, 

@@ -148,8 +148,34 @@ public class BaseMD5Target extends EDModule {
 	theInfo += parseVLine((String) verI[j]) + "\n";
       }
       theInfo += "\n";
+
+      doForcedInstall(p);
     }
     return theInfo;
+  }
+
+  private void doForcedInstall(String pkg) {
+      String rpm = tempRPMDir + pkg;
+      String rpmOutput = "";
+      try {
+	  System.out.println("Replacing package " + pkg);
+	  Runtime rt = Runtime.getRuntime();
+	  
+	  Process proc = rt.exec("rpm -Uvh --force " + rpm);
+
+	  
+	  BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+	  rpmOutput += "rpm -Uvh --force " + rpm + "\n";
+	  String outputLine;
+	  while ((outputLine = in.readLine()) != null) {
+	      rpmOutput += outputLine + "\n";
+	  }
+	  
+	  writeOut(rpmOutput + "\n" + modDone + "\n");  
+      } catch (Exception e) {e.printStackTrace(); }
+      
+  
+
   }
 
   /**

@@ -33,6 +33,11 @@ public class SphereManager {
     public void delLocalSphere(Network net) {
 	localSpheres.remove(net);
     }
+    
+    public void clearLocalSpheres() {
+	localSpheres.clear();
+
+    }
 
     public boolean containsLocalSphere(Network net) {
 	return localSpheres.contains(net);

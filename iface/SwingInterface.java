@@ -153,9 +153,12 @@ public class SwingInterface extends Interface {
 		  discoveryThread = new Thread(QEDClient.dc);
 		  discoveryThread.start();
 	      }
-
 	      
-
+	      else if (s.equals("clear")) {
+		  sphereMgr.clearLocalSpheres();
+		  sphereList.setListData(sphereMgr.getLocalSpheres());
+	      }
+	      
 	 } 
 	  
       } catch(Exception e){e.printStackTrace();}		
