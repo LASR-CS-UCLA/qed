@@ -86,7 +86,6 @@ public class BaseMD5Target extends EDModule {
     String rpmOutput;
     try {
       rpmOutput = doVerify();
-      deleteTmp(); // just delete right away from now
     } catch (Exception e) {
       e.printStackTrace();
       return EDConsts.mError + " error running rpm command ";
@@ -98,7 +97,7 @@ public class BaseMD5Target extends EDModule {
     //
     cleanOutput(rpmOutput);
     System.out.println(get_vInfo());
-
+    try { deleteTmp(); } catch (Exception e) {e.printStackTrace();}
     //    System.out.println("Result of rpm command is: \n" + rpmOutput);
     
 
