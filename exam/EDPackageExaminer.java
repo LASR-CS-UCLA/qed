@@ -153,6 +153,7 @@ public class EDPackageExaminer extends EDModule {
       else {
 	writeOut(modID + "  outOfDate \n");
 	writeOut(outdatedPackages + "\n");
+	System.out.println("Out of date packages are: " + outdatePackages);
 	return mExecute + " RpmUpdate " + packageFile + " " + outdatedPackages;
       }
     } catch (Exception e) {
