@@ -15,7 +15,7 @@ public class HeartBeatServer {
     static final int queryPort = 4444;
     static final int queryBufferSize = 2048;
 
-    static final long heartBeatInterval = 1000;
+    static final long heartBeatInterval = 5000;
 
     public static void main(String[] args) {
 	InetAddress broadcastAddress = null;
@@ -37,7 +37,7 @@ public class HeartBeatServer {
 
 	factory = new HeartBeatMessageFactory();
 	messageSpec = new HeartBeatMessageSpec();
-	notary = new HeartBeatMessageNotary(loadPrivateKey("rsa"));
+	notary = new HeartBeatMessageNotary(loadPrivateKey("keys/rsa"));
 	
 	try {
 	    broadcastAddress = InetAddress.getByName(broadcastIP);
@@ -48,30 +48,33 @@ public class HeartBeatServer {
 	    System.exit(-1);
 	}
 
-	revoked = new InetAddress[4];
-	added = new InetAddress[2];
-
-	try {
-	    revoked[0] = InetAddress.getByName("0.0.0.0");
-	    revoked[1] = broadcastAddress;
-	    revoked[2] = InetAddress.getByName("134.173.42.99");
-	    revoked[3] = InetAddress.getByName("1.2.3.4");
+	revoked = new InetAddress[1];
+	//	added = new InetAddress[1];
+	added = null;
 	
-	    added[0] = broadcastAddress;
-	    added[1] = InetAddress.getByName("255.255.0.1");
+	try {
+	    revoked[0] = InetAddress.getByName("turing.cs.hmc.edu");
+	    //	    added[0] = InetAddress.getByName("turing.cs.hmc.edu");
 	}
 	catch(UnknownHostException e) {
 	    e.printStackTrace();
 	    System.exit(-1);
 	}
 
-	// What about largest packet size?
-	messageSpec = new HeartBeatMessageSpec(added, revoked);
-
 	queryListener = new HeartBeatQueryListener(queryPort, queryBufferSize);
 	queryListener.start();
 
+	// for kevin
+	InetAddress[] temp;
+
 	while(true) {
+	    // What about largest packet size?
+	    messageSpec = new HeartBeatMessageSpec(added, revoked);
+
+	    temp = added;
+	    added = revoked;
+	    revoked = temp;
+
 	    message = factory.getInstance(messageSpec);
 	    //	    System.out.println(message.toString());
 

@@ -37,7 +37,7 @@ public class HeartBeatClient {
 	int seqNum;
 	int exitVal = 0; //exit value from iptables process
 
-	notary.loadPublicKey("rsa");
+	notary.loadPublicKey("keys/rsa");
 
 	try {
 	    socket = new DatagramSocket(destinationPort);
