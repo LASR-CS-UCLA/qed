@@ -17,7 +17,6 @@ public class SphereHandle implements Serializable{
     public void queueEvent() {};  //Queue an outbound event for this sphere
     public void join (Sphere s) {  //Join this sphere
 	
-
     }
     public void leave () { }; //Leave this sphere
     public void reconnect () { };
