@@ -9,7 +9,7 @@ import java.net.*;
 
 public class SphereHandle implements Serializable{
     protected Network net;  
-     
+    protected Socket sock;
     public SphereHandle(Sphere caller) {
 	net = caller.getNetwork();
     }
@@ -20,12 +20,16 @@ public class SphereHandle implements Serializable{
     public void queueEvent() {};  //Queue an outbound event for this sphere
     public void join (Sphere s) {  //Join this sphere
 	try {
-	Socket sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
-	ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
-	oos.writeObject(new SphereJoinEvent(s.getHandle()));
-	sock.close();
+	    sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
+	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
+	    oos.writeObject(new SphereJoinEvent(s.getHandle()));
+	    oos.close();
+
+
+
 	} catch (Exception e) {e.printStackTrace();}
     }
+    
     public void leave () { }; //Leave this sphere
     public void reconnect () { };
     public void disconnect () { };
@@ -47,5 +51,8 @@ public class SphereHandle implements Serializable{
 	t.start();
 	sh.join(s);
     }
-    
+
+    public String toString() {
+	return net.writeOut();
+    }
 }
