@@ -7,14 +7,22 @@
 #include <net/ethernet.h>
 #include <netinet/ether.h>
 #include <netinet/ip.h>
+#include <netinet/in.h>
 
 #include "wificontroller.h"
+#include "socklib.h"
 
 #define BUFSIZE 1024
+#define LISTENERPORT 2011
 
 /* pcap vars */
 pcap_t *pcap_handle = NULL;
 char pcap_filter_s[] = "";
+int sockfd = 0;
+
+static char localhost[] = "127.0.0.1";
+struct sockaddr_in localaddr;
+static char buf[BUFSIZE];
 
 void printMac(unsigned char *, char *);
 
@@ -23,9 +31,12 @@ void printMac(unsigned char *, char *);
  */
 
 void *pcapStart() {
-
-
   pthread_t pcapLoopThread;
+  if(sockfd == 0) {
+    sockfd = socket_connect(localhost, LISTENERPORT, SOCK_STREAM);
+  }
+  
+  
 
 
   for ( ; ; ) {
@@ -179,6 +190,9 @@ void got_packet(unsigned char *args,
   int id = 0;
   int length = 0;
   int frameMainType, frameSubType, frameType;
+  int bytes = 0;
+
+  
   eh = (struct ether_header*) (packet+60);
   ih = (struct ip*) (packet + sizeof(struct ether_header));
   //  printf("\n");
@@ -218,7 +232,7 @@ void got_packet(unsigned char *args,
 
     bcopy(packet+38,essid,length);
     essid[length]='\0';
-    printf("Network: %s Channel: %d",essid,id);
+    //printf("Network: %s Channel: %d",essid,id);
     printMac(dest,"Mac");
     printf("\n");
     fflush(stdout);
@@ -226,7 +240,6 @@ void got_packet(unsigned char *args,
   else if(frameType == 0x20) {//802.11 data frame
     for(i=0;i<BUFSIZE-2;i++) {
       if((packet[i] == 'Q') && (packet[i+1]=='E') && (packet[i+2]=='D')) {
-	printf("Network: QED header: ");
 	i +=3; //skip QED header
 	for(j=i;j<BUFSIZE-4;j++) {
 	  if((packet[j]=='<') && (packet[j+1]=='/') && (packet[j+2]=='n') && (packet[j+3]=='e')) {foundnd = 1;}
@@ -234,7 +247,7 @@ void got_packet(unsigned char *args,
 	    networkdesc = malloc(j-i+1);
 	    strncpy(networkdesc,(packet+i),j-i);
 	    networkdesc[j-i+1] = '\0';
-	    printf("%s\n",networkdesc);
+	    bytes = sprintf(buf,"%s\n",networkdesc);
 	    break;
 
 	      }
@@ -244,6 +257,8 @@ void got_packet(unsigned char *args,
       }
     }
   }
+
+  if(bytes!=0) write(sockfd,buf,bytes);
 }
 
 void printMac(unsigned char *addr, char *name) {
