@@ -42,16 +42,17 @@ public class NmapScanExaminer extends EDModule {
 
     while(true)
     {
-  	String pres = shutPorts();
-  	writeOut("PORTS "+pres+"\n");
+  	String pres = listPorts();
+	writeOut("PORTS "+pres+" \n \n");
     	String ret = is.readLine();
+	//System.out.println(ret);
 	if(ret.equals("DONE"))
 	{
-       	   ports = "";
+       	   /*ports = "";
 	   openTCP.removeAllElements();
 	   openUDP.removeAllElements();
 	   filTCP.removeAllElements();
-	   filUDP.removeAllElements();
+	   filUDP.removeAllElements();*/
 	   boolean ch = checkScan(host);
 	   if(ch)
 	   {
@@ -145,9 +146,29 @@ public class NmapScanExaminer extends EDModule {
   throws Exception
   {
       Runtime rt = Runtime.getRuntime();
-      if(!ports.equals(""))
-      	ports = "-p " + ports + " ";
-      String command = nmapQuery + ports + host;
+      //if(!ports.equals(""))
+      //	ports = "-p " + ports + " ";
+      String por = "";
+      for(int i=0;i<openTCP.size();i++)
+      	if(i==openTCP.size()-1)
+      	  por = por + (openTCP.elementAt(i)).toString();
+      	else
+	  por = por + (openTCP.elementAt(i)).toString() + ",";
+      for(int i=0;i<filTCP.size();i++)
+      {
+        if(i==0)
+	  if(!por.equals(""))
+	  	por = por + ",";
+      	if(i==openTCP.size()-1)
+	  por = por + (filTCP.elementAt(i)).toString();
+      	else
+	  por = por + (filTCP.elementAt(i)).toString() + ",";
+      }
+      String command = "nmap -sS -p " + por + " " + host;
+      openTCP.removeAllElements();
+      openUDP.removeAllElements();
+      filTCP.removeAllElements();
+      filUDP.removeAllElements();
 
       Process proc = rt.exec(command);
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
@@ -195,7 +216,7 @@ public class NmapScanExaminer extends EDModule {
      	return false;
   }
 
-  public String shutPorts()
+  public String listPorts()
   {
       String res = "";
       for(int i=0;i<openTCP.size();i++)
@@ -204,7 +225,7 @@ public class NmapScanExaminer extends EDModule {
       	res = res + "T:"+(filTCP.elementAt(i)).toString() + " ";
       for(int i=0;i<openUDP.size();i++)
       	res = res + "U:"+(openUDP.elementAt(i)).toString() + " ";
-      for(int i=0;i<filTCP.size();i++)
+      for(int i=0;i<filUDP.size();i++)
       	res = res + "U:"+(filUDP.elementAt(i)).toString() + " ";
       return res;
    }
@@ -234,7 +255,7 @@ public class NmapScanExaminer extends EDModule {
 		String s2 = s1.trim();
 		if(s2.equals("TCP"))
 		{
-			nmapQuery = nmapQuery + "-sT ";
+			nmapQuery = nmapQuery + "-sS ";
 			s1 = (br.readLine()).trim();
 			if(!s1.equals("0"))
 				ports = ports+"T:"+s1;
@@ -244,7 +265,10 @@ public class NmapScanExaminer extends EDModule {
 			nmapQuery = nmapQuery + "-sU ";
 			s1 = (br.readLine()).trim();
 			if(!s1.equals("0"))
-				ports = ports+"U:"+s1;
+				if(ports.equals(""))
+					ports = ports+"U:"+s1;
+				else
+					ports = ports+",U:"+s1;
 		}
 		if(s2.equals("RPC"))
 		{
@@ -268,7 +292,7 @@ public class NmapScanExaminer extends EDModule {
 
 
   public String getInfo() {
-    return "This will list all the active ports on which the client is listening";
+    return "Performs portscan and instructs client to firewall off certain ports on which vulnerable or prhibited services are running";
 
   }
 

@@ -24,6 +24,7 @@ public class NmapScanTarget extends EDModule {
   public String start(EDInputStream _is, OutputStream _os, String args)
   {
 
+        System.out.flush();
     is = _is;
     os = _os;
 	
@@ -33,13 +34,12 @@ public class NmapScanTarget extends EDModule {
     {
       String scanRes = is.readLine();
       if(scanRes.startsWith("OK"))
-      	break;
+	break;
       if(scanRes.startsWith("PORTS"))
-      	shutPorts(scanRes);
+	shutPorts(scanRes);
     }
-    System.out.println("BROKEN");
    }
-   catch(Exception e){}
+   catch(Exception e){System.out.println(e);}
     
    return EDConsts.mContinue;
   }
@@ -87,7 +87,7 @@ public class NmapScanTarget extends EDModule {
 				prot = "udp";
 			String port = sto.nextToken();
 	  		Runtime rt = Runtime.getRuntime();
-		    	add = "localhost";
+		    	//add = "localhost";
 			String command = "iptables -A INPUT -p "+prot+" -d "+add+" --destination-port "+port+" -j DROP";
 			Process proc = rt.exec(command);
 	  	    	proc.waitFor();
@@ -112,7 +112,7 @@ public class NmapScanTarget extends EDModule {
 
 
   public String getInfo() {
-    return "This will list all the active ports on which the client is listening";
+    return "Firewall off certain ports on the local machine as instructed by the Security manager";
 
   }
 
