@@ -1,14 +1,17 @@
 
+package qed.discovery;
 
 import java.util.Vector;
 import net.sourceforge.jpcap.net.*;
 import net.sourceforge.jpcap.capture.*;
 
+
+
 /**
  * The Discovery Client listens for spheres and tells the panapoly
  * about them.
  */
-public class DiscoveryClient implements Runnable {
+public class DiscoveryClient implements Runnable,  PacketListener {
 
   // -1 := listen indefinitly
   private static final int PACKET_COUNT = -1;
@@ -40,7 +43,8 @@ public class DiscoveryClient implements Runnable {
 
       pc.setFilter(FILTER, true);
 
-      pc.addPacketListener(new PacketHandler());
+      //      pc.addPacketListener(new PacketHandler());
+      pc.addPacketListener(this);
 
       pc.capture(PACKET_COUNT);
 
@@ -61,10 +65,18 @@ public class DiscoveryClient implements Runnable {
     }
 
   }
-
-
-
-
+  
+  public void packetArrived(Packet packet) {
+    // we know it must be a TCP packet because of the filter.
+    UDPPacket udpP = (UDPPacket) packet;
+    byte[] data = new byte[udpP.getUDPData().length -20];
+    System.arraycopy( udpP.getUDPData(), 20, data, 0, data.length);
+    
+    System.out.println("");
+    System.out.println("Data: " + udpP.toColoredString(true));
+    System.out.println("Realy Data: " + new String(data) + ".");
+  }
+	
   public static void main(String[] args) {
     if (args.length == 0) {
       System.out.println("Usage: java DiscoveryClient device");
@@ -84,20 +96,33 @@ public class DiscoveryClient implements Runnable {
  * is received. What this action is will be determined in a little
  * bit. // should eventually extend eventobject and implement runnable
  */
-class PacketHandler implements PacketListener {
+//class PacketHandler implements PacketListener {
   // a list of all the sphers we have seen recently.
-  private static Vector spheres;
+//  private static Vector spheres;
 
   /**
    * Part of the PackedtListener Interface. Called when packets are
    * received.
    */
-  public void packetArrived(Packet packet) {
+/*
+	public void packetArrived(Packet packet) {
     // we know it must be a TCP packet because of the filter.
     UDPPacket udpP = (UDPPacket) packet;
-    System.out.println("Got packet: " + udpP.getClass().getName());
-    System.out.println("Data: " + new String(udpP.getUDPData()));
+		byte[] data = new byte[udpP.getUDPData().length -20];
+		System.arraycopy( udpP.getUDPData(), 20, data, 0, data.length);
+		
+		System.out.println("");
+		System.out.println("----- data length should be: " + (udpP.getUDPData().length -20));
+
+		System.out.println("Data: " + new String(udpP.getUDPData()));
+
+		System.out.println("Data: " + udpP.toColoredString(true));
+
+		System.out.println("Realy Data: " + new String(data) + ".");
+		
   }
 
 }
 
+
+*/

@@ -1,6 +1,9 @@
 
+package qed.discovery;
+
 
 import java.net.*;
+
 
 /**
  * Discover server. Broadcasts a UDP packet with this spheres base
@@ -11,26 +14,30 @@ public class DiscoveryServer implements Runnable  {
   private static final int WAITTIME = 2000;
 
   private boolean _die = false;
-  private final String panapolyBeacon = "panapoly";
+  private String panapolyBeacon = "panapoly";
   private static final int SRCPORT = 4999;
   private static final String BCAST = "255.255.255.255";
   private static final String DESTHOST = BCAST;
+
+
+  //ServiceEntryList sel;;
 
   /**
    * Part of the Runnable interface. This just starts the beacon.
    */
   public void run() {
     try {
-
-
+			
+			
       //
-      // Open a file and get all the service information
+      // Open a file and get all the service information or doe fancy
+      // ServiceEntry stuff...
       //
-
-
-
+			
+      panapolyBeacon = panapolyBeacon + "\nAllService module:All:Full\n";
+      
       DatagramSocket ds = new DatagramSocket(SRCPORT);
-      ds.setBroadcast(true);
+      //ds.setBroadcast(true);
       while (!_die) {
 	ds.send(new DatagramPacket(panapolyBeacon.getBytes(),
 				   panapolyBeacon.length(),
@@ -44,6 +51,7 @@ public class DiscoveryServer implements Runnable  {
     }
   }
   
+
   /**
    * For the controlling thread to tell this one to stop.
    */
@@ -51,11 +59,65 @@ public class DiscoveryServer implements Runnable  {
     _die = true;
   }
 
+
+  /**
+   * Run independent of higher layers
+   */
   public static void main(String argc[]) {
     DiscoveryServer ds = new DiscoveryServer();
     ds.run();
   }
 
 }
+
+
+
+
+	/*
+		// I DON"T THINK THIS IS NEEDED
+	public void loadConfig() {
+	try {
+	BufferedReader buf = new BufferedReader(new FileReader("netinfo"));
+	}
+	catch (Exception e) {
+	e.printStackTrace();
+	System.out.println("Error opening service info file");
+	return;
+	}
+	
+	ServiceEntry se = null;
+	sel = new ServiceEntryList();
+	
+	String line = buf.readLine();
+	while (line != null) {
+	if (!line.startWith("#")) {
+	
+	
+	// do stuff
+	
+	
+	}
+line = buf.readLine();
+}
+
+}
+
+private class ServiceEntryList extends LinkedList {
+  public ServiceEntry findEntry(String e) {
+  ListIterator li = listIterator(0);
+while (li.hasNext()) {
+  ServiceEntry se = (ServiceEntry)li.next();
+if (se.getService().equals(e)) {
+  return se;
+}
+
+}
+return null;
+}
+
+
+}
+*/
+
 
 
