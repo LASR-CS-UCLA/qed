@@ -53,7 +53,7 @@ public class WirelessConfig {
     public void resetIface() {
 	System.out.println("resetting interface.");	
              try {
-	    rt.exec("/usr/bin/killall qedhopper");
+	    //rt.exec("/usr/bin/killall qedhopper");
             rt.exec("/sbin/iwpriv " + iface + " monitor 0 0");
  	    rt.exec("/sbin/iwpriv " + iface + " card_reset");
 	} catch (Exception ioe){ioe.printStackTrace();}
@@ -63,7 +63,7 @@ public class WirelessConfig {
     public void monitorIface() {
 	try {
 	    rt.exec("/sbin/iwpriv " + iface + " monitor 2 2");
-	    rt.exec("/sbin/qedhopper " + iface + " -n 400");
+	    //rt.exec("/sbin/qedhopper " + iface + " -n 400");
 	} catch (Exception ioe){ioe.printStackTrace();}
     }
     
