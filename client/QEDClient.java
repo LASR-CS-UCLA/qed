@@ -29,7 +29,8 @@ public class QEDClient implements EventListener {
     public static String startTime;
     public static String dhcpTime;
     public static String ipsecTime;
-    
+    public static String nmapTime;
+
    /**
    * This _MUST_ be implemented by whatever wants to receive the
    * events from the EDTargetProcessor
