@@ -129,6 +129,6 @@ public String writeOut() {
 }
   
 public String toString() {
-    return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : managed " + managed + " : mac " + ViewBytes.viewBytes(macaddr,6)));
+    return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : time " + timeseen ));
     }	
 }

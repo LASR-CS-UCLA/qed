@@ -14,15 +14,17 @@ public class WirelessConfig {
     
     public void setESSID(String essid) {
 	try {
-	(rt.exec("/sbin/iwconfig " + iface + " essid " + essid)).waitFor();
-	System.out.println("Essid set to "+essid);
+	    String command[] = new String[] {"/sbin/iwconfig", iface,"essid",essid};
+	    //(rt.exec("/sbin/iwconfig " + iface + " essid " + essid)).waitFor();
+	    (rt.exec(command)).waitFor();
+	//System.out.println("Essid set to "+essid);
 	} catch (Exception ioe){ioe.printStackTrace();}
     }
     
     public void setChannel(int chan) {
 	try {
 	    (rt.exec("/sbin/iwconfig " + iface + " channel " + chan)).waitFor();
-	    System.out.println("Channel set to "+chan);
+	    //System.out.println("Channel set to "+chan);
 	} catch (Exception ioe){ioe.printStackTrace();}
     }
 
@@ -36,9 +38,9 @@ public class WirelessConfig {
      *******************************************************************/
     public void setMode(int mode) {
 	try {
-	System.out.println("received : "+mode);
+	//System.out.println("received : "+mode);
 	(rt.exec("/sbin/iwconfig " + iface + " mode " + (mode==1 ? "ad-hoc" : "managed"))).waitFor();
-	System.out.println("Mode set to "+(mode==1 ? "ad-hoc" : "managed"));
+	//System.out.println("Mode set to "+(mode==1 ? "ad-hoc" : "managed"));
 	} catch (Exception ioe){ioe.printStackTrace();}
 
     }
@@ -109,6 +111,28 @@ public class WirelessConfig {
     	     } catch (Exception ioe) {ioe.printStackTrace();}
     }    
 
+    public String getStrength() {
+	InputStream is;
+	BufferedReader br;
+	Process p;
+	String tmp = new String("unknown");
+	try {
+	String command[] = new String[] {"/sbin/iwconfig",iface};
+//, "|", "cut", "-d':'", "-f","2","|","cut","-d' '","-f","1"};
+        p = rt.exec(command);
+	is = p.getInputStream();
+	br = new BufferedReader(new InputStreamReader(is));
+	p.waitFor();
+	while(br.ready()){
+	tmp = br.readLine();
+	int i = tmp.indexOf("Link",0);
+	if(i>=0) {return tmp.substring(i+13,i+19); }
+       }   
+	return tmp;
+} catch (Exception e) {e.printStackTrace(); }
+	return tmp;
+}
+    
     public static void main(String args[]) {
 	WirelessConfig wc = new WirelessConfig(args[0]);
 	wc.setESSID(args[1]);

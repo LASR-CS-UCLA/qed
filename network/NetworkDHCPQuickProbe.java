@@ -71,7 +71,9 @@ public class NetworkDHCPQuickProbe extends Thread
 			x.start();
 			while(x.isAlive()) {}
 			mySocket.close();
-        	} catch (java.net.BindException e1) {
+       			System.out.println(Essid[i]+":" +wconf.getStrength());
+			
+	 	} catch (java.net.BindException e1) {
 			System.err.println("Socket Bind Error: ");
 			System.err.print("Another process is bound to this port\n");
 			System.err.print("or you do not have access to bind a process ");

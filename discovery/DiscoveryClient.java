@@ -288,10 +288,12 @@ public Network processPacket(RawPacket packet)
 				}
 
 				if(((String)data[3]).matches(".*QED.*")) {
+				    System.out.println(packet.getDroplen());
 				    System.out.println(frame.length);
 				    System.out.println("Found QED net.");
 				    System.out.println(((String) data[3]).length() - ((String)data[3]).indexOf("QED"));
-				}
+			            System.out.println(ViewBytes.viewBytes(frame,16));		
+		}
 				//if(((String)data[3]).matches(".*QED.*"))
 				//  return (new Network(0,new String((String) data[3] + (String) data[2])));
 				//else 
