@@ -189,7 +189,7 @@ public class EDPackageExaminer extends EDModule {
       sendPackage += name + " ";
       examHM.put(name, new Integer(st.nextToken()));
     }
-    //    System.out.println("Sending: " + sendPackage);
+        System.out.println("Sending: " + sendPackage);
 
     // now send the names and wait for response
     writeOut(modID + " " + sendingNames + "\n");

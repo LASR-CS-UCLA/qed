@@ -242,7 +242,7 @@ public class EDPackageTarget extends EDModule {
     while (!returnResult.substring(returnResult.length()-1).equals("|")) {
       returnResult += "|" + in.readLine();
     }
-    //    System.out.println("sending: " + returnResult);
+        System.out.println("sending: " + returnResult);
     writeOut(returnResult + "\n");
     in.close();
   }
