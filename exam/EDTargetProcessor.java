@@ -29,41 +29,13 @@ import java.security.MessageDigest;
 public class EDTargetProcessor implements Runnable {
 
   private Socket socket;
-  private static final String cacheDir = "cache/";
   private String platform;
   private EDInputStream is;
   private OutputStream os;
 
-  private static final String hashAlgorithm = "MD5";
-  // other hash algorithms are MD2, MD5, SHA-1 ... see the following link
-  // http://java.sun.com/j2se/1.4.1/docs/guide/security/CryptoSpec.html#AppA
  
-  // command constants
-  private static final String cSCAN = "SCAN";
-  private static final String cVRFY = "VRFY";
-  private static final String cSEND = "SEND";
-  private static final String cLOAD = "LOAD";
-  private static final String cQUIT = "QUIT";
-  
-  // module return constants
-  private static final String mContinue = "CONT";
-  private static final String mExecute = "EXEC";
-  private static final String mError = "MERR";
-  
-  // response constants
-  private static final String rPlatform = "100"; // platform
-  private static final String rSendYes = "200"; // yes send
-  private static final String rSendNo = "201"; // no send
-  private static final String rReceiveOK = "300"; // recieve ok
-  private static final String rReceiveFailed = "301"; // recieve failed
-  private static final String rModuleAccept = "400"; // accept module
-  private static final String rModuleDeny = "401"; // deny module
-  private static final String rErrorVerify = "900"; // error during verify parse
-  private static final String rErrorSend1 = "901"; // error during send parse 1
-  private static final String rErrorSend2 = "902"; // error during send parse 2
-  private static final String rErrorLoad = "903"; // error during load parse
-  private static final String rErrorUnknown = "904"; // error .. unknown command
-  
+  // ALL CONSTANTS ARE IN EDConsts.java
+
   
   public EDTargetProcessor(Socket s, String sPlatform) throws Exception{
     socket = s;
@@ -111,11 +83,11 @@ public class EDTargetProcessor implements Runnable {
     
     line = is.readLine();
     System.out.println(line);
-    if (!line.startsWith(cSCAN)) {
+    if (!line.startsWith(EDConsts.cSCAN)) {
       throw new Exception("EDTargetProcessor: netcomm error... expectin SEND");
     }
     
-    writeOut(rPlatform + " " + platform + "\n");
+    writeOut(EDConsts.rPlatform + " " + platform + "\n");
     
     /*
      * 1 & 2 & 3: get module name and check if we accpet it
@@ -133,9 +105,9 @@ public class EDTargetProcessor implements Runnable {
 	    
       command = strTok.nextToken();
       
-      if (command.equals(cVRFY)) {
+      if (command.equals(EDConsts.cVRFY)) {
 	if (strTok.countTokens() != 2) {
-	  writeOut(rErrorVerify + " Incorrect Parameters\n");
+	  writeOut(EDConsts.rErrorVerify + " Incorrect Parameters\n");
 	  line = is.readLine();
 	  continue;
 	}
@@ -143,15 +115,15 @@ public class EDTargetProcessor implements Runnable {
 	String modHash = strTok.nextToken();
 		
 	if (moduleExists(modName, modHash)) {
-	  writeOut(rSendNo + " Module Found\n");
+	  writeOut(EDConsts.rSendNo + " Module Found\n");
 	}
 	else {
-	  writeOut(rSendYes + " Module Not Found\n");
+	  writeOut(EDConsts.rSendYes + " Module Not Found\n");
 	}
       }
-      else if (command.equals(cSEND)) {
+      else if (command.equals(EDConsts.cSEND)) {
 	if (strTok.countTokens() != 3) {
-	  writeOut(rErrorSend1 + " Incorrect Parameters\n");
+	  writeOut(EDConsts.rErrorSend1 + " Incorrect Parameters\n");
 	  line = is.readLine();
 	  continue;
 	}
@@ -162,7 +134,7 @@ public class EDTargetProcessor implements Runnable {
 	  modSize = Integer.parseInt(strTok.nextToken());
 	}
 	catch (NumberFormatException e) {
-	  writeOut(rErrorSend2 + " Parse Error\n");
+	  writeOut(EDConsts.rErrorSend2 + " Parse Error\n");
 	  line = is.readLine();
 	  continue;
 	}
@@ -174,17 +146,17 @@ public class EDTargetProcessor implements Runnable {
 	}
 
 	if (modHash.equals(getModHash(modBytes))) {
-	  writeOut(rReceiveOK + " Received Module OK\n"); 
+	  writeOut(EDConsts.rReceiveOK + " Received Module OK\n"); 
 	  cacheModule(modName, modBytes);
 	} else {
-	  writeOut(rReceiveFailed + " Receive Failed\n");
-	  System.out.println(rReceiveFailed + " Receive Failed");
+	  writeOut(EDConsts.rReceiveFailed + " Receive Failed\n");
+	  System.out.println(EDConsts.rReceiveFailed + " Receive Failed");
 	}
 	
       }
-      else if (command.equals(cLOAD)) {
+      else if (command.equals(EDConsts.cLOAD)) {
 	if (strTok.countTokens() < 1) {
-	  writeOut(rErrorLoad + " Incorrect Parameters\n");
+	  writeOut(EDConsts.rErrorLoad + " Incorrect Parameters\n");
 	  line = is.readLine();
 	  continue;
 	}
@@ -207,12 +179,12 @@ public class EDTargetProcessor implements Runnable {
 	String result;
 	
 	if (acceptmodule) {
-	  System.out.println(rModuleAccept + " Request Acepted, running " + modName + ":");
-	  writeOut(rModuleAccept + " Request Acepted\n");
+	  System.out.println(EDConsts.rModuleAccept + " Request Acepted, running " + modName + ":");
+	  writeOut(EDConsts.rModuleAccept + " Request Acepted\n");
 	  result = m.start(is,os,modArgs); // run the module
 	} else {
-	  System.out.println(rModuleDeny + " Request Denied");
-	  writeOut(rModuleDeny + " Request Denied\n");
+	  System.out.println(EDConsts.rModuleDeny + " Request Denied");
+	  writeOut(EDConsts.rModuleDeny + " Request Denied\n");
 	  result = "Module has been Denied";
 	}
 	
@@ -220,12 +192,12 @@ public class EDTargetProcessor implements Runnable {
 	System.out.println(result);
 
       }
-      else if (command.startsWith(cQUIT)) {
+      else if (command.startsWith(EDConsts.cQUIT)) {
 	break;
       }
       else {
 	System.out.println("Invalid command: " + command);
-	writeOut(rErrorUnknown + " Invalid Command\n");
+	writeOut(EDConsts.rErrorUnknown + " Invalid Command\n");
       }
       
       line = is.readLine();
@@ -275,11 +247,11 @@ public class EDTargetProcessor implements Runnable {
     // first read in the file
     File modFile;
     try {
-      modFile = new File(cacheDir + modName + "Target.class");
+      modFile = new File(EDConsts.cacheDir + modName + "Target.class");
     }
     catch (NullPointerException e) {
       e.printStackTrace();
-      System.out.println("EDTargetProcessor: Invalid path name: " + cacheDir + modName);
+      System.out.println("EDTargetProcessor: Invalid path name: " + EDConsts.cacheDir + modName);
       throw new FileNotFoundException("EDTargetProcessor: Somethings wrong. Class was in the cache, but has disappeared");
     }
     
@@ -304,19 +276,19 @@ public class EDTargetProcessor implements Runnable {
    */
   private void cacheModule(String modName, byte[] modBytes) throws Exception {
     try {
-      File cache = new File(cacheDir);
+      File cache = new File(EDConsts.cacheDir);
       if (!cache.exists()) {
 	System.out.println("Creating cache dir...");
 	cache.mkdir();
       }
-      File modFile = new File(cacheDir + "/" + modName + "Target.class");
+      File modFile = new File(EDConsts.cacheDir + "/" + modName + "Target.class");
       FileOutputStream outStream = new FileOutputStream(modFile);
       outStream.write(modBytes);
       outStream.close();
     }
     catch (NullPointerException e) {
       e.printStackTrace();
-      System.out.println("EDTargetProcessor: Cannot store file " + cacheDir + modName + ".class in cache...");
+      System.out.println("EDTargetProcessor: Cannot store file " + EDConsts.cacheDir + modName + ".class in cache...");
     }
   }
   
@@ -329,7 +301,7 @@ public class EDTargetProcessor implements Runnable {
    * @return String the hash as a string
    */
   private String getModHash(byte[] modBytes) throws Exception {
-    MessageDigest md = MessageDigest.getInstance(hashAlgorithm);
+    MessageDigest md = MessageDigest.getInstance(EDConsts.hashAlgorithm);
     byte[] b = md.digest(modBytes);
 
     String hits = "0123456789ABCDEF";
@@ -364,10 +336,10 @@ public class EDTargetProcessor implements Runnable {
     
     // first check if the file even exists...
     try {
-      modFile = new File(cacheDir + "/" + modName + "Target.class");
+      modFile = new File(EDConsts.cacheDir + "/" + modName + "Target.class");
     }
     catch (NullPointerException e) {
-      System.out.println("EDTargetProcessor: Invalid path name: " + cacheDir + modName);
+      System.out.println("EDTargetProcessor: Invalid path name: " + EDConsts.cacheDir + modName);
       System.out.println("EDClientProcessor: File not in cache");
       return false;
     }	

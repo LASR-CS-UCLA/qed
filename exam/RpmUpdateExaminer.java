@@ -10,22 +10,12 @@ import java.util.*;
  */
 public class RpmUpdateExaminer extends EDModule {
 
-
-  // module return constants
-  private static final String mContinue = "CONT";
-  private static final String mExecute = "EXEC";
-  private static final String mError = "MERR";
-
-  // module comm constants
-  private static final String sendingFile = "FILE";
-  private static final String updatedOK = "UPOK";
-  private static final String doneSending = "DONE";
+  // ALL CONSTS ARE IN EDConsts.java
 
   private OutputStream os;
   private EDInputStream is;
   private HashMap fileNameHM;
   private String updateDir;
-
 
   public String start(EDInputStream _is, OutputStream _os, String args) {
     
@@ -52,18 +42,18 @@ public class RpmUpdateExaminer extends EDModule {
 
     // let the target know we are done
     try {
-      writeOut(doneSending + "\n");
+      writeOut(EDConsts.doneSending + "\n");
       String response = is.readLine(); 
-      if(!response.startsWith(updatedOK)) {
-	System.out.println(mError + " " + response);
-	return mError + " " + response;
+      if(!response.startsWith(EDConsts.updatedOK)) {
+	System.out.println(EDConsts.mError + " " + response);
+	return EDConsts.mError + " " + response;
       }
     }
     catch (Exception e) {
       e.printStackTrace();
-      return mError + " Error getting ok response";
+      return EDConsts.mError + " Error getting ok response";
     }
-    return mContinue;
+    return EDConsts.mContinue;
 			     
   }
 
@@ -103,7 +93,7 @@ public class RpmUpdateExaminer extends EDModule {
     System.out.println("sending: " + updateDir + "/" + rpmFileName);
     byte[] rpmBytes = getFileBytes(updateDir + "/" +  rpmFileName);
     try {
-      writeOut(sendingFile + " " + rpmFileName + " " + rpmBytes.length + "\n");
+      writeOut(EDConsts.sendingFile + " " + rpmFileName + " " + rpmBytes.length + "\n");
       os.flush();
       os.write(rpmBytes);
       os.flush();

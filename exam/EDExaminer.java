@@ -11,42 +11,8 @@ import java.security.MessageDigest;
 
 public class EDExaminer implements Runnable {
 
-  private static final int EDTARGETPORT = 15001;
-  private static final String CONFNAME = "exam.conf";
-  private static final String modDir = "modules/";
+  // ALL CONSTANTS ARE IN EDConsts.java
 
-  private static final String hashAlgorithm = "MD5";
-  // other hash algorithms are MD2, MD5, SHA-1 ... see the following link
-  // http://java.sun.com/j2se/1.4.1/docs/guide/security/CryptoSpec.html#AppA
-
-  private static final int sendRetry = 3;
-
-  // command constants
-  private static final String cSCAN = "SCAN";
-  private static final String cVRFY = "VRFY";
-  private static final String cSEND = "SEND";
-  private static final String cLOAD = "LOAD";
-  private static final String cQUIT = "QUIT";
-  
-  // module return constants
-  private static final String mContinue = "CONT";
-  private static final String mExecute = "EXEC";
-  private static final String mError = "MERR";
-  
-  // response constants
-  private static final String rPlatform = "100"; // platform
-  private static final String rSendYes = "200"; // yes send
-  private static final String rSendNo = "201"; // no send
-  private static final String rReceiveOK = "300"; // recieve ok
-  private static final String rReceiveFailed = "301"; // recieve failed
-  private static final String rModuleAccept = "400"; // accept module
-  private static final String rModuleDeny = "401"; // deny module
-  private static final String rErrorVerify = "900"; // error during verify parse
-  private static final String rErrorSend1 = "901"; // error during send parse 1
-  private static final String rErrorSend2 = "902"; // error during send parse 2
-  private static final String rErrorLoad = "903"; // error during load parse
-  private static final String rErrorUnknown = "904"; // error .. unknown command
-  
   private InetAddress targetIP;
   private Socket sock;
   private EDInputStream is;
@@ -56,7 +22,7 @@ public class EDExaminer implements Runnable {
 
   public EDExaminer(InetAddress tip) throws Exception {
     targetIP = tip;
-    sock = new Socket(targetIP, EDTARGETPORT);
+    sock = new Socket(targetIP, EDConsts.EDTARGETPORT);
     is = new EDInputStream(sock.getInputStream());
     os = sock.getOutputStream();
     loadConfig();
@@ -69,17 +35,17 @@ public class EDExaminer implements Runnable {
     try {
       
       // send the init
-      writeOut(cSCAN +"\n");
+      writeOut(EDConsts.cSCAN +"\n");
       
       String line = is.readLine();
       System.out.println(line);
       
-      if ((line == null) || !line.startsWith(rPlatform)) {
-	throw new Exception("Expected code " + rPlatform);
+      if ((line == null) || !line.startsWith(EDConsts.rPlatform)) {
+	throw new Exception("Expected code " + EDConsts.rPlatform);
       }
       
       if (line.length() < 5) {
-	throw new Exception("Expected platform in code " + rPlatform);
+	throw new Exception("Expected platform in code " + EDConsts.rPlatform);
       }
       
       String platform = line.substring(4);
@@ -115,7 +81,7 @@ public class EDExaminer implements Runnable {
 	String result = runModule(platform, cme.getName(), cme.getArgs());
 	System.out.println(result);
 	
-	if (result.startsWith(mContinue)) { // continue to next
+	if (result.startsWith(EDConsts.mContinue)) { // continue to next
 	  if (li.hasNext()) {
 	    cme = (ConfModuleEntry)li.next();
 	  }
@@ -123,7 +89,7 @@ public class EDExaminer implements Runnable {
 	    cme = null;
 	  }
 	}
-	else if (result.startsWith(mExecute)) {
+	else if (result.startsWith(EDConsts.mExecute)) {
 	  StringTokenizer execTok = new StringTokenizer(result);
 	  if (execTok.countTokens() < 2) {
 	    throw new Exception("Module did not return enough parameters for exec");
@@ -146,7 +112,7 @@ public class EDExaminer implements Runnable {
 	  throw new Exception(result);
 	}
       }	    
-      writeOut(cQUIT + "\n");
+      writeOut(EDConsts.cQUIT + "\n");
     }
     catch (Exception e) {
       e.printStackTrace();
@@ -169,27 +135,27 @@ public class EDExaminer implements Runnable {
     byte modBytes[] = getModBytes(platform, module, true); 
     String modHash = getModHash(modBytes);
     
-    System.out.print(cVRFY + " " + module + " " + modHash + "\n");
-    writeOut(cVRFY + " " + module + " " + modHash + "\n");
+    System.out.print(EDConsts.cVRFY + " " + module + " " + modHash + "\n");
+    writeOut(EDConsts.cVRFY + " " + module + " " + modHash + "\n");
     
     String line = is.readLine();
-    if (line.startsWith(rSendNo)) {
+    if (line.startsWith(EDConsts.rSendNo)) {
       return true;
     } 
-    else if (!line.startsWith(rSendYes)) {
+    else if (!line.startsWith(EDConsts.rSendYes)) {
       throw new Exception ("Invalid return 2xx");
     }
 
-    System.out.print(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
-    writeOut(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+    System.out.print(EDConsts.cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+    writeOut(EDConsts.cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
     os.write(modBytes);
     
     line = is.readLine();
-    if (line.startsWith(rReceiveOK)) {
+    if (line.startsWith(EDConsts.rReceiveOK)) {
       System.out.println(line);
       return true;
     }
-    else if (line.startsWith(rReceiveFailed)) {
+    else if (line.startsWith(EDConsts.rReceiveFailed)) {
       System.out.println(line + " -- send failed");
       return false;
     }
@@ -213,23 +179,23 @@ public class EDExaminer implements Runnable {
      */
   private String runModule(String platform, String module, String args) throws Exception {
     if (args != null) {
-      writeOut(cLOAD + " " + module + " " + args + "\n");
+      writeOut(EDConsts.cLOAD + " " + module + " " + args + "\n");
     }
     else {
-      writeOut(cLOAD + " " + module + "\n");
+      writeOut(EDConsts.cLOAD + " " + module + "\n");
     }
     
     String line = is.readLine();
     System.out.println(line);
     String result;
-    if (line.startsWith(rModuleAccept)) {
+    if (line.startsWith(EDConsts.rModuleAccept)) {
       System.out.println("");
       byte examModBytes[] = getModBytes(platform, module, false);
       EDModule m = (EDModule) loadModule(module, examModBytes);
       result = m.start(is,os,args);
     }
     else {
-      result = mError + " Target rejected module!";
+      result = EDConsts.mError + " Target rejected module!";
     }
     
     return result;
@@ -263,14 +229,14 @@ public class EDExaminer implements Runnable {
     File modFile;
     try {
       if (target) {
-	modFile = new File(modDir + platform + "/" + modName + "Target.class");
+	modFile = new File(EDConsts.modDir + platform + "/" + modName + "Target.class");
       } else {
-	modFile = new File(modDir + platform + "/" + modName + "Examiner.class");
+	modFile = new File(EDConsts.modDir + platform + "/" + modName + "Examiner.class");
       }
     }
     catch (NullPointerException e) {
       e.printStackTrace();
-      System.out.println("EDExaminer: Invalid path name: " + modDir + platform + "/" + modName);
+      System.out.println("EDExaminer: Invalid path name: " + EDConsts.modDir + platform + "/" + modName);
       throw new FileNotFoundException("EDTargetProcessor: Somethings wrong. Class was in the cache, but has disappeared");
     }
     
@@ -304,7 +270,7 @@ public class EDExaminer implements Runnable {
    * @return String the hash as a string
    */
   private String getModHash(byte[] modBytes) throws Exception {
-    MessageDigest md = MessageDigest.getInstance(hashAlgorithm);
+    MessageDigest md = MessageDigest.getInstance(EDConsts.hashAlgorithm);
     byte[] b = md.digest(modBytes);
 
     String hits = "0123456789ABCDEF";
@@ -348,8 +314,8 @@ public class EDExaminer implements Runnable {
    * configuration structures to be queried when a target connects.
    */
   public void loadConfig() throws Exception {
-    //    File configFile = new File(CONFNAME);
-    FileReader fReader = new FileReader(CONFNAME);
+    //    File configFile = new File(EDConsts.CONFNAME);
+    FileReader fReader = new FileReader(EDConsts.CONFNAME);
     BufferedReader fBuf = new BufferedReader(fReader);
     
     String str;

@@ -12,21 +12,7 @@ import java.util.*;
  */
 public class EDPackageTarget extends EDModule {
 
-  // module return constants
-  private static final String mContinue = "CONT";
-  private static final String mExecute = "EXEC";
-  private static final String mError = "MERR";
-
-  // module comm constants
-  // Examiner messages
-  private static final String modID = "PKGC"; // package compare
-  private static final String sendingAll = "SNDA";
-  private static final String sendingNames = "SNDN";
-  // Target responses
-  private static final String gotNamesOK = "GOTN";
-  private static final String gotAllOK = "GOTA";
-  private static final String targetUptoDate = "UP2D";
-  private static final String targetOutofDate = "OUTD";
+  // ALL CONSTS ARE IN EDConsts.java
 
   OutputStream os;
   EDInputStream is;
@@ -39,7 +25,7 @@ public class EDPackageTarget extends EDModule {
     // get the ExamineLocation and process...
     StringTokenizer st = new StringTokenizer(args," ");
     if (st.countTokens() < 1) {
-      return mError + " Invalid Parameters to PackageTarget Module";
+      return EDConsts.mError + " Invalid Parameters to PackageTarget Module";
     }
 
     if(st.nextToken().equals("Target")) {
@@ -68,13 +54,13 @@ public class EDPackageTarget extends EDModule {
       String needUpdates = localCompare(getRemotePackageInfo());
       
       if (needUpdates.equals("")) {
-	System.out.println(modID + " " + targetUptoDate);
-	writeOut(modID + " " + targetUptoDate + "\n");
+	System.out.println(EDConsts.modID + " " + EDConsts.targetUptoDate);
+	writeOut(EDConsts.modID + " " + EDConsts.targetUptoDate + "\n");
 	os.flush();
       }
       else {
-	System.out.println(modID + " " + targetOutofDate + " " + needUpdates);
-	writeOut(modID + " " + targetOutofDate + "\n");
+	System.out.println(EDConsts.modID + " " + EDConsts.targetOutofDate + " " + needUpdates);
+	writeOut(EDConsts.modID + " " + EDConsts.targetOutofDate + "\n");
 	writeOut(needUpdates + "\n");
 	os.flush();
       }
@@ -84,7 +70,7 @@ public class EDPackageTarget extends EDModule {
     }
     catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage();// + " " + e.getCause();
+      return EDConsts.mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
 
@@ -105,15 +91,15 @@ public class EDPackageTarget extends EDModule {
     String result = is.readLine();
     System.out.println(result);
     
-    if (!result.startsWith(modID + " " + sendingAll)) {
-      writeOut(modID + " Invalid command... expecting package list\n");
-      throw new Exception(mError + " Invalid command... expecting package list");
+    if (!result.startsWith(EDConsts.modID + " " + EDConsts.sendingAll)) {
+      writeOut(EDConsts.modID + " Invalid command... expecting package list\n");
+      throw new Exception(EDConsts.mError + " Invalid command... expecting package list");
     }
     
     /*    StringTokenizer st = new StringTokenizer(result);
     if (st.countTokens() < 3) {
-      writeOut(modID + " Invalid params to SendAll command\n");
-      throw new Exception(mError + " Invalid params to SendAll command");	
+      writeOut(EDConsts.modID + " Invalid params to SendAll command\n");
+      throw new Exception(EDConsts.mError + " Invalid params to SendAll command");	
     }
     st.nextToken(); st.nextToken();
     */
@@ -126,7 +112,7 @@ public class EDPackageTarget extends EDModule {
       readBytes = is.read(dataBytes,readBytes,size-readBytes);
     }
 
-    writeOut(modID + " " + gotAllOK + "\n");
+    writeOut(EDConsts.modID + " " + EDConsts.gotAllOK + "\n");
     return new String(dataBytes);
     
   }
@@ -203,10 +189,10 @@ public class EDPackageTarget extends EDModule {
     try {
       String response = is.readLine();
       System.out.println(response);
-      if (!response.equals(modID + " " + sendingNames)) {
-	System.out.println(mError + " Invalid command from Examiner ");
-	writeOut(modID + " error getting files "); 
-	return mError + " Invalid command from Examiner ";
+      if (!response.equals(EDConsts.modID + " " + EDConsts.sendingNames)) {
+	System.out.println(EDConsts.mError + " Invalid command from Examiner ");
+	writeOut(EDConsts.modID + " error getting files "); 
+	return EDConsts.mError + " Invalid command from Examiner ";
       }
 
       // get, process, and send the info
@@ -215,16 +201,16 @@ public class EDPackageTarget extends EDModule {
       // now listen for the list of packages
       response = is.readLine();
       System.out.println(response);
-      if (response.equals(modID + " " + targetUptoDate)) {
-	return mContinue + " local target is uptodate";
+      if (response.equals(EDConsts.modID + " " + EDConsts.targetUptoDate)) {
+	return EDConsts.mContinue + " local target is uptodate";
       }
       else {
 	response = is.readLine();
-	return mExecute + " Null " + response;
+	return EDConsts.mExecute + " Null " + response;
       }
     } catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage();// + " " + e.getCause();
+      return EDConsts.mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
   }
@@ -240,7 +226,7 @@ public class EDPackageTarget extends EDModule {
     Runtime rt = Runtime.getRuntime();
     Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-    writeOut(modID + " " + gotNamesOK + "\n");
+    writeOut(EDConsts.modID + " " + EDConsts.gotNamesOK + "\n");
     proc.waitFor();
     String returnResult = in.readLine();
     while (!returnResult.substring(returnResult.length()-1).equals("|") &&

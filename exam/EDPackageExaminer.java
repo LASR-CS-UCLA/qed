@@ -12,22 +12,7 @@ import java.util.*;
  */
 public class EDPackageExaminer extends EDModule {
 
-  // module return constants
-  private static final String mContinue = "CONT";
-  private static final String mExecute = "EXEC";
-  private static final String mError = "MERR";
-
-  // module comm constants
-  // Examiner messages
-  private static final String modID = "PKGC"; // package compare
-  private static final String sendingAll = "SNDA";
-  private static final String sendingNames = "SNDN";
-  // Target responses
-  private static final String gotNamesOK = "GOTN";
-  private static final String gotAllOK = "GOTA";
-  private static final String targetUptoDate = "UP2D";
-  private static final String targetOutofDate = "OUTD";
-
+  // ALL CONSTS ARE IN EDConsts.java
 
   OutputStream os;
   EDInputStream is;
@@ -44,7 +29,7 @@ public class EDPackageExaminer extends EDModule {
     // get the ExamineLocation and process...
     StringTokenizer st = new StringTokenizer(args," ");
     if (st.countTokens() < 2) {
-      return mError + " Invalid Parameters to PackageExaminer Module";
+      return EDConsts.mError + " Invalid Parameters to PackageExaminer Module";
     }
 
 
@@ -72,7 +57,7 @@ public class EDPackageExaminer extends EDModule {
   private String examOnTarget(File f) {
 
     if (!f.exists()) {
-      return mError + " Invalid file of packagenames to PackageExaminer Module";
+      return EDConsts.mError + " Invalid file of packagenames to PackageExaminer Module";
     }
 
     try {
@@ -89,18 +74,18 @@ public class EDPackageExaminer extends EDModule {
       // get the comparison results
       String result = is.readLine();
       System.out.println(result);
-      if (result.equals(modID + " " + targetUptoDate)) {
-	return mContinue + " Target Packages are up to date";
+      if (result.equals(EDConsts.modID + " " + EDConsts.targetUptoDate)) {
+	return EDConsts.mContinue + " Target Packages are up to date";
       }
       else {
 	result = is.readLine();
-	System.out.println(mExecute + " Null " + result);
-	return mExecute + " RpmUpdate " + packageFile + " " + result;
+	System.out.println(EDConsts.mExecute + " Null " + result);
+	return EDConsts.mExecute + " RpmUpdate " + packageFile + " " + result;
       }
     }
     catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage();// + " " + e.getCause();
+      return EDConsts.mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
   }
@@ -114,11 +99,11 @@ public class EDPackageExaminer extends EDModule {
    * @param fileBytes the bytes to be sent
    */
   private void sendAllInfo(byte[] fileBytes) throws Exception {
-    writeOut(modID + " " + sendingAll + " " + fileBytes.length + "\n");
+    writeOut(EDConsts.modID + " " + EDConsts.sendingAll + " " + fileBytes.length + "\n");
     os.write(fileBytes);
     String response = is.readLine();
     System.out.println(response);
-    if (!response.startsWith(modID + " " + gotAllOK)) {
+    if (!response.startsWith(EDConsts.modID + " " + EDConsts.gotAllOK)) {
       throw new Exception("Error sending all package info");
     }
   }
@@ -139,7 +124,7 @@ public class EDPackageExaminer extends EDModule {
   private String examOnExaminer(File f) {
 
     if (!f.exists()) {
-      return mError + " Invalid file of packagenames to PackageExaminer Module";
+      return EDConsts.mError + " Invalid file of packagenames to PackageExaminer Module";
     }
 
     try {
@@ -147,18 +132,18 @@ public class EDPackageExaminer extends EDModule {
       String outdatedPackages = doCompare(sendPackageNames(getPackageInfo(f)));
       
       if (outdatedPackages.equals("")) {
-	writeOut(modID + " " + targetUptoDate + "\n");
-	return mContinue + " Target is up todate!";
+	writeOut(EDConsts.modID + " " + EDConsts.targetUptoDate + "\n");
+	return EDConsts.mContinue + " Target is up todate!";
       }
       else {
-	writeOut(modID + "  outOfDate \n");
+	writeOut(EDConsts.modID + "  outOfDate \n");
 	writeOut(outdatedPackages + "\n");
 	//	System.out.println("Out of date packages are: " + outdatedPackages);
-	return mExecute + " RpmUpdate " + packageFile + " " + outdatedPackages;
+	return EDConsts.mExecute + " RpmUpdate " + packageFile + " " + outdatedPackages;
       }
     } catch (Exception e) {
       e.printStackTrace();
-      return mError + " " + e.getMessage();// + " " + e.getCause();
+      return EDConsts.mError + " " + e.getMessage();// + " " + e.getCause();
     }
 
   }
@@ -191,11 +176,11 @@ public class EDPackageExaminer extends EDModule {
     System.out.println("Sending: " + sendPackage);
 
     // now send the names and wait for response
-    writeOut(modID + " " + sendingNames + "\n");
+    writeOut(EDConsts.modID + " " + EDConsts.sendingNames + "\n");
     writeOut(sendPackage + "\n");
     String response = is.readLine();
-    if (!response.startsWith(modID + " " + gotNamesOK)) {
-      throw new Exception(mError + " Error sending package names to target");
+    if (!response.startsWith(EDConsts.modID + " " + EDConsts.gotNamesOK)) {
+      throw new Exception(EDConsts.mError + " Error sending package names to target");
     }
     return is.readLine();
     

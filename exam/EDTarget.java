@@ -12,7 +12,7 @@ import java.net.*;
 
 public class EDTarget implements Runnable {
     
-  private final static int EDTARGETPORT = 15001;
+  //  private final static int EDTARGETPORT = 15001;
   private String platform;
   
   public EDTarget(String sPlatform) {
@@ -41,7 +41,7 @@ public class EDTarget implements Runnable {
   private void listen() throws Exception {
     
     // setup connection
-    ServerSocket welcomeSocket = new ServerSocket(EDTARGETPORT);
+    ServerSocket welcomeSocket = new ServerSocket(EDConsts.EDTARGETPORT);
 
     while(true) {
       // start a Processor once we get an incomming connection

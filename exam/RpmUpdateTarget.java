@@ -9,17 +9,7 @@ import java.util.*;
  */
 public class RpmUpdateTarget extends EDModule {
 
-  // module return constants
-  private static final String mContinue = "CONT";
-  private static final String mExecute = "EXEC";
-  private static final String mError = "MERR";
-
-  // module comm constants
-  private static final String sendingFile = "FILE";
-  private static final String updatedOK = "UPOK";
-  private static final String doneSending = "DONE";
-
-  private static final String tmpRpmDir = "rpms/";
+  // ALL CONSTANTS ARE IN EDConsts.java
 
   OutputStream os;
   EDInputStream is;
@@ -31,24 +21,24 @@ public class RpmUpdateTarget extends EDModule {
 
     // check for the tempdir to store the rpms
     try {
-      File tempdir = new File(tmpRpmDir);
+      File tempdir = new File(EDConsts.tmpRpmDir);
       if (!tempdir.exists()) {
 	tempdir.mkdir();
       }
     }
     catch (Exception e) {
       System.out.println("Error creating temp directory for download");
-      return mError + " Error creating temp directory for download";
+      return EDConsts.mError + " Error creating temp directory for download";
     }
 
 
     // get the rpms
     try {
       String line = is.readLine();
-      while (!line.startsWith(doneSending)) {
+      while (!line.startsWith(EDConsts.doneSending)) {
 	System.out.println(line);
 	StringTokenizer st = new StringTokenizer(line);
-	if(!st.nextToken().equals(sendingFile) || st.countTokens() < 2) {
+	if(!st.nextToken().equals(EDConsts.sendingFile) || st.countTokens() < 2) {
 	  System.out.println("Error in file sending protocol");
 	  continue;
 	}
@@ -59,7 +49,7 @@ public class RpmUpdateTarget extends EDModule {
     catch (Exception e) {
       e.printStackTrace();
       System.out.println("Error receiving or writing file");
-      return mError;
+      return EDConsts.mError;
     }
       
 
@@ -71,17 +61,17 @@ public class RpmUpdateTarget extends EDModule {
 
     // send back ok
     try {
-      if (!updateResult.startsWith(mError)) {
-	writeOut(updatedOK + "\n");
+      if (!updateResult.startsWith(EDConsts.mError)) {
+	writeOut(EDConsts.updatedOK + "\n");
       }
       else {
 	writeOut("Update module error " + updateResult + "\n");
 	System.out.println("Update module error " + updateResult + "\n");
-	return mError + " " + "Update module error " + updateResult;
+	return EDConsts.mError + " " + "Update module error " + updateResult;
       }
       
       // delete everything
-      File tempdir = new File(tmpRpmDir);
+      File tempdir = new File(EDConsts.tmpRpmDir);
       File[] allfiles = tempdir.listFiles();
       for (int i = 0; i < allfiles.length; ++i) {
 	allfiles[i].delete();
@@ -93,7 +83,7 @@ public class RpmUpdateTarget extends EDModule {
       e.printStackTrace();
     }
     
-    return mContinue;
+    return EDConsts.mContinue;
   }
   
     
@@ -105,7 +95,7 @@ public class RpmUpdateTarget extends EDModule {
   private String doUpdate() {
     try {
       Runtime rt = Runtime.getRuntime();
-      Process proc = rt.exec("rpm -U --quiet --nosignature --nodigest " + tmpRpmDir + "*" );
+      Process proc = rt.exec("rpm -U --quiet --nosignature --nodigest " + EDConsts.tmpRpmDir + "*" );
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 	    
       String returnResult =  "";
@@ -120,7 +110,7 @@ public class RpmUpdateTarget extends EDModule {
     }
     catch (Exception e) {
       e.printStackTrace();
-      return mError + " Error during rpm update";
+      return EDConsts.mError + " Error during rpm update";
     }
   }
   
@@ -133,7 +123,7 @@ public class RpmUpdateTarget extends EDModule {
    * @throws IOException if there is an I/O error
    */
   private void getRpm(String rpmFileName, int length) throws IOException {
-    FileOutputStream rpmFileOut = new FileOutputStream(new File(tmpRpmDir + rpmFileName));
+    FileOutputStream rpmFileOut = new FileOutputStream(new File(EDConsts.tmpRpmDir + rpmFileName));
     byte[] rpmBytes = new byte[length];
     int readBytes = 0;
     while (readBytes < length) {
