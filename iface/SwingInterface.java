@@ -70,7 +70,9 @@ public class SwingInterface extends Interface {
 		  synchronized(sphereMgr) {    
 		      if (e.getClickCount() == 2) {
 			  int index = sphereList.locationToIndex(e.getPoint());
+			  System.out.println("SwingInterface closing DiscoveryClient.");
 			  QEDClient.dc.close();
+			  System.out.println("SwingInterface asking NetworkDevice to join new network.");
 			  (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork((Network) sphereMgr.getLocalSpheres().elementAt(index));
 		      }
 			  if(e.getButton() == MouseEvent.BUTTON3)

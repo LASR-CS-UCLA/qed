@@ -4,6 +4,7 @@ killall -9 dhclient.orig
 killall -9 qedhopper
 /sbin/route del default eth0
 /sbin/ifconfig wlan0 164.1.1.1 up
+/sbin/ifconfig eth0 164.1.1.2 up
 #/sbin/ifconfig wlan1 164.1.1.2 up
 /sbin/route add default wlan0
 java -Djava.library.path=. qed.client.QEDClient

@@ -19,10 +19,10 @@ import qed.sphere.*;
 public class DiscoveryClient extends EventObject implements Runnable,  RawPacketListener {
     
     // -1 := listen indefinitly
-    private static final int PACKET_COUNT = 10;
+    private static final int PACKET_COUNT = -1;
     // port packets will be comming from
     private static final String SRCPORT = "4999"; 
-    // the sepcific packets we are looking for
+    // the specific packets we are looking for
     
     //private static final String FILTER = "udp and ip broadcast and src port " + SRCPORT;
     private static final String FILTER = " ";
@@ -33,12 +33,13 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     private Set justSpheres;
     private SphereManager sphereMgr;
     
-    private long sphereTimeout = 5000;
+    private long sphereTimeout = 10000; //timeout networks in 10 secs
     private long sphereRenotification = 10000; // 10 seconds
     
     private DiscoveryMessage disMsg = new DiscoveryMessage();
     
-    public PacketCapture pc;
+    public SyncPacketCapture pc;
+    public SphereNotifier sn;
     private WirelessConfig wl;
 
     boolean die = false;
@@ -57,8 +58,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 
 
     public void close() {
-
 	die=true;
+	pc.close();
+	sn.close();
     }
     
 
@@ -70,8 +72,10 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	try {
 	    die = false;
 	    wl.setMonitor(true);
-	    pc = new PacketCapture();
-	    
+	    pc = new SyncPacketCapture();
+	    sn = new SphereNotifier(sphereRenotification);
+	    sn.addListener(this);
+	    (new Thread(sn)).start();
 	    System.out.println("Opening Device: " + device);
 	    pc.open(device, 512, true, 1000); //512 is snaplen, 1000 is timeout
 	    
@@ -113,18 +117,20 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     public void rawPacketArrived(RawPacket packet) {
 	//	System.out.println(ViewBytes.viewBytes(packet.getData(),8));  
 	long t = (new Date()).getTime();
-        Network sphere = processPacket(packet);
 	Network tmp;
-	if(sphere==null) return;
-	
+        if(packet !=null) {
+	    Network sphere = processPacket(packet);
 
-	if (!sphereMgr.containsLocalSphere(sphere)) {
-	    //new network detected!
-	    sphereMgr.addLocalSphere(sphere);
+	    if(sphere==null) return;
+	    
+	    
+	    if (!sphereMgr.containsLocalSphere(sphere)) {
+		//new network detected!
+		sphereMgr.addLocalSphere(sphere);
 	    //connectedNetworks = disMsg.get();
+	    }
+	    else sphereMgr.touchLocalSphere(sphere);
 	}
-	else sphereMgr.touchLocalSphere(sphere);
-
 	// clean up spheres list
 
 	try {
@@ -343,7 +349,33 @@ public Network processPacket(RawPacket packet)
 
 }
 
+class SphereNotifier implements Runnable {
+    long notifySphereTimeout = 0;
+    DiscoveryClient dc = null;
+    boolean die = false;
+    public SphereNotifier(long notificationInterval) {
+	notifySphereTimeout = notificationInterval;
+    }
+    
+    public void addListener(DiscoveryClient client) {
+	dc = client;
+    }
+    
+    public void close() {
+	die = true;
+    }
+    
+    public void run() {
+	while(!die) {
+	    try {
+	    Thread.sleep(notifySphereTimeout);
+	    } catch (Exception e){e.printStackTrace();}
+	    if(dc!=null) dc.rawPacketArrived(null);
+	}
+    }
+    
 
+}
 
 
 

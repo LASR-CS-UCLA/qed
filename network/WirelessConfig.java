@@ -87,6 +87,7 @@ public class WirelessConfig {
 	    //(rt.exec("echo /sbin/iwpriv " + iface + " monitor 0 0")).waitFor();
             //(rt.exec("echo /sbin/iwpriv " + iface + " card_reset")).waitFor();
             //(rt.exec("echo /sbin/iwpriv " + iface + " monitor 0 0")).waitFor();
+	    
 	    Thread.sleep(500);
 	    (rt.exec(new String[] { "/sbin/iwconfig", 
 				    iface, 
