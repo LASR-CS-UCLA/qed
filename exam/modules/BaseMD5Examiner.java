@@ -123,7 +123,7 @@ public class BaseMD5Examiner extends EDModule {
    * @returns String the contents of the file;
    * @throws Exception if something is wrong
    */
-  String initModule(String filename) throws Exception {
+  private String initModule(String filename) throws Exception {
     byte [] fileBytes;
     File packageList = new File(filename);
     if (!packageList.exists()) { throw new Exception (" Invalid filename to BaseMD5Examiner: " + filename); }
@@ -142,7 +142,7 @@ public class BaseMD5Examiner extends EDModule {
    * @param fileContents is the contents of the file we opened
    * @returns String the list of packages
    */
-  String createPackageList(String fileContents) {
+  private String createPackageList(String fileContents) {
     StringTokenizer st = new StringTokenizer(fileContents, " \n|");
     String returnMe = "";
     packNames = new HashMap();
@@ -162,7 +162,7 @@ public class BaseMD5Examiner extends EDModule {
    * @param packList the list of packages to send
    * @throws Exception if something is wrong
    */
-  void sendFiles(String packList) throws Exception {
+  private void sendFiles(String packList) throws Exception {
     if (packNames == null) {
       throw new Exception("Package to PackageFileName hash has not been initialized");
     }
@@ -176,7 +176,7 @@ public class BaseMD5Examiner extends EDModule {
 
       System.out.println("Sending: " + fileName + " " + rpm.length());
       fileName = fileName.substring(fileName.indexOf('/') +1);
-      writeOut(rpmFile + " " + fileName + " " + rpm.length() + "\n");
+      writeOut(rpmFile + " " + justFileName(fileName) + " " + rpm.length() + "\n");
       FileInputStream fs = new FileInputStream(rpm);
       fileBytes = new byte[(int) rpm.length()];
       fs.read(fileBytes);
@@ -185,6 +185,19 @@ public class BaseMD5Examiner extends EDModule {
     }
     writeOut(modDone + "\n");
   }
+
+  /**
+   * Helper function for sendFiles()... this removes all the
+   * directories, and sends just the filename from the string variable
+   */
+   private String justFileName(String f) {
+     String returnString = new String(f); // get a copy 
+     while (returnString.indexOf('/') != -1) {
+       returnString = returnString.substring(returnString.indexOf('/') +1);
+     }
+     return returnString;
+   }
+
 
 
   /**

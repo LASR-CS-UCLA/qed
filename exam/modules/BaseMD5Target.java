@@ -264,6 +264,7 @@ public class BaseMD5Target extends EDModule {
     rpmList = new LinkedList();
     String fileLine = is.readLine();
     while (!fileLine.startsWith(modDone)) {
+      System.out.println(fileLine);
       StringTokenizer st = new StringTokenizer(fileLine);
       st.nextToken();
       String fileName = st.nextToken();
