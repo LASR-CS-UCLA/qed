@@ -1,4 +1,3 @@
-
 package qed.discovery;
 
 
@@ -8,7 +7,6 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import java.beans.*;
-
 
 /**
  * Discover server. Broadcasts a UDP packet with this spheres base
@@ -20,13 +18,10 @@ public class DiscoveryServer implements Runnable  {
     public int beaconvar = 0;
     private boolean _die = false;
     private String panoplyBeacon = "QED-Boelter-3564";
-    
     private static final int SRCPORT = 4999;
-    private static final String BCAST = "255.255.255.255";
+    private static final String BCAST = "131.179.188.255";
     private static final String DESTHOST = BCAST;
-
     private static final String iface = "wlan0"; //pull this out of QED.properties
-
     private static Network localnet;
     private static InetAddress localadd;
     
@@ -37,13 +32,6 @@ public class DiscoveryServer implements Runnable  {
    */
   public void run() {
     try {
-			
-			
-      //
-      // Open a file and get all the service information or doe fancy
-      // ServiceEntry stuff...
-      //
-
 	NetworkInterface nic = NetworkInterface.getByName(iface);
 	Enumeration addresses = nic.getInetAddresses();
 	byte []qedheader = (new String("QED")).getBytes();
@@ -52,19 +40,16 @@ public class DiscoveryServer implements Runnable  {
 	localnet.setManaged(false);
 	localnet.setWEP(false);
 	localnet.setIPSecGateway(localadd);
-	
-	
 	DatagramSocket ds = new DatagramSocket(SRCPORT,localadd);
 	ByteArrayOutputStream baos = new ByteArrayOutputStream();
-	XMLEncoder xenc = new XMLEncoder(baos);
 	baos.write(qedheader,0,qedheader.length);
-	xenc.writeObject(localnet);
-	
+	byte []networkdesc = localnet.writeOut().getBytes();
+	baos.write(networkdesc);
+	baos.flush();
+	baos.close();
       while (!_die) {
-	
-	//System.out.println(new String(baos.toByteArray()));
 	  ds.send(new DatagramPacket(baos.toByteArray(),
-				     panoplyBeacon.length(),
+				     baos.size(),
 				     InetAddress.getByName(DESTHOST),
 				     SRCPORT));
 	  Thread.sleep(WAITTIME);
@@ -75,7 +60,6 @@ public class DiscoveryServer implements Runnable  {
     }
   }
   
-
   /**
    * For the controlling thread to tell this one to stop.
    */

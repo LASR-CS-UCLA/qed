@@ -115,6 +115,19 @@ public class Network implements Serializable {
 		return managed == false ? "ad-hoc" : "Managed";
 	}
 
+public String writeOut() {
+  StringBuffer sb = new StringBuffer();
+  sb.append("<network name="+networkname);
+  sb.append(" channel="+channel);
+  sb.append(" managed="+managed);
+  sb.append(" ipsecgw="+ipsecgateway.toString());
+  sb.append(" answersdhcp="+answersdhcp);
+  sb.append(">");
+  
+  sb.append("</network>");
+  return new String(sb);
+}
+  
 public String toString() {
     return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : managed " + managed + " : mac " + ViewBytes.viewBytes(macaddr,6)));
     }	
