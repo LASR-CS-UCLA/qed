@@ -160,7 +160,7 @@ public class EDPackageExaminer extends EDModule {
       else {
 	writeOut(modID + " " + targetOutofDate + "\n");
 	writeOut(outdatedPackages + "\n");
-	return mExecute + " Null " + outdatedPackages + "\n";
+	return mExecute + " Null " + outdatedPackages;
       }
     } catch (Exception e) {
       e.printStackTrace();

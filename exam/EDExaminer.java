@@ -224,7 +224,7 @@ public class EDExaminer implements Runnable {
     System.out.println(line);
     String result;
     if (line.startsWith(rModuleAccept)) {
-
+      System.out.println("");
       byte examModBytes[] = getModBytes(platform, module, false);
       EDModule m = (EDModule) loadModule(module, examModBytes);
       result = m.start(is,os,args);

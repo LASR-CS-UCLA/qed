@@ -208,11 +208,11 @@ public class EDTargetProcessor implements Runnable {
 	String result;
 	
 	if (acceptmodule) {
-	  System.out.println(rModuleAccept + " Request Acepted\n");
+	  System.out.println(rModuleAccept + " Request Acepted, running " + modName + ":");
 	  writeOut(rModuleAccept + " Request Acepted\n");
 	  result = m.start(is,os,modArgs); // run the module
 	} else {
-	  System.out.println(rModuleDeny + " Request Denied\n");
+	  System.out.println(rModuleDeny + " Request Denied");
 	  writeOut(rModuleDeny + " Request Denied\n");
 	  result = "Module has been Denied";
 	}
