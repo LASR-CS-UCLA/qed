@@ -1,6 +1,7 @@
 
 
 import java.net.*;
+import java.util.*;
 
 /**
  * EDTarget is run on the target by ???. It listens for connections
@@ -13,16 +14,21 @@ import java.net.*;
 public class EDTarget implements Runnable {
     
   //  private final static int EDTARGETPORT = 15001;
+  private boolean _die = false;
   private String platform;
-  
-  public EDTarget(String sPlatform) {
+  private QEDClient qedc;
+
+  public EDTarget(String sPlatform) 
+  {
+    // setup the EDTarget
     platform = sPlatform;
   }
   
   /**
    * Starts the EDTarget Thread
    */
-  public void run() {
+  public void run() 
+  {
     try {
       listen();
     }
@@ -31,31 +37,55 @@ public class EDTarget implements Runnable {
     }
   }
   
-    
+  /**
+   * Kill the server socket and exit the thread
+   */
+  public void die() {
+    _die = true;
+  }
+
   /**
    * Main method which accepts incomming connections and starts a
    * thread to handel the connection.
    *
    * @throws Exception if something goes wrong
    */
-  private void listen() throws Exception {
+  private void listen() throws Exception 
+  {
     
     // setup connection
     ServerSocket welcomeSocket = new ServerSocket(EDConsts.EDTARGETPORT);
 
-    while(true) {
+    Thread thread = null;
+    while(!_die) {
       // start a Processor once we get an incomming connection
       Socket s = welcomeSocket.accept();
       EDTargetProcessor p = new EDTargetProcessor(s, platform);
-      Thread thread = new Thread(p);
+      p.addListener(qedc);
+      thread = new Thread(p);
       thread.start();
     }
-    
-    //      welcomeSocket.close();
+    welcomeSocket.close();
+    if (thread != null) {
+      thread.join();
+    }
   }
   
 
-  public static void main(String Argv[]) {
+  /**
+   * Stores the QEDClient, so the EDTarget processor can send an Event
+   * back up to the QEDClient.
+   *
+   * @param _qedc is the QEDclient which started this thread and will
+   * be waiting for the events.
+   */
+  public void addListener(QEDClient _qedc) {
+    qedc = _qedc;
+  }
+
+
+  public static void main(String Argv[])
+  {
     if (Argv.length == 0) {
       System.out.println("usage: java EDTarget platform_string");
       System.exit(-1);
@@ -69,7 +99,10 @@ public class EDTarget implements Runnable {
       e.printStackTrace();
     }
   }
-  
+ 
+
+
+
   
 }
 

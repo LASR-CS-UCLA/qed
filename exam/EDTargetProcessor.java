@@ -26,18 +26,22 @@ import java.security.MessageDigest;
  *
  * @author panoply@lasr.cs.ucla.edu
  */
-public class EDTargetProcessor implements Runnable {
+public class EDTargetProcessor extends EventObject implements Runnable {
 
   private Socket socket;
   private String platform;
   private EDInputStream is;
   private OutputStream os;
 
- 
   // ALL CONSTANTS ARE IN EDConsts.java
 
+  // for the event stuff
+  private Vector listeners = new Vector();
+  private EDMessage edm = new EDMessage();
   
   public EDTargetProcessor(Socket s, String sPlatform) throws Exception{
+    // setup the EventObject
+    super(new Object());
     socket = s;
     //    InputStream instream = socket.getInputStream();
     //    is = new EDInputStream(instream);
@@ -172,12 +176,18 @@ public class EDTargetProcessor implements Runnable {
 	m = (EDModule) loadModule(modName, modBytes);
 	
 	// now decide and run
-	System.out.println("\nModule info: " + m.getInfo() + "\n");
+	//	System.out.println("\nModule info: " + m.getInfo() + "\n");
+	edm.set("\nModule info: " + m.getInfo() + "\n" +
+		"Module args: " + modArgs + "\n\n");
+	notifyListeners();
 	
-	// deciding logic/method call/policy lookup goes here
+	// parse message and decide.
 	boolean acceptmodule = true;
-	String result;
+	if(!edm.get().equals(EDMessage.ACCEPTMODULE)) {
+	  acceptmodule = false;
+	}
 	
+	String result;
 	if (acceptmodule) {
 	  System.out.println(EDConsts.rModuleAccept + " Request Acepted, running " + modName + ":");
 	  writeOut(EDConsts.rModuleAccept + " Request Acepted\n");
@@ -369,6 +379,52 @@ public class EDTargetProcessor implements Runnable {
     System.out.println("Module " + modName + " in cache");
     return true;
   }
+
+
+  
+
+  //
+  // EVENT STUFF for communication with higher and lower threads.
+  //
+
+  /**
+   * Register a listener. This should be done by EDTarget, and
+   * EDTarget should set it to whoever wants to the accepting of
+   * modules or not.
+   *
+   * @param el is the listner to register
+   */
+  public void addListener(QEDClient el)
+  {
+    listeners.add(el);
+  }
+
+  /**
+   * Unregister a listener.
+   *
+   * @param el is the listener to unregister
+   */
+  public void removeListener(QEDClient el) {
+    listeners.remove(el);
+  }
+
+  /**
+   * This is called after we find out what a modules does.
+   *
+   */
+  protected void notifyListeners() {
+    for (int i=0; i < listeners.size(); i++) {
+      QEDClient el = (QEDClient) listeners.elementAt(i);
+      el.handelEDEvent(edm);
+    }
+  }
+
+  /**
+   * EventObject's getSource implementation returns self as source
+   *
+   * @returns this source
+   */
+  public Object getSource() { return this; }
   
   
 }
