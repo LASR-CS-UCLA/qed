@@ -31,12 +31,12 @@ public class Sphere extends HashMap implements Runnable {
 					       
     static private ServerSocket extSrvSock = null;                           
     
-    protected HashMap eventListeners = new HashMap();
+    protected Vector []eventListeners = new Vector[SphereEvent.NUM_EVENTS];
 
     public Sphere(String spherename) {
 	System.out.println("Creating sphere " + spherename);
 	myname = spherename;
-	
+	initEventRegistry();
 	//identify if sphere already exists, and if so, join it
        	//find the Sphere Manager, if one exists
 	//otherwise, start one.
@@ -141,9 +141,16 @@ public class Sphere extends HashMap implements Runnable {
  **/
 	
 
+    void initEventRegistry() {
+	for(int i=0;i<SphereEvent.NUM_EVENTS; i++) {
+	    eventListeners[i] = new Vector();
+		}
+	    }
+
     //register an external event handler
     public void registerListener(int eventtype, int frequency, SphereHandle sh, SphereEventListener listener) {
-	
+	eventListeners[eventtype].add(new RegisteredListener(sh, listener));
+	System.out.println("Event listener registered.");
     }
 
     public void removeListener(SphereEventListener listener) {

@@ -5,7 +5,9 @@ TARGETS = Sphere.class \
 	  SphereHandle.class \
 	  SphereEvent.class \
 	  SphereJoinEvent.class \
-
+	  RegisteredListener.class \
+	  SphereConfirmJoinEvent.class \
+          
 
 PROJECT_DIR = ../
 
