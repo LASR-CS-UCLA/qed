@@ -16,12 +16,16 @@ public class EDServer implements Runnable {
     private static final String CONFNAME = "exam.conf";
     private InetAddress targetIP;
     private Socket sock;
-    private BufferedReader inbuf;
-    private DataOutputStream outbuf;
-    private String platform;
+    private InputStream is;
+    private OutputStream os;
+    private ConfPlatformList cpl;
 
-	public EDServer(InetAddress tip) {
+	public EDServer(InetAddress tip) throws Exception {
 		targetIP = tip;
+		sock = new Socket(targetIP, EDCLIENTPORT);
+		is = sock.getInputStream();
+		os = sock.getOutputStream();
+		loadConfig();
 	}
 
 	/** Set up the socket, and initiate communication with 1 target
@@ -30,19 +34,60 @@ public class EDServer implements Runnable {
     public void run() {
 		try {
 			loadConfig();
-			sock = new Socket(targetIP, EDCLIENTPORT);
-			inbuf = new BufferedReader(new InputStreamReader(sock.getInputStream()));
-			outbuf = new DataOutputStream(sock.getOutputStream());
-			outbuf.writeBytes("examplatform?\n");
-			platform = inbuf.readLine();
-			System.out.println("Got platform " + platform);
-			outbuf.writeBytes("done\n");
-			sock.close();
+			
+			byte oneByte[] = new byte[1];
+			byte twoByte[] = new byte[2];
+			oneByte[0] = 0x01;
+			os.write(oneByte);
+			is.read(twoByte);
+			if (twoByte[0] != 0x02) {
+				throw new Exception("comm error, expected code 0x02");
+			}
+			byte tempBuf[] = new byte[twoByte[1]];
+			is.read(tempBuf);
+			String platform = new String(tempBuf);
+			
+			ConfPlatformEntry cpe = cpl.findEntry(platform);
+			if (cpe == null) {
+				throw new Exception("Platform not found");
+			}
+			
+			ListIterator li = cpe.modules.listIterator(0);
+			while (li.hasNext()) {
+				ConfModuleEntry cme = (ConfModuleEntry)li.next();
+				twoByte[0] = 0x04;
+				if (cme.module.length() < 255) {
+					twoByte[1] = (byte) cme.module.length();
+					os.write(twoByte);
+					os.write(cme.module.getBytes());
+				}
+				else {
+					twoByte[1] = (byte) 0xFF;
+					os.write(twoByte);
+					os.write((cme.module.substring(0,254)).getBytes());
+				}
+				byte modBytes[] = loadModule("modules/" + platform + "/ED" + cme.module + "Target.class");
+				System.out.println(modBytes.length);
+				cme.print();
+			}
+			
+			// sock.close();
 		}
 		catch (Exception e) {
 			e.printStackTrace();
 		}
     }
+
+	private byte[] loadModule(String fileName) throws Exception {
+		System.out.println(fileName);
+		File classFile = new File(fileName);
+
+		int length = (int) classFile.length();
+		FileInputStream inStream = new FileInputStream(classFile);
+		byte[] classBytes = new byte[length];
+		inStream.read(classBytes);
+		return classBytes;
+	}
 
     public static void main(String Argv[]) throws Exception {
 
@@ -90,23 +135,45 @@ public class EDServer implements Runnable {
 		BufferedReader fBuf = new BufferedReader(fReader);
 		
 		String str;
-		String plat = "default";
+		ConfPlatformEntry cpe = null;
+		cpl = new ConfPlatformList();
 
 		str = fBuf.readLine();
 		while (str != null) {
 			if (!str.startsWith("#")) {
 				StringTokenizer strTok = new StringTokenizer(str, " ");
+				if (!strTok.hasMoreTokens()) {
+					str = fBuf.readLine();
+					continue;
+				}
 				String token = strTok.nextToken();
-				if (token.equals(""));
-				System.out.println(token);
+				if (token.equals("platform")) {
+					if (strTok.countTokens() != 1) {
+						throw new Exception("Error in config, platform line");
+					}
+					token = strTok.nextToken();
+					cpe = cpl.newEntry(token);
+				}
+				else if (token.equals("addmodule")) {
+					if (cpe == null) {
+						throw new Exception("Error in config, addmodule before platform");
+					}
+					if (!strTok.hasMoreTokens()) {
+						throw new Exception("Error in config, addmodule line");
+					}
+					token = strTok.nextToken();
+					String fail;
+					if (strTok.hasMoreTokens()) {
+						fail = strTok.nextToken();
+					}
+					else {
+						fail = "";
+					}
+					cpe.addEntry(token, fail);
+				}
 			}
 			str = fBuf.readLine();
 		}
-		
-		ConfPlatformEntry cpe = new ConfPlatformEntry("linux");
-		cpe.addEntry("mod1", "fail");
-		cpe.addEntry("mod2", "fail2");
-		cpe.print();
 	}
 
 	private class ConfPlatformList {
@@ -117,10 +184,28 @@ public class EDServer implements Runnable {
 		}
 		
 		public ConfPlatformEntry findEntry(String tag) {
+			ListIterator li = platforms.listIterator(0);
+			while (li.hasNext()) {
+				ConfPlatformEntry cpe = (ConfPlatformEntry)li.next();
+				if (cpe.platform.equals(tag)) {
+					return cpe;
+				}
+			}
+			return null;
+		}
+		
+		public ConfPlatformEntry newEntry(String tag) {
+			ConfPlatformEntry cpe = findEntry(tag);
+			if (cpe == null) {
+				cpe = new ConfPlatformEntry(tag);
+			}
+			platforms.add(cpe);
+			return cpe;
+		}
+	}
 			
-
 	private class ConfPlatformEntry {
-		private LinkedList modules;
+		public LinkedList modules;
 		public String platform;
 		
 		public ConfPlatformEntry(String sPlatform) {

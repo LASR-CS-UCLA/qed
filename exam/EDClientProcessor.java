@@ -82,12 +82,13 @@ public class EDClientProcessor implements Runnable {
 	twoByte[0] = 0x02;
 	if (platform.length() < 255) {
 	    twoByte[1] = (byte) platform.length();
+	    os.write(twoByte);
 	    os.write(platform.getBytes());
 	} else {
 	    twoByte[1] = (byte) 0xFF;
+	    os.write(twoByte);
 	    os.write((platform.substring(0,254)).getBytes());
 	}
-	os.write(twoByte);
 	
 
 
@@ -96,10 +97,11 @@ public class EDClientProcessor implements Runnable {
 	 */
 	is.read(oneByte);
 	if (oneByte[0] != 0x04) {
+		System.out.println(oneByte[0]);
 	    throw new Exception("EDClientProcessor: netcomm error... expectin 0x04");
 	}
 	
-	while (oneByte[0] != 0x04) {
+	while (oneByte[0] == 0x04) {
 	    // get size
 	    is.read(oneByte);
 	    int size = (int) oneByte[0];
@@ -109,6 +111,8 @@ public class EDClientProcessor implements Runnable {
 	    is.read(modn);
 	    String cName = new String(modn);
 	    String cHash = new String("");
+	    
+	    System.out.println("mod name: " + cName);
 	    
 	    // check if exists, and load
 	    if (moduleExists(cName,cHash)) {
