@@ -279,7 +279,9 @@ public class EDExaminer implements Runnable {
    * @return byte[] the raw module bytes
    */
   private byte[] getModBytes(String platform, String modName, boolean target) throws Exception {
+  
     // first read in the file
+ 
     File modFile;
     try {
       if (target) {
@@ -300,10 +302,8 @@ public class EDExaminer implements Runnable {
     inStream.read(modBytes);
     inStream.close();
     return modBytes;
-  }
-  
+  }  
  
-  
   /**
    * This loads the module using the bytes as a parameter
    *

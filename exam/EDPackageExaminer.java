@@ -37,6 +37,8 @@ public class EDPackageExaminer extends EDModule {
   InputStream is;
   HashMap examHM;
 
+	String packageFile;
+
   public String start(InputStream _is, OutputStream _os, String args) {
 
     is = _is;
@@ -49,10 +51,12 @@ public class EDPackageExaminer extends EDModule {
       return mError + " Invalid Parameters to PackageExaminer Module";
     }
 
+	packageFile = st.nextToken();
+
     if(st.nextToken().equals("Target")) {
-      return examOnTarget(new File(st.nextToken()));
+      return examOnTarget(new File(packageFile));
     } else {
-      return examOnExaminer(new File(st.nextToken()));
+      return examOnExaminer(new File(packageFile));
     }
 
   }
@@ -94,7 +98,7 @@ public class EDPackageExaminer extends EDModule {
       else {
 	response = br.readLine();
 	System.out.println(mExecute + " Null " + response);
-	return mExecute + " Null " + response;
+	return mExecute + " RpmUpdate " + packageFile + " " + response;
       }
     }
     catch (Exception e) {
@@ -157,9 +161,9 @@ public class EDPackageExaminer extends EDModule {
 	return mContinue + " Target is up todate!";
       }
       else {
-	writeOut(modID + " " + targetOutofDate + "\n");
+	writeOut(modID + "  outOfDate \n");
 	writeOut(outdatedPackages + "\n");
-	return mExecute + " Null " + outdatedPackages;
+	return mExecute + " RpmUpdate " + packageFile + " " + outdatedPackages;
       }
     } catch (Exception e) {
       e.printStackTrace();
@@ -188,6 +192,8 @@ public class EDPackageExaminer extends EDModule {
       String name = st.nextToken();
       sendPackage += name + " ";
       examHM.put(name, new Integer(st.nextToken()));
+      // remove the full file name
+      st.nextToken();
     }
         System.out.println("Sending: " + sendPackage);
 

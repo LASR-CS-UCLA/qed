@@ -157,6 +157,8 @@ public class EDPackageTarget extends EDModule {
       String name = st.nextToken();
       comparePackage += name + " ";
       hm.put(name, new Integer(st.nextToken()));
+      // toss out the full file name
+      st.nextToken();
     }
 
     //    System.out.println("Local packages we compare to: " + comparePackage);
