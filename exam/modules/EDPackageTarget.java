@@ -245,7 +245,7 @@ public class EDPackageTarget extends EDModule {
   private void sendPackageInfo(String packages) throws Exception {
       Runtime rt = Runtime.getRuntime();
       System.out.println("collection package information with command: " + "rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
-      Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}\n");
+      Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|\n");
       //    BufferedReader in = new BufferedReader(new InputStreamReader(in_bufs));
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
       writeOut(EDConsts.modID + " " + EDConsts.gotNamesOK + "\n");

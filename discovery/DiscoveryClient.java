@@ -93,7 +93,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 		pc.capture(PACKET_COUNT);
 	    
 }
-	    
+	    pc = null;
+	    System.gc();
+	    System.runFinalization();
 	    wl.setMonitor(false);
 
 	}
