@@ -73,13 +73,7 @@ public class EDPackageExaminer extends EDModule {
       return mError + " Invalid file of packagenames to PackageExaminer Module";
     }
 
-
-    String response = "";
-
-    //
     // Read in the package info
-    //
-
     int length = (int) f.length();
     byte[] fileBytes = new byte[length];
     try {
@@ -91,40 +85,22 @@ public class EDPackageExaminer extends EDModule {
       e.printStackTrace();
       return mError + " Error reading file of packagesnames in PackageExaminer";
     }
-
     System.out.println("Going to send:\n" + new String(fileBytes));
     
 
-    //
     // send the package info and wait for OK
-    //
-    try { 
-      int retry = sendRetry;
-      while (!(response.startsWith(modID + " " + gotAllOK) || retry == 0)) {
-	writeOut(modID + " " + sendingAll + " " + length + "\n");
-	os.write(fileBytes);
-	response = br.readLine();
-	retry--;
-      }
-      //      if (retry == 0) {
-      //	System.out.println(mError + " Target error receiving All package info");
-      //	return mError + " Target error receiving All package info";
-      //      }
-    }
-    catch (Exception e) {
+    try {
+      sendAllInfo(fileBytes);
+    } catch (Exception e) {
       System.out.println(mError + " Error sending/recieving package info to Target in PackageExaminer");
       e.printStackTrace();
       return mError + " Error sending/recieving package info to Target in PackageExaminer";
     }
 
 
-    //
     // wait for the results response
-    //
     try {
-      System.out.println("Waiting for response");
-      response = br.readLine();
-      System.out.println("Got response: " + response);
+      String response = br.readLine();
       if (response.equals(modID + " " + targetUptoDate)) {
 	System.out.println(mContinue + " Target Packages are up to date");
 	return mContinue + " Target Packages are up to date";
@@ -143,6 +119,31 @@ public class EDPackageExaminer extends EDModule {
     }
 
   }
+
+
+
+  /**
+   * This sends the whole package list with build dates and waits for
+   * the OK response.
+   *
+   * @param fileBytes the bytes to be sent
+   */
+  private void sendAllInfo(byte[] fileBytes) throws Exception {
+    String response = "";
+    int retry = sendRetry;
+    while (!(response.startsWith(modID + " " + gotAllOK) || retry == 0)) {
+      writeOut(modID + " " + sendingAll + " " + fileBytes.length + "\n");
+      os.write(fileBytes);
+      response = br.readLine();
+      retry--;
+    }
+    //      if (retry == 0) {
+    //	System.out.println(mError + " Target error receiving All package info");
+    //	return mError + " Target error receiving All package info";
+    //      }
+  }
+
+
 
 
   private String examOnExaminer(File f) {

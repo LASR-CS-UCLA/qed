@@ -56,12 +56,17 @@ public class EDPackageTarget extends EDModule {
 
 
 
-
+  /**
+   * Handels the communication if the package comparisons are goign to
+   * be done on the Target. It a list of packages and their build
+   * dates, then compares them to the local packages to be done and passes up the
+   * information about what module should be run.
+   *
+   * @returns String returning info to the ED framework
+   */
   private String examOnTarget() {
 
-    //
     // get the package info and return OK
-    //
     String packageInfo;
     try {
       packageInfo = getRemotePackageInfo();
@@ -71,17 +76,12 @@ public class EDPackageTarget extends EDModule {
       System.out.println(mError + " Error sending/receiving package info from Examiner ");
       return mError + " Error sending/receiving package info from Examiner ";
     }
-
     System.out.println("Got package info: " + packageInfo);
     
-    //
     // do compare
-    //
     String needUpdates = localCompare(packageInfo);
 
-    //
     // send response
-    //
     try {
       if (needUpdates.equals("")) {
 	System.out.println(modID + " " + targetUptoDate);
@@ -100,12 +100,13 @@ public class EDPackageTarget extends EDModule {
       return mError + " Error sending packaget update info: " + needUpdates;
     }
 
-    //
     // take action
-    //
     return "Packages which need updating are: " + needUpdates;
 
   }
+
+
+
 
   /**
    * This get the list of packages and build dates from the Examier so
@@ -136,12 +137,20 @@ public class EDPackageTarget extends EDModule {
     dis.readFully(dataBytes);
     
     writeOut(modID + " " + gotAllOK + "\n");
-
     return new String(dataBytes);
     
   }
   
 
+
+
+  /**
+   * This method takes the list of packages and build dates received
+   * from the Examiner and compares them to the local packages.
+   *
+   * @param packageInfo the list of packages and build dates
+   * @return String the list of out of date packages
+   */
   private String localCompare(String packageInfo) {
 
     StringTokenizer st = new StringTokenizer(packageInfo, "| \n");
@@ -166,8 +175,10 @@ public class EDPackageTarget extends EDModule {
       String pName;
       while ((pName = in.readLine()) != null) {
 	System.out.println("PT: doing compare for: " + pName);
-	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
-	  returnResult += pName + " ";
+	if (!pName.startsWith("package ")) {
+	  if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
+	    returnResult += pName + " ";
+	  }
 	}
       }
     }
@@ -176,7 +187,6 @@ public class EDPackageTarget extends EDModule {
     }
 
     return returnResult;
-
   }
 
 
@@ -209,15 +219,6 @@ public class EDPackageTarget extends EDModule {
   public String getInfo() {
     return "This is the PackageTarget Module";
   }
-
-
-
-
-
-
-
-
-
 
 
 
