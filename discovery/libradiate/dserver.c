@@ -23,20 +23,18 @@ int main(int argc, char **argv) {
   /* initialize our dummy libnet context, needed for packet construction */
   dp->l = libnet_init(
 		      LIBNET_RAW4_ADV, /*injection type*/
-		      "eth1", /*network interface */
+		      NULL, /*network interface */
 		      err_buf); /* errbuf */
 
   
   /* set the BSSID */
   /* !!!!!!!!!!! convert to hex! or is this good the way it is? */
   
-  //  bssid = malloc(7);
-  //  *bssid = "panoply";
   unused = 7;
   dp->bssid = libnet_hex_aton("0000000", &unused);
 
   /* set the destination IP */
-  if (!(dp->dst_ip = libnet_name2addr4(dp->l, "255.255.255.255",
+  if (!(dp->dst_ip = libnet_name2addr4(dp->l, "131.179.188.1",
 				       LIBNET_RESOLVE))) {
     fprintf(stderr, "Bad destination IP address: %s\n", "255.255.255.255");
     return(EXIT_FAILURE);
@@ -47,7 +45,7 @@ int main(int argc, char **argv) {
   dp->dst_mac = libnet_hex_aton("000000000000", &unused);
 
   /* set teh source IP address */
-  if (!(dp->src_ip = libnet_name2addr4(dp->l, "131.179.187.11",
+  if (!(dp->src_ip = libnet_name2addr4(dp->l, "131.179.188.144",
 				       LIBNET_RESOLVE))) {
     fprintf(stderr, "Bad source IP address: %s\n", "131.179.187.11");
     return(EXIT_FAILURE);
@@ -68,7 +66,7 @@ int main(int argc, char **argv) {
     return (EXIT_FAILURE);
   }
 
-  /* get our radiate context */
+  /* get the radiate context */
   dp->r = radiate_init(0, err_buf);
   if (dp->r == NULL) {
     fprintf(stderr, "radiate_int(): %s", err_buf);
@@ -131,7 +129,7 @@ int main(int argc, char **argv) {
   c = radiate_write (dp->frame, sizeof (struct hfa384x_tx_frame) +
 		     LIBNET_802_2SNAP_H + ip_packet_s, dp->r);
   if (c == -1) {
-    fprintf(stderr, "radiate_write(): %s", radiate_geterror(dp->r));
+    fprintf(stderr, "radiate_write(): %s\n", radiate_geterror(dp->r));
   }
   else {
     fprintf(stderr, "radiate_write(): wrote %d bytes\n", c);

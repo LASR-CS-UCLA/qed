@@ -17,7 +17,7 @@ struct dserver_pack
   radiate_t *r;              /* radiate context */
   libnet_t *l;                 /* libnet context */
   u_char protocol;       /* protocol */
-  u_char *frame;         /* rame pointer */
+  u_char *frame;         /* frame pointer */
   u_char *dst_mac;     /* destination MAC addresss */
   u_char *src_mac;     /* sourfce MAC address */
   u_char *bssid;          /* BSSID address */
