@@ -1,3 +1,4 @@
+
 package qed.exam;
 
 import java.io.*;
@@ -304,8 +305,11 @@ public class EDExaminer implements Runnable {
     
     
     InetAddress IP = InetAddress.getByName(Argv[0]);
+    long begintime = System.currentTimeMillis();
     EDExaminer ed = new EDExaminer(IP);
     ed.run();
+    long endtime = System.currentTimeMillis();
+    System.out.println("\n\n\n--------------------------------\n Total Run time was:\n" + (endtime - begintime) + " miliseconds\n-----------------------------\n\n\n");
 
   }
   

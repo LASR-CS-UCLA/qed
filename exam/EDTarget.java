@@ -61,10 +61,15 @@ public class EDTarget implements Runnable {
     while(!_die) {
       // start a Processor once we get an incomming connection
       Socket s = welcomeSocket.accept();
+      long begintime = System.currentTimeMillis();
       EDTargetProcessor p = new EDTargetProcessor(s, platform);
       p.addListener(qedc);
       thread = new Thread(p);
       thread.start();
+      thread.join();
+      long endtime = System.currentTimeMillis();
+      System.out.println("\n\n\n--------------------------------\n Total Run time was:\n" + (endtime - begintime) + " miliseconds\n-----------------------------\n\n\n");
+
     }
     welcomeSocket.close();
     if (thread != null) {

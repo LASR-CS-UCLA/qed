@@ -13,6 +13,7 @@ public class EDMessage {
 
   private boolean available;
   private String message;
+  private String newArgs;
 
   public EDMessage() {
     available = false;
@@ -44,6 +45,10 @@ public class EDMessage {
     notifyAll();
   }
   
-
-
+  public synchronized void setArgs(String a) {
+    newArgs = a;
+  }
+  public synchronized String getArgs() {
+    return newArgs;
+  }
 }
