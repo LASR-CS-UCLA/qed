@@ -52,6 +52,6 @@ public class SphereHandle implements Serializable{
     }
 
     public String toString() {
-	return net.toString();
+	return new String("" + net);
     }
 }
