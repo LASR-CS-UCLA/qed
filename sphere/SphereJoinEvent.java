@@ -17,6 +17,7 @@ public class SphereJoinEvent extends SphereEvent {
 	System.out.println("Sphere " + parent + " adding " + child);
 	parent.addChild(child); //add the child
 	parent.notifyListeners(this);
+	child.confirmJoin(parent);
     };
     
     

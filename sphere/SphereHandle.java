@@ -22,9 +22,17 @@ public class SphereHandle implements Serializable{
 	try {
 	    sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
 	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
-	    System.out.println(s.getNetwork());
-	    
 	    oos.writeObject(new SphereJoinEvent(s.getHandle()));
+	    oos.flush();
+	    
+	} catch (Exception e) {e.printStackTrace();}
+    }
+    
+    public void confirmJoin (Sphere s) {  //Join this sphere
+	try {
+	    sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
+	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
+	    oos.writeObject(new SphereConfirmJoinEvent(s.getHandle()));
 	    oos.flush();
 	    
 	} catch (Exception e) {e.printStackTrace();}

@@ -20,9 +20,9 @@ public class Sphere extends HashMap implements Runnable {
     //Attribute []attrs; //local attributes--structured XML?
     //Service []svcs; //services we can extend to other spheres
     
-    SphereHandle children[]; //my immediate children
-    SphereHandle parents[];  //my parents
-    SphereHandle peers[];    //other spheres with whom I have an active relationship
+    Vector children = new Vector(); //my immediate children
+    Vector parents = new Vector();  //my parents
+    Vector peers = new Vector();    //other spheres with whom I have an active relationship
     
     //ConnectionGraph
     
@@ -52,8 +52,15 @@ public class Sphere extends HashMap implements Runnable {
      //register a local service
     
     //a new sphere is joining us
-    public void addChild(SphereHandle child) { } 
+    public void addParent(SphereHandle parent) { 
+	parents.add(parent);
+    } 
 
+    //a new sphere is joining us
+    public void addChild(SphereHandle child) { 
+	children.add(child);
+    } 
+    
     //we're joining another sphere
     public void joinParent(SphereHandle parent) { } 
     
