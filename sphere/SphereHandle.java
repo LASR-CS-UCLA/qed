@@ -46,6 +46,7 @@ public class SphereHandle implements Serializable{
     //Sphere s asserts that it wants to join the sphere this handle
     //represents.
     public void join (Sphere s) {  //Join this sphere
+	state.setBoolKey(SphereState.JoinKey,true);
 	deliverEvent(new SphereJoinEvent(s.getHandle()),s);
     }
     

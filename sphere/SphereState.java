@@ -4,17 +4,27 @@ import java.io.*;
 import java.util.*;
 
 public class SphereState extends HashMap {
+    public static String JoinKey = new String("JOINING");
+    public static String JoinedKey = new String("JOINED");
     
     public SphereState() {
 	super();
     }
     
-    public boolean isJoining() {
-	Boolean b =  (Boolean) ((Value) get("JOINING")).val();
-	return b.booleanValue();
-	
+
+    public void setBoolKey(String key, boolean v) {
+	if(containsKey(key)) remove(key);
+	put(key,new Value(v));
     }
     
+    public boolean getBoolKey(String key) {
+	Boolean b =  (Boolean) ((Value) get(key)).val();
+	return b.booleanValue();
+    }
+    
+    
+
+
 }
 
 
@@ -28,6 +38,10 @@ class Value {
     
     public Value (Boolean v) {
 	b = v;
+    }
+    
+    public Value (boolean v) {
+	b = new Boolean(v);
     }
     
     public Object val() {
