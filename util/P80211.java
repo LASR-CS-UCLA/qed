@@ -359,6 +359,81 @@ public class P80211
 		return detail.toString();
 	}
 
+
+	public static String getTaggedParam(byte[] frame, int i, int param)
+	{
+		StringBuffer detail=new StringBuffer();
+
+		while(i+1<frame.length)
+		{
+			int id=frame[i] & 0xff;
+			if(id!=param) continue;
+
+			String tagName=(String)tagHash.get(new Integer(id));
+
+			int length=frame[i+1] & 0xff;
+			byte[] tag=new byte[length];
+
+			if(i+2+length<=frame.length)
+			{
+				System.arraycopy(frame, i+2, tag, 0, length);
+			}
+			else
+			{
+				return new String("\nInvalid Tag Parameters: Frame Possibly Corrupt");
+			}
+
+			switch(id)
+			{
+				case TAG_SSID:
+					detail.append("\n"+tagName+": "+new String(tag));
+					break;
+
+				case TAG_SUPP_RATES:
+					detail.append("\n"+tagName+": ");
+					for(int j=0; j<tag.length; j++)
+					{
+						int rate=tag[j] & 0x7f;
+						detail.append((rate*500)/1000+" ");
+					}
+					break;
+
+				case TAG_FH_PARAMETER:
+					detail.append("\n"+tagName+": "+MognetUtils.getHex(tag));
+					break;
+
+				case TAG_DS_PARAMETER:
+					detail.append("\n"+tagName+": "+new Integer(tag[0]));
+					break;
+
+				case TAG_CF_PARAMETER:
+					detail.append("\n"+tagName+": "+MognetUtils.getHex(tag));
+					break;
+
+				case TAG_TIM:
+					detail.append("\n"+tagName+": "+MognetUtils.getHex(tag));
+					break;
+
+				case TAG_IBSS_PARAMETER:
+					detail.append("\n"+tagName+": "+MognetUtils.getHex(tag));
+					break;
+
+				case TAG_CHALLENGE_TEXT:
+					detail.append("\n"+tagName+": "+new String(tag));
+					break;
+
+				default:
+					detail.append("\n"+tagName+": "+MognetUtils.getHex(tag));
+					break;
+			}
+
+			i+=length+2;
+		}
+
+		return detail.toString();
+	}
+
+
 	public static void initHash()
 	{
 		typeHash=new Hashtable();

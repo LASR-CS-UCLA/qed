@@ -308,7 +308,7 @@ public Network processPacket(RawPacket packet)
 		    System.arraycopy(frame, 10, srcMac, 0, 6);
 		    int length=frame[37] & 0xff;
 		    int wepenabled=(frame[1] & P80211.FLAG_WEP) >> 6;
-		    String channel = P80211.getTaggedParams(frame,36);
+		    String channel = P80211.getTaggedParam(frame,36,P80211.TAG_DS_PARAMETER);
 		    byte[] ssid=new byte[length];
 		    
 		    if(38+length<frame.length)
