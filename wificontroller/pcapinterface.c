@@ -146,7 +146,7 @@ void * pcapDoLoop() {
     exit(1);
   }
 
-  /* LEAVE OFF HERE!!!!! */
+  /* !!!!!LEFT OFF HERE!!!!! */
   pcap_loop(pcap_handle, -1, got_packet, NULL);
   pcap_close(pcap_handle);
 
@@ -161,8 +161,8 @@ int pcounter = 0;
 
 
 void got_packet(unsigned char *args,
-								const struct pcap_pkthdr *header,
-								const unsigned char *packet) {
+		const struct pcap_pkthdr *header,
+		const unsigned char *packet) {
 
 
   struct ether_header *eh;
