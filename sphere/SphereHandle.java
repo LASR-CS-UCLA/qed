@@ -11,7 +11,10 @@ public class SphereHandle implements Serializable{
     protected Network net;  
      
     public SphereHandle(Sphere caller) {
-	//net = netdesc; //the network description of the represented sphere
+	net = caller.getNetwork();
+    }
+    public SphereHandle(Network netdesc) {
+	net = netdesc;
     }
     
     public void queueEvent() {};  //Queue an outbound event for this sphere
@@ -19,7 +22,7 @@ public class SphereHandle implements Serializable{
 	try {
 	Socket sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
 	ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
-	oos.writeObject(new SphereJoinEvent(this));
+	oos.writeObject(new SphereJoinEvent(s.getHandle()));
 	sock.close();
 	} catch (Exception e) {e.printStackTrace();}
     }
@@ -28,4 +31,20 @@ public class SphereHandle implements Serializable{
     public void disconnect () { };
     public void getServices () { };
     public void requestService ( ) { };
+
+    public static void main(String args[]) {
+
+	Network testnet = new Network(0,"test",3);
+	testnet.setManaged(false);
+	testnet.setWEP(false);
+	try {
+	testnet.setGateway(InetAddress.getByName(args[1]));
+	} catch(Exception e) {e.printStackTrace();}
+	SphereHandle sh = new SphereHandle(testnet);
+	Sphere s = new Sphere(args[0]);
+	Thread t = new Thread(s);
+	t.start();
+	sh.join(s);
+    }
+    
 }

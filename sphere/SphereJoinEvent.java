@@ -14,7 +14,7 @@ public class SphereJoinEvent extends SphereEvent {
 	//Do policy stuff, see if sphere is allowed to join
 
 	//install firewall rules
-	
+	System.out.println("Sphere " + parent + " adding " + child);
 	parent.addChild(child); //add the child
 	parent.notifyListeners(this);
     };

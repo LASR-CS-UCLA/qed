@@ -27,7 +27,7 @@ public class Sphere extends HashMap implements Runnable {
     //ConnectionGraph
     
     SphereHandle spheremgr; //who manages this sphere and sphere security
-    
+    Network localnet; //my local network info
 
     private DiscoveryServer ds;
     private String iface = new String("eth0"); //read from properties,
@@ -59,6 +59,15 @@ public class Sphere extends HashMap implements Runnable {
     //we're merging with another sphere
     public void mergeSphere(SphereHandle mergingsphere) { }
     
+    public Network getNetwork() {
+	return localnet;
+    }
+
+    public SphereHandle getHandle() {
+	return new SphereHandle(this);
+
+    }
+
     public void start() { //We need to start all normal sphere functions
 	//SecurityManager sm = new SecurityManager();
 	//sm.start();            //start security manager
@@ -68,7 +77,7 @@ public class Sphere extends HashMap implements Runnable {
 		NetworkInterface nic = NetworkInterface.getByName(iface);
 		Enumeration addresses = nic.getInetAddresses();
 		InetAddress localadd = (InetAddress) addresses.nextElement();
-		Network localnet = new Network(0,myname,3);
+		localnet = new Network(0,myname,3);
 		localnet.setManaged(false);
 		localnet.setWEP(false);
 		localnet.setGateway(localadd);
