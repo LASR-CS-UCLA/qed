@@ -54,6 +54,7 @@ public class SphereHandle implements Serializable{
     public void join (Sphere s) {  //Join this sphere
 	s.registerListener(SphereEvent.CONFIRM_JOIN_EVENT, SphereEvent.ONCE, this, new SphereEventListener() {   
 		public void eventReceived(Sphere receiver,SphereHandle localhandle, SphereEvent incomingevent) {
+
 		    SphereConfirmJoinEvent joinevent = (SphereConfirmJoinEvent) incomingevent;
 		    if(localhandle.equals(joinevent.parent)) {
 			SphereState state = localhandle.getState();
@@ -120,7 +121,7 @@ public class SphereHandle implements Serializable{
     }
 
     public boolean equals(Object o) {
-	if(!(o instanceof Network)) return false;
+	if(!(o instanceof SphereHandle)) return false;
 	if(((SphereHandle) o).net.getGateway().equals(this.net.getGateway())) return true;
 	return false;
 	
