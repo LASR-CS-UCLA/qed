@@ -245,7 +245,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
   private Object loadModule(String modName, byte[] modBytes) throws Exception {
     // instnatiate the module
     ModuleLoader ml = new ModuleLoader(modBytes);
-    return ml.loadModule("qed.exam.modules." + modName + "Target");
+    return ml.loadModule(modName + "Target");
   }
   
   

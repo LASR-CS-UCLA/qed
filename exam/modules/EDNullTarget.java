@@ -1,6 +1,7 @@
 package qed.exam.modules;
 
 import qed.exam.EDInputStream;
+import qed.exam.EDModule;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.IOException;

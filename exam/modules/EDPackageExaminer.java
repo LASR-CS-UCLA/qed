@@ -2,6 +2,7 @@ package qed.exam.modules;
 
 import qed.exam.EDInputStream;
 import qed.exam.EDConsts;
+import qed.exam.EDModule;
 import java.io.*;
 import java.util.*;
 

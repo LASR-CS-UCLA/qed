@@ -1,4 +1,4 @@
-package qed.exam.modules;
+package qed.exam;
 
 import qed.exam.EDInputStream;
 import java.io.InputStream;

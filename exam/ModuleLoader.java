@@ -1,4 +1,4 @@
-package qed.exam.modules;
+package qed.exam;
 
 /**
  * This is just a simple implementation of the abstract ClassLoader
@@ -34,7 +34,7 @@ public class ModuleLoader extends ClassLoader {
      * @throws Exception if something goes wrong
      */
     public Object loadModule(String name) throws Exception {
-	return loadClass(name,true).newInstance();
+	return loadClass("qed.exam.modules." + name,true).newInstance();
     }
 
     /**
@@ -42,6 +42,7 @@ public class ModuleLoader extends ClassLoader {
      * THIS FROM OUTSIDE THIS CLASS
      */
     public Class findClass(String name) {
+	System.out.println("Definind class: " + name);
 	return defineClass(name, _classBytes, 0, _classBytes.length);
     }
     

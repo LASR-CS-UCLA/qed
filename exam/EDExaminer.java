@@ -4,7 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import java.security.MessageDigest;
-import qed.exam.modules.*;
+//import qed.exam.modules.*;
 
 /** EDExaminer connects to the target platform and sends appropriate
  *  examination modules to be executed on the target. After examination
@@ -193,7 +193,7 @@ public class EDExaminer implements Runnable {
     if (line.startsWith(EDConsts.rModuleAccept)) {
       System.out.println("");
       byte examModBytes[] = getModBytes(platform, module, false);
-      qed.exam.modules.EDModule m = (qed.exam.modules.EDModule) loadModule("qed.exam.modules."+module, examModBytes);
+      EDModule m = (EDModule) loadModule(module, examModBytes);
       result = m.start(is,os,args);
     }
     else {

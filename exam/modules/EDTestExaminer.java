@@ -1,6 +1,7 @@
 package qed.exam.modules;
 
 import qed.exam.EDInputStream;
+import qed.exam.EDModule;
 import java.io.*;
 
 /**
@@ -30,7 +31,7 @@ public class EDTestExaminer extends EDModule {
   }
   
   public static void main(String args[]) {
-    EDModule te = new EDTestExaminer();
+    EDModule te = (EDModule) new EDTestExaminer();
     String arg;
     
     if (args.length > 0)
