@@ -3,21 +3,21 @@
 # Makefile for the src directory
 #
 
-
+CC = gcc
 SOURCES = $(wildcard *.c)
 OBJS = $(subst .c,.o,$(SOURCES))
 
 
-INCLUDES = 
-LIBS = -lpcap -lpthread
+INCLUDES =  -I/usr/local/include
+LIBS = -lpcap  -lpthread 
 
-CFLAGS = -Wall -O3 #-ggdb -g3 # -DDEBUG #-Weffc++
+CFLAGS = -Wall -O3  #-ggdb -g3 # -DDEBUG #-Weffc++
 
 VERSION = 0.0000001
 
 
 all: $(OBJS)
-	g++ $(CFLAGS) -o wificontroller $(LIBS) $(OBJS)
+	$(CC) $(CFLAGS) -o wificontroller $(OBJS) $(LIBS)
 
 depend:
 	touch .depend
@@ -31,7 +31,7 @@ clean:
 	rm -f a.out
 
 .cc.o:
-	g++ -c $(CFLAGS) $(INCLUDES) $<
+	$(CC) -c $(CFLAGS) $(INCLUDES) $<
 
 
 -include .depend

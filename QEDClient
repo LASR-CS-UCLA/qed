@@ -2,11 +2,11 @@
 #while true; do 
 #rpm -U --oldpackage --quiet ../oldrpms/perl-5.8.0-88.i386.rpm
 /sbin/iptables -F
-/sbin/ifconfig eth3 192.168.99.99 up
+/sbin/ifconfig eth0 192.168.99.99 up
 killall -9 dhclient
 killall -9 dhclient.orig
 killall -9 qedhopper
-/sbin/iwpriv eth3 card_reset
+/sbin/iwpriv eth0 card_reset
 #/sbin/route del default eth3
 #/sbin/ifconfig wlan0 164.1.1.1 up
 #/usr/local/sbin/ipsec auto --down road

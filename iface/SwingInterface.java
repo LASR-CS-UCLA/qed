@@ -225,7 +225,8 @@ public class SwingInterface extends Interface {
 			    sphereMgr.registerLocalSpheres(allSeenSpheres);
 
 			    /* Auto-join Panoply network */
-			    /*
+			    /*			    
+
 			    for(int i=0;i<allSeenSpheres.size();i++) 
 				if ( ((Network) allSeenSpheres.elementAt(i)).networkName().equals("panoply")) {
 				    System.out.println("Found and joining panoply network.");
@@ -233,9 +234,11 @@ public class SwingInterface extends Interface {
 				    //discoveryThread.join();
 				    (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork( (Network) allSeenSpheres.elementAt(i));
 				    
+
 				    (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).startIPsec();
 			        
 				    }*/
+			    
 			    /* End of auto-join code */
 
 			    SwingUtilities.invokeLater(new SetSphereListData(sphereList, sphereMgr));

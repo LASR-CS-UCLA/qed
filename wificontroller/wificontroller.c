@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
   
   mainThread = pthread_self();
 
-  /* determin the sniffing device */
+  /* determine the sniffing device */
   dev = (char *) malloc( sizeof(char) * strlen(argv[1]) + 1);
   strcpy(dev, argv[1]);
   printf("Device selected for sniffing: %s -\n", dev);
@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
     printf("error creating command thread\n");
   }
 
-  /* start teh pcap fluff */
+  /* start the pcap fluff */
   if (pthread_create(&pcapThread, NULL, pcapStart, NULL) != 0) {
     printf("error creating pcap thread \n");
   }

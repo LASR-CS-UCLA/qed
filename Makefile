@@ -2,12 +2,13 @@ SUBDIRS = sphere \
 	  discovery \
 	  client \
 	  edu \
-      iface  \
-      exam  \
+      	  iface  \
+          exam  \
 	  heartbeat \
 	  network \
-  	  util        
-          
+  	  util    \
+	  wificontroller \
+ 
 TARGETS = ./.java_version
 
 PROJECT_DIR = .
