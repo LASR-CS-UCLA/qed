@@ -53,6 +53,10 @@ public class Network implements Serializable {
     public long getTime() {
 	return timeseen;
     }
+   
+    public InetAddress getGateway() {
+	return gateway;
+    }
 
     public boolean equals(Object o) {
 	Network n = (Network) o;
