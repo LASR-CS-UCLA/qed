@@ -1,0 +1,7 @@
+binutils|integrityfiles/binutils-2.11.93.0.2-11.i386.rpm
+util-linux|integrityfiles/util-linux-2.11n-12.7.3.i386.rpm
+procps|integrityfiles/procps-2.0.7-12.i386.rpm
+zlib-devel|integrityfiles/zlib-devel-1.1.4-8.7x.i386.rpm
+pam|integrityfiles/pam-0.75-46.7.3.i386.rpm
+shadow-utils|integrityfiles/shadow-utils-20000902-9.7.i386.rpm
+
