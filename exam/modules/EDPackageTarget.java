@@ -247,26 +247,27 @@ public class EDPackageTarget extends EDModule {
 
     //    System.out.println("The first newline is at " + packages.indexOf("\n") + " and the last newline is at " + packages.lastIndexOf("\n"));
 
-    Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
+    Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|;echo finished");
     //    BufferedInputStream in_bufs = new BufferedInputStream(proc.getInputStream());
     //    BufferedReader in = new BufferedReader(new InputStreamReader(in_bufs));
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     writeOut(EDConsts.modID + " " + EDConsts.gotNamesOK + "\n");
 
     System.out.println("Waiting for rpm to finish !!! !!! ");
-
-    //    proc.waitFor();
-
-    System.out.println("Got all the rpm output!");
-
-    String returnResult = in.readLine();
+    String returnResult;
+    while(true) {
+	returnResult = in.readLine();
     System.out.println("First line: " + returnResult);
-    while (!returnResult.substring(returnResult.length()-1).equals("|") && in.ready()) {
-	String tempone = "|" + in.readLine();
-	System.out.println(tempone);
-	returnResult += tempone;
+    //    while (!returnResult.substring(returnResult.length()-1).equals("|") && in.ready()) {
+    //String tempone = "|" + in.readLine();
+    //	System.out.println(tempone);
+    //	returnResult += tempone;
 	//	returnResult += "|" + in.readLine();
+    
+    if(returnResult.indexOf("foo")>=0) break;
+    
     }
+  
     System.out.println("sending: " + returnResult + "\n");
     writeOut(returnResult + "\n");
     in.close();
