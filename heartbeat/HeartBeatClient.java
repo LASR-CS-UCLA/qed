@@ -61,13 +61,13 @@ public class HeartBeatClient {
 	    message = new HeartBeatMessage(payload);
 	    
 	    if(notary.verify(message)) {
-		System.out.println(message.toString());
+		//System.out.println(message.toString());
 		
 		if(message.getPacketRevoked() > 0) {
 		    revoked = message.getRevokedAddresses();
 		    for(int i = 0; i < revoked.length; ++i) {
-			//System.out.println("Revoking: " + 
-			//revoked[i].getHostAddress());
+			System.out.println("Revoking: " + 
+			revoked[i].getHostAddress());
 		    }
 		}
 		if(message.getPacketAdded() > 0) {

@@ -1,0 +1,20 @@
+/sbin/iptables -F
+/sbin/iptables -X droplog
+/sbin/iptables -X block
+
+/sbin/iptables -N droplog
+/sbin/iptables -A droplog -j LOG
+/sbin/iptables -A droplog -j DROP
+
+/sbin/iptables -N block
+/sbin/iptables -A block -i lo -j ACCEPT
+/sbin/iptables -A block -m state --state ESTABLISHED,RELATED -j ACCEPT
+/sbin/iptables -A block -p udp --sport 500 --dport 500 -j ACCEPT
+/sbin/iptables -A block -p 50 -j ACCEPT
+/sbin/iptables -A block -p 51 -j ACCEPT
+
+/sbin/iptables -A block -p udp --dport 5555 -j ACCEPT
+/sbin/iptables -A block -j droplog
+
+/sbin/iptables -A INPUT -j block
+/sbin/iptables -A FORWARD -j block

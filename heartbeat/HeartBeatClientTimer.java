@@ -47,16 +47,16 @@ public class HeartBeatClientTimer extends Thread {
     public void timeoutReached() {
 	System.out.println("Timeout reached.");
 
-	Thread[] threads = new Thread[4];
-	enumerate(threads);
+	//	Thread[] threads = new Thread[4];
+	//	enumerate(threads);
 
-	for(int i = 0; i < threads.length; ++i) {
-	    System.out.println(threads[i]);
-	}
+	//	for(int i = 0; i < threads.length; ++i) {
+	//	    System.out.println(threads[i]);
+	//	}
 	
-	threads[0].destroy();
+	//	threads[0].destroy();
 
-	System.out.println("I'm still ok!");
+	//	System.out.println("I'm still ok!");
 
     }
 
