@@ -38,6 +38,7 @@ import java.io.*;
 import java.util.*;
 
 import java.awt.*;
+import java.awt.event.*;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.event.*;
@@ -59,6 +60,16 @@ public class SwingInterface extends Interface {
   public SwingInterface() {
       this(System.in, System.out);
       sphereList = new JList(sphereMgr.getLocalSpheres());
+      sphereList.addMouseListener(new MouseAdapter() {
+     public void mouseClicked(MouseEvent e) {
+         if (e.getClickCount() == 2) {
+             int index = sphereList.locationToIndex(e.getPoint());
+             System.out.println("Double clicked on Item " + index);
+	 }
+     }
+	  });
+      
+
    }
 
    public SwingInterface(InputStream in, PrintStream out) {
