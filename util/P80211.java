@@ -367,11 +367,12 @@ public class P80211
 		while(i+1<frame.length)
 		{
 			int id=frame[i] & 0xff;
-			if(id!=param) continue;
+			int length=frame[i+1] & 0xff;
+			if(id!=param) {i+=length+2; continue;}
 
 			String tagName=(String)tagHash.get(new Integer(id));
 
-			int length=frame[i+1] & 0xff;
+
 			byte[] tag=new byte[length];
 
 			if(i+2+length<=frame.length)
