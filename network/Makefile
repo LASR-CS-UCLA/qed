@@ -20,7 +20,7 @@ NetworkDHCPProbe.h :
 
 lib: ${PROJECT_DIR}/libhwaddr.so
 
-libhwaddr.so: NetworkDHCPProbe.c NetworkDHCPProbe.h
+${PROJECT_DIR}/libhwaddr.so: NetworkDHCPProbe.c NetworkDHCPProbe.h
 	$(CC) $(CCOPT) NetworkDHCPProbe.c -o ${PROJECT_DIR}/libhwaddr.so
 
 include $(PROJECT_DIR)/Build.in
