@@ -1,0 +1,7 @@
+cd RH73
+wget -Nr -r -nH --cut-dirs=4 -i ../RH73source -a ../RH73.log
+rpm -qp * --queryformat '%{NAME}|%{BUILDTIME}\n' > ../../RH73updates
+cd ../RH90
+wget -Nr -r -nH --cut-dirs=4 -i ../RH90source -a ../RH90.log
+rpm -qp * --queryformat '%{NAME}|%{BUILDTIME}\n' > ../../RH90updates
+
