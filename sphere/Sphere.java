@@ -1,0 +1,80 @@
+package qed.sphere;
+
+public class Sphere implements Runnable {
+
+    
+    boolean physical = false; //do we represent a physical area or grouping?
+    
+    String myname; //local identifier
+    //Attribute []attrs; //local attributes--structured XML?
+    //Service []svcs; //services we can extend to other spheres
+    
+    Sphere children[]; //my immediate children
+    Sphere parents[];  //my parents
+    Sphere peers[];    //other spheres with whom I have an active relationship
+    
+    ConnectionGraph
+    
+    Sphere spheremgr; //who manages this sphere and sphere security
+    
+
+    public Sphere(String spherename) {
+	myname = spherename;
+	System.out.println("Sphere " + myname + " started.");
+	
+	//identify if sphere already exists, and if so, join it
+       	//find the Sphere Manager, if one exists
+	//otherwise, start one.
+	
+    }
+    
+    //My local policy
+    //Locally offered services
+    
+    public void registerLocalService() { }; //Service newservice);  
+     //register a local service
+    
+    //a new sphere is joining us
+    public void addChild(Sphere child) { } 
+
+    //we're joining another sphere
+    public void joinParent(Sphere parent) { } 
+    
+    //we're merging with another sphere
+    public void mergeSphere(Sphere mergingsphere) { }
+    
+    public void start() { //We need to start all normal sphere functions
+	//SecurityManager sm = new SecurityManager();
+	//sm.start();            //start security manager
+	//if a physical sphere, start heartbeat
+	//identify other local spheres
+	//register with other spheres as appropriate
+	//wait for incoming connections
+	
+	
+	
+	
+    }
+
+
+    public static void main(String args[]) { //boot strap a sphere
+
+	Sphere me = new Sphere(args[0]);
+	if(args[1].equals("physical")) me.physical = true;
+	me.start();
+	
+    }
+}
+
+/*
+
+Sphere vocabulary:
+
+Sibling--a sphere is a sibling to another if they share at least one parent
+
+Child--Sphere A is a child of sphere B if sphere A claims membership
+to sphere B and sphere B accepts.
+
+
+
+*/
