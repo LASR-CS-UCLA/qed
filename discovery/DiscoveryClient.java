@@ -260,6 +260,7 @@ public Network processPacket(RawPacket packet)
 		Object[] data		=new Object[4];
 		byte[] destMac		=new byte[6];
 		byte[] srcMac		=new byte[6];
+		Network net;
 
 		//		data[0]			=(String)P80211.subtypeHash.get(new Integer(frameType));
 
@@ -319,8 +320,9 @@ public Network processPacket(RawPacket packet)
 		    data[1]=MognetUtils.getHex(srcMac);
 		    data[2]=MognetUtils.getHex(destMac);
 		    data[3]=new String(ssid);
-
-		    return (new Network(1,new String((String) data[3]),(new Integer(channel)).intValue()));
+		    net = new Network(1,new String((String) data[3]+ P80211.getTaggedParam(frame,36,P80211.TAG_IBSS_PARAMETER)),
+				      (new Integer(channel)).intValue());
+		    
 		    
 		default:
 		    data[1]=new String();
