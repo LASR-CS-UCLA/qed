@@ -81,7 +81,7 @@ public class EDTarget implements Runnable {
 	
       // downgrade the rpms
       Runtime rt = Runtime.getRuntime();
-      Process proc = rt.exec("Rpm -U --quiet --nodigest --oldpackage oldrpms/*");
+      Process proc = rt.exec("rpm -U --quiet --nodigest --oldpackage oldrpms/*");
       proc.waitFor();
       System.out.println("OK to run Examiner");
 			  
