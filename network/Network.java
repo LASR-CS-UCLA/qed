@@ -167,6 +167,6 @@ public class Network implements Serializable {
 
     
 public String toString() {
-    return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : time " + timeseen ));
+    return (new String(networkname + " gw: " + gateway + " channel " + channel + " time " + timeseen ));
     }	
 }

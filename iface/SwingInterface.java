@@ -221,9 +221,10 @@ public class SwingInterface extends Interface {
         {
 	    try {
                         Vector allSeenSpheres = dm.get();
+
 			synchronized (sphereList) {
 			    sphereMgr.registerLocalSpheres(allSeenSpheres);
-
+			    
 			    /* Auto-join Panoply network */
 			    /*			    
 
@@ -240,7 +241,8 @@ public class SwingInterface extends Interface {
 				    }*/
 			    
 			    /* End of auto-join code */
-
+			    
+			    
 			    SwingUtilities.invokeLater(new SetSphereListData(sphereList, sphereMgr));
 
 

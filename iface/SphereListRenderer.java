@@ -4,6 +4,7 @@ import javax.swing.*;
 import java.awt.*;
 
 import qed.network.*;
+import qed.sphere.*;
 
 public class SphereListRenderer extends JLabel implements ListCellRenderer {
     public SphereListRenderer() {
@@ -17,10 +18,11 @@ public class SphereListRenderer extends JLabel implements ListCellRenderer {
 						   boolean isSelected,
 						   boolean cellHasFocus)
     {
-
-	setText(value.toString());
+	SphereHandle sh = (SphereHandle) value;
+	Network net = sh.getNetwork();
+	setText(sh.toString());
 	setBackground(isSelected ? Color.black : Color.white);
-	setForeground(((Network) value).answersDHCP() ? Color.red : (isSelected ? Color.white : Color.black));
+	setForeground(net.answersDHCP() ? Color.red : (isSelected ? Color.white : Color.black));
 	return this;
 	
 

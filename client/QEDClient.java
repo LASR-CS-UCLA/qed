@@ -7,6 +7,7 @@ import qed.iface.*;
 import qed.exam.*;
 import qed.discovery.DiscoveryClient;
 import qed.discovery.DiscoveryMessage;
+import qed.sphere.*;
 
 /**
  * Filler class until the QED Client is actually completed.
@@ -31,6 +32,7 @@ public class QEDClient implements EventListener {
     public static String ipsecTime;
     public static String nmapTime;
 
+    protected Sphere sphere;
    /**
    * This _MUST_ be implemented by whatever wants to receive the
    * events from the EDTargetProcessor
@@ -267,8 +269,10 @@ public class QEDClient implements EventListener {
       Thread edthread = new Thread(ed);
       
       edthread.start();
-      
-      dc =  new DiscoveryClient(getProperty("NetworkDevice"));
+      sphere = new Sphere(getProperty("SphereName"));
+      Thread spherethread = new Thread(sphere);
+      sphere.start();
+      dc =  new DiscoveryClient(sphere.getHandle());
       //dc.setSphereTimeout(600000);
       
    }

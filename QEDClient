@@ -6,12 +6,16 @@
 killall -9 dhclient
 killall -9 dhclient.orig
 killall -9 qedhopper
+killall -9 wificontroller
+/sbin/iwpriv eth0 monitor 0 0
 /sbin/iwpriv eth0 card_reset
+
 #/sbin/route del default eth3
 #/sbin/ifconfig wlan0 164.1.1.1 up
-#/usr/local/sbin/ipsec auto --down road
-#/usr/local/sbin/ipsec setup --stop
+/usr/local/sbin/ipsec auto --down road
+/usr/local/sbin/ipsec setup --stop
 #/sbin/ifconfig wlan1 164.1.1.2 up
 #/sbin/route add default wlan0
+/home/kfe/qed/wificontroller/wfcontroller.sh &
 java -Djava.library.path=. qed.client.QEDClient
 #done

@@ -22,7 +22,7 @@ int sockfd = 0;
 
 static char localhost[] = "127.0.0.1";
 struct sockaddr_in localaddr;
-static char buf[BUFSIZE];
+
 
 void printMac(unsigned char *, char *);
 
@@ -41,17 +41,17 @@ void *pcapStart() {
 
   for ( ; ; ) {
    
-    printf("Waiting to start pcap\n");
+    //    printf("Waiting to start pcap\n");
  
     /* START */
     if (pthread_mutex_lock(&start_pcap_mutex) != 0) {
       printf("Error locking start pcap mutext\n");
       exit(1);
     }
-    printf("now waiting for start\n");
+    //    printf("now waiting for start\n");
     while (start_pcap == 0)
       pthread_cond_wait(&start_pcap_cond, &start_pcap_mutex);
-    printf("Got pcap start... initializing pcaploop()\n");
+    //    printf("Got pcap start... initializing pcaploop()\n");
     /* start the thread that does the pcap loop call */
     if (pthread_create(&pcapLoopThread, NULL, pcapDoLoop, NULL) != 0) {
       printf("error creating pcap thread \n");
@@ -233,9 +233,9 @@ void got_packet(unsigned char *args,
     bcopy(packet+38,essid,length);
     essid[length]='\0';
     //printf("Network: %s Channel: %d",essid,id);
-    printMac(dest,"Mac");
-    printf("\n");
-    fflush(stdout);
+    //printMac(dest,"Mac");
+    //printf("\n");
+    //fflush(stdout);
   }
   else if(frameType == 0x20) {//802.11 data frame
     for(i=0;i<BUFSIZE-2;i++) {
@@ -244,21 +244,29 @@ void got_packet(unsigned char *args,
 	for(j=i;j<BUFSIZE-4;j++) {
 	  if((packet[j]=='<') && (packet[j+1]=='/') && (packet[j+2]=='n') && (packet[j+3]=='e')) {foundnd = 1;}
 	  if(foundnd) {
-	    networkdesc = malloc(j-i+1);
+	    networkdesc = malloc(j-i+3);
 	    strncpy(networkdesc,(packet+i),j-i);
-	    networkdesc[j-i+1] = '\0';
-	    bytes = sprintf(buf,"%s\n",networkdesc);
+	    networkdesc[j-i+1] = '\n';
+	    bytes = j-i+3;
+	    //	    printf("Writing network beacon to Panoply client.\n");
+	    fflush(stdout);
+	    if(sockfd==0) {//attempt to reconnect
+	      sockfd = socket_connect(localhost, LISTENERPORT, SOCK_STREAM);
+	    }
+	    //send the data, if there's an error, reset the outbound socket
+	    if(write(sockfd,networkdesc,bytes)<=0) sockfd = 0;
 	    break;
-
-	      }
+	    
+	  }
 	}
-
+	
 	break;
       }
     }
   }
-
-  if(bytes!=0) write(sockfd,buf,bytes);
+  
+  
+  
 }
 
 void printMac(unsigned char *addr, char *name) {

@@ -52,7 +52,7 @@ public class NetworkParser
 	Network network = new Network();
 	boolean seennetwork = false;
 	String token;
-	StringTokenizer st = new StringTokenizer(input,"<>=/", false);
+	StringTokenizer st = new StringTokenizer(input,"<>=/ \0", false);
 	while(st.hasMoreTokens()) {
 	    token = st.nextToken();
 	    if(token.equals("network")) {
@@ -62,8 +62,17 @@ public class NetworkParser
 		    continue;
 		}
 	    }
-	    else if (seennetwork) network.setAttr(token,st.nextToken());
-	    else System.err.println("!Unexpected value in network desc: " + token);
+
+	    else  {
+		if (seennetwork && st.hasMoreTokens()) network.setAttr(token,st.nextToken());
+		else { 
+		    System.out.println("Unmatched token " + token);
+		    return null;
+		}
+	    }
+	    
+		
+       
 	}
 	return network;
     }

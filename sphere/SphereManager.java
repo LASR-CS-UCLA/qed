@@ -27,10 +27,10 @@ public class SphereManager {
 	return localSpheres;
     }
     
-    public synchronized void addLocalSphere(Network net) {
+    public synchronized void addLocalSphere(SphereHandle net) {
 	localSpheres.addElement(net);
     }
-    public synchronized void delLocalSphere(Network net) {
+    public synchronized void delLocalSphere(SphereHandle net) {
 	localSpheres.remove(net);
     }
     
@@ -39,19 +39,19 @@ public class SphereManager {
 
     }
 
-    public synchronized boolean containsLocalSphere(Network net) {
+    public synchronized boolean containsLocalSphere(SphereHandle net) {
 	return localSpheres.contains(net);
     }
 
-    public synchronized void touchLocalSphere(Network net) {
-	((Network )localSpheres.elementAt(localSpheres.indexOf(net))).touch();
+    public synchronized void touchLocalSphere(SphereHandle net) {
+	((SphereHandle )localSpheres.elementAt(localSpheres.indexOf(net))).touch();
 
     }
 
     public synchronized void setDHCPSphere(byte mac[]) {
 	Network net;
 	for(Enumeration spheres = localSpheres.elements() ; spheres.hasMoreElements(); ) {
-	    net = (Network) spheres.nextElement();
+	    net = ((SphereHandle) spheres.nextElement()).getNetwork();
 	    if(net.hasMac(mac)) { 
 		net.setDHCP(true);
 		System.out.println("Set DHCP flag for network.");
@@ -62,7 +62,7 @@ public class SphereManager {
     public synchronized void setDHCPSphere(String essid, int channel) {
 	Network net;
 	for(Enumeration spheres = localSpheres.elements() ; spheres.hasMoreElements(); ) {
-	    net = (Network) spheres.nextElement();
+	    net = ((SphereHandle) spheres.nextElement()).getNetwork();
 	    if(net.networkName().equals(essid) && 
 	       net.networkChannel()==channel) { 
 		net.setDHCP(true);

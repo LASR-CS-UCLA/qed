@@ -13,7 +13,7 @@ public class Sphere extends HashMap implements Runnable {
     
     static final public int EXT_INCOMING_PORT = 2010;
 
-    boolean physical = false; //do we represent a physical area or grouping?
+    public boolean physical = false; //do we represent a physical area or grouping?
     
     
     static String myname; //local identifier

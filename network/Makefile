@@ -9,6 +9,7 @@ TARGETS = WirelessConfig.class \
 	  Network.class \
 	  NetworkDHCPProbe.class \
 	  NetworkDHCPQuickProbe.class \
+	  NetworkParser.class \
 
 PROJECT_DIR = ../
 
