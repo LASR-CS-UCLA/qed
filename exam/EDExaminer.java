@@ -364,8 +364,8 @@ public class EDExaminer implements Runnable {
      * configuration structures to be queried when a target connects.
      */
   public void loadConfig() throws Exception {
-    File configFile = new File(CONFNAME);
-    FileReader fReader = new FileReader(configFile);
+      //    File configFile = new File(CONFNAME);
+    FileReader fReader = new FileReader(CONFNAME);
     BufferedReader fBuf = new BufferedReader(fReader);
     
     String str;
@@ -417,10 +417,8 @@ public class EDExaminer implements Runnable {
   private class ConfPlatformList extends LinkedList {
     public ConfPlatformEntry findEntry(String tag) {
       ListIterator li = listIterator(0);
-      System.out.println("platform to match is: " + tag + ":");
       while (li.hasNext()) {
 	ConfPlatformEntry cpe = (ConfPlatformEntry)li.next();
-	cpe.print();
 	if (cpe.getPlatform().equals(tag)) {
 	  return cpe;
 	}

@@ -43,7 +43,7 @@ public class RpmUpdateExaminer extends EDModule {
 
     // begin the send process
     while (argsST.hasMoreTokens()) {
-      sendRPM("packagelists/updates/RH73/" +argsST.nextToken());
+	sendRPM(argsST.nextToken());
     }
 
 
@@ -85,7 +85,8 @@ public class RpmUpdateExaminer extends EDModule {
   
   private void sendRPM(String rpmName) {
     String rpmFileName = (String) fileNameHM.get(rpmName);
-    byte[] rpmBytes = getFileBytes(rpmFileName);
+    
+    byte[] rpmBytes = getFileBytes("packagelists/updates/RH90/" +  rpmFileName);
     try {
       writeOut(sendingFile + " " + rpmFileName + " " + rpmBytes.length + "\n");
       os.flush();

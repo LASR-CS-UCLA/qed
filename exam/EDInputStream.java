@@ -45,17 +45,17 @@ public class EDInputStream {
    * @throws IOException if an I/O error occurs
    */
   public String readLine() throws IOException {
-    char[] result = new char[200];
+    byte[] result = new byte[5000];
     byte[] b = new byte[1];
     int i = 0;
     while (is.read(b) > 0) {
       if ((char) b[0] == '\n') {
 	break;
       }
-      result[i] = (char) b[0];
+      result[i] = b[0];
       i++;
     }
-    return new String(result);
+    return new String(result,0,i);
   }
 
 
