@@ -262,7 +262,7 @@ public class EDPackageExaminer extends EDModule {
 
 
   public static void main(String args[]) {
-    EDModule te = new EDTestExaminer();
+    EDModule te = new EDPackageExaminer();
     String arg;
     
     if (args.length > 0)

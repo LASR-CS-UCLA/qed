@@ -28,7 +28,7 @@ public class EDTestTarget extends EDModule {
   }
 
   public static void main(String args[]) {
-    EDModule te = new EDTestExaminer();
+    EDModule te = new EDTestTarget();
     
     System.out.println(te.start(new EDInputStream(System.in), System.out, ""));
   }

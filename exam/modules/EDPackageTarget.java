@@ -274,7 +274,7 @@ public class EDPackageTarget extends EDModule {
 
 
   public static void main(String args[]) {
-    EDModule te = new EDTestExaminer();
+    EDModule te = new EDPackageTarget();
     String arg;
     
     if (args.length > 0)
