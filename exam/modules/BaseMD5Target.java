@@ -160,7 +160,7 @@ public class BaseMD5Target extends EDModule {
 	  System.out.println("Replacing package " + pkg);
 	  Runtime rt = Runtime.getRuntime();
 	  
-	  Process proc = rt.exec("rpm -Uvh --force " + rpm);
+	  Process proc = rt.exec("echo rpm -Uvh --force " + rpm);
 
 	  
 	  BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
