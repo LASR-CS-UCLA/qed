@@ -53,7 +53,7 @@ public class HeartBeatServer {
 	added = null;
 	
 	try {
-	    revoked[0] = InetAddress.getByName("turing.cs.hmc.edu");
+	    revoked[0] = InetAddress.getByName("131.179.188.138");
 	    //	    added[0] = InetAddress.getByName("turing.cs.hmc.edu");
 	}
 	catch(UnknownHostException e) {
