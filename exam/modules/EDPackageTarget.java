@@ -162,13 +162,15 @@ public class EDPackageTarget extends EDModule {
     // next get the rpminfo out and do the compare
     String returnResult = "";
     Runtime rt = Runtime.getRuntime();
+    System.err.println("Doing local compare with command: " + "rpm -q " + comparePackage + " --queryformat %{NAME}\\n%{BUILDTIME}\\n");
     Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\\n%{BUILDTIME}\\n");
     String pName;
     BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     //    Thread.sleep(4000);
     //    System.out.println("WAiting for rpm command to finish");
     //    proc.waitFor();
-    //    System.out.println("Rpm command done");
+    System.err.println("Rpm command done");
+    
     while ((pName = in.readLine()) != null) {
       //      System.out.println("looking at output: " + pName);
       if (!pName.startsWith("package ")) {
@@ -241,38 +243,40 @@ public class EDPackageTarget extends EDModule {
    * @param packages is the list of packages to lookup
    */
   private void sendPackageInfo(String packages) throws Exception {
-    Runtime rt = Runtime.getRuntime();
+      Runtime rt = Runtime.getRuntime();
+      System.out.println("collection package information with command: " + "rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
+      Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
+      //    BufferedReader in = new BufferedReader(new InputStreamReader(in_bufs));
+      BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+      writeOut(EDConsts.modID + " " + EDConsts.gotNamesOK + "\n");
+      proc.waitFor();
+      
+      
 
-    System.out.println("collection package information with command: " + "rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
+    // I think the problem is eith the exec stuff... or the rpm
+    // command is returning some funky stuff that the loop below can't
+    // deal with
 
-    //    System.out.println("The first newline is at " + packages.indexOf("\n") + " and the last newline is at " + packages.lastIndexOf("\n"));
-
-    Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|;echo finished");
-    //    BufferedInputStream in_bufs = new BufferedInputStream(proc.getInputStream());
-    //    BufferedReader in = new BufferedReader(new InputStreamReader(in_bufs));
-    BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
-    writeOut(EDConsts.modID + " " + EDConsts.gotNamesOK + "\n");
-
-    System.out.println("Waiting for rpm to finish !!! !!! ");
+    System.out.println("!!!Collected package info... sending to examiner!!!");
     String returnResult;
     while(true) {
 	returnResult = in.readLine();
-    System.out.println("First line: " + returnResult);
-    //    while (!returnResult.substring(returnResult.length()-1).equals("|") && in.ready()) {
-    //String tempone = "|" + in.readLine();
-    //	System.out.println(tempone);
-    //	returnResult += tempone;
+	System.out.println("First line: " + returnResult);
+	//    while (!returnResult.substring(returnResult.length()-1).equals("|") && in.ready()) {
+	//String tempone = "|" + in.readLine();
+	//	System.out.println(tempone);
+	//	returnResult += tempone;
 	//	returnResult += "|" + in.readLine();
-    
-    if(returnResult.indexOf("foo")>=0) break;
-    
+	
+	if(returnResult.indexOf("foo")>=0) break;
+	
     }
-  
+    
     System.out.println("sending: " + returnResult + "\n");
     writeOut(returnResult + "\n");
     in.close();
   }
-
+    
 
   
   /**
