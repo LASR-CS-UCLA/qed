@@ -29,9 +29,9 @@ gnupg|1052254403|gnupg-1.2.1-4.i386.rpm
 gtkhtml|1049855193|gtkhtml-1.1.9-0.9.i386.rpm
 gtkhtml-devel|1049855193|gtkhtml-devel-1.1.9-0.9.i386.rpm
 hpijs|1053254955|hpijs-1.3-32.1.i386.rpm
-httpd|1053440546|httpd-2.0.40-21.3.i386.rpm
-httpd-devel|1053440546|httpd-devel-2.0.40-21.3.i386.rpm
-httpd-manual|1053440546|httpd-manual-2.0.40-21.3.i386.rpm
+httpd|1059666052|httpd-2.0.40-21.5.i386.rpm
+httpd-devel|1059666052|httpd-devel-2.0.40-21.5.i386.rpm
+httpd-manual|1059666052|httpd-manual-2.0.40-21.5.i386.rpm
 initscripts|1047519595|initscripts-7.14-1.i386.rpm
 kdebase|1049900083|kdebase-3.1-13.i386.rpm
 kdebase-devel|1049900083|kdebase-devel-3.1-13.i386.rpm
@@ -47,7 +47,7 @@ krb5-server|1049165580|krb5-server-1.2.7-14.i386.rpm
 krb5-workstation|1049165580|krb5-workstation-1.2.7-14.i386.rpm
 lv|1051534318|lv-4.49.4-9.9.1.i386.rpm
 mkisofs|1059996491|mkisofs-2.0-11.9.1.i386.rpm
-mod_ssl|1053440546|mod_ssl-2.0.40-21.3.i386.rpm
+mod_ssl|1059666052|mod_ssl-2.0.40-21.5.i386.rpm
 mutt|1048126797|mutt-1.4.1-1.i386.rpm
 mysql|1051723941|mysql-3.23.56-1.9.i386.rpm
 mysql-devel|1051723941|mysql-devel-3.23.56-1.9.i386.rpm
@@ -95,8 +95,8 @@ sendmail-doc|1061899369|sendmail-doc-8.12.8-6.90.i386.rpm
 squirrelmail|1048507023|squirrelmail-1.2.11-1.noarch.rpm
 tcpdump|1052833480|tcpdump-3.7.2-1.9.1.i386.rpm
 unzip|1059742304|unzip-5.50-33.i386.rpm
-up2date|1060342604|up2date-3.1.23.1-5.i386.rpm
-up2date-gnome|1060342604|up2date-gnome-3.1.23.1-5.i386.rpm
+up2date|1062124573|up2date-3.1.23.2-1.i386.rpm
+up2date-gnome|1062124573|up2date-gnome-3.1.23.2-1.i386.rpm
 vsftpd|1046460096|vsftpd-1.1.3-8.i386.rpm
 wl|1058247399|wl-2.10.1-1.1.noarch.rpm
 wl-common|1058247399|wl-common-2.10.1-1.1.noarch.rpm
