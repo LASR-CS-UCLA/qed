@@ -76,13 +76,14 @@ public class RpmUpdateTarget extends EDModule {
       }
       
      //  delete everything
+      /*
       File tempdir = new File(EDConsts.tmpRpmDir);
       File[] allfiles = tempdir.listFiles();
       for (int i = 0; i < allfiles.length; ++i) {
 	allfiles[i].delete();
       }
       tempdir.delete();
-      
+      */
     }
     catch (Exception e) {
       e.printStackTrace();
@@ -111,6 +112,12 @@ public class RpmUpdateTarget extends EDModule {
 	input = in.readLine();
       }
       in.close();
+      BufferedReader err = new BufferedReader(new InputStreamReader(proc.getErrorStream()));
+      input = err.readLine();
+      while (input != null) {
+	returnResult += input + " ";
+	input = in.readLine();
+      }
       System.out.println(returnResult);
       return returnResult;
     }
