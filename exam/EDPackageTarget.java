@@ -120,15 +120,18 @@ public class EDPackageTarget extends EDModule {
       throw new Exception(mError + " Invalid command... expecting package list");
     }
     
-    StringTokenizer st = new StringTokenizer(result);
+    /*    StringTokenizer st = new StringTokenizer(result);
     if (st.countTokens() < 3) {
       writeOut(modID + " Invalid params to SendAll command\n");
       throw new Exception(mError + " Invalid params to SendAll command");	
     }
     st.nextToken(); st.nextToken();
+    */
 
-    int size = Integer.valueOf(st.nextToken()).intValue();
+    //    int size = Integer.valueOf(st.nextToken()).intValue();
+    int size = Integer.valueOf(result.substring(9)).intValue();
     byte[] dataBytes = new byte[size];
+    System.out.println(dis.available());
     dis.readFully(dataBytes);
     
     writeOut(modID + " " + gotAllOK + "\n");
