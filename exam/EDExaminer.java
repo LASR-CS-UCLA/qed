@@ -83,6 +83,7 @@ public class EDExaminer implements Runnable {
       }
       
       String platform = line.substring(4);
+      System.out.println(platform);
       
       ConfPlatformEntry cpe = cpl.findEntry(platform);
       if (cpe == null) {
@@ -416,8 +417,10 @@ public class EDExaminer implements Runnable {
   private class ConfPlatformList extends LinkedList {
     public ConfPlatformEntry findEntry(String tag) {
       ListIterator li = listIterator(0);
+      System.out.println("platform to match is: " + tag + ":");
       while (li.hasNext()) {
 	ConfPlatformEntry cpe = (ConfPlatformEntry)li.next();
+	cpe.print();
 	if (cpe.getPlatform().equals(tag)) {
 	  return cpe;
 	}
@@ -454,6 +457,7 @@ public class EDExaminer implements Runnable {
     }
     
     public void print() {
+	System.out.println("confplatformentry: " + platform + ":");
       ListIterator li = listIterator(0);
       while (li.hasNext()) {
 	((ConfModuleEntry)li.next()).print();

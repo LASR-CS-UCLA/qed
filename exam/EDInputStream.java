@@ -45,7 +45,6 @@ public class EDInputStream {
    * @throws IOException if an I/O error occurs
    */
   public String readLine() throws IOException {
-    System.out.println(is.available());
     char[] result = new char[200];
     byte[] b = new byte[1];
     int i = 0;
