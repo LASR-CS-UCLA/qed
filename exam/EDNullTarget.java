@@ -10,7 +10,7 @@ import java.io.IOException;
 public class EDNullTarget extends EDModule {
 
 
-    public String start(InputStream is, OutputStream os) {
+    public String start(InputStream is, OutputStream os, String args) {
 	try {
 	    byte b[] = new byte[1];
 	    b[0] = 0x01;
@@ -23,7 +23,7 @@ public class EDNullTarget extends EDModule {
 	    System.out.println("EDNullTargetModule: error writing to stream");
 	    return "MERR error writing to stream";
 	}
-	return "SUCS sent 0x01 sucessfully";
+	return "CONT sent 0x01 sucessfully";
     }	
 
     public String getInfo() {

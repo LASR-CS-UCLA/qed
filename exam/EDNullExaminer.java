@@ -11,7 +11,7 @@ import java.io.IOException;
  */
 public class EDNullExaminer extends EDModule {
 
-    public String start(InputStream is, OutputStream os) {
+    public String start(InputStream is, OutputStream os, String args) {
 	byte b[] = new byte[1];
 	b[0] = 0x00;
 	try {
@@ -24,9 +24,9 @@ public class EDNullExaminer extends EDModule {
 	    return "MERR error reading from stream";
 	}
 	if (b[0] == 0x01) {
-	    return "SUCS Received 0x01 from Target";
+	    return "CONT Received 0x01 from Target";
 	}
-	return "FAIL error... invalud response from Target";
+	return "CONT error... invalud response from Target";
     }	
 
     public String getInfo() {

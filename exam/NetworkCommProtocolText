@@ -21,7 +21,7 @@ Target -> Examiner
 301 (receive failed)
 
 Examiner -> Target
-LOAD module_name
+LOAD module_name <module_args>
 
 400 (will load)
 401 (will not load)

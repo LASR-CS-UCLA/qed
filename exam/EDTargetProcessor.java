@@ -33,31 +33,33 @@ public class EDTargetProcessor implements Runnable {
     private InputStream is;
     private OutputStream os;
     private BufferedReader bin;
+    private DataInputStream dis;
 
     // command constants
-    private static final String SCAN = "SCAN";
-    private static final String VRFY = "VRFY";
-    private static final String SEND = "SEND";
-    private static final String LOAD = "LOAD";
-    private static final String QUIT = "QUIT";
+    private static final String cSCAN = "SCAN";
+    private static final String cVRFY = "VRFY";
+    private static final String cSEND = "SEND";
+    private static final String cLOAD = "LOAD";
+    private static final String cQUIT = "QUIT";
 
     // module return constants
-    private static final String SUCS = "SUCS";
-    private static final String FAIL = "FAIL";
-    private static final String MERR = "MERR";
+    private static final String mContinue = "CONT";
+    private static final String mExecute = "EXEC";
+    private static final String mError = "MERR";
 
     // response constants
-    private static final String PLTF = "100"; // platform
-    private static final String YSND = "200"; // yes send
-    private static final String NSND = "201"; // no send
-    private static final String RXOK = "300"; // recieve ok
-    private static final String ACPT = "400"; // accept module
-    private static final String DENY = "401"; // deny module
-    private static final String ERRV = "900"; // error during verify parse
-    private static final String ERRS = "901"; // error during send parse 1
-    private static final String ERRM = "902"; // error during send parse 2
-    private static final String ERRL = "903"; // error during load parse
-    private static final String ERRR = "904"; // error .. unknown command
+    private static final String rPlatform = "100"; // platform
+    private static final String rSendYes = "200"; // yes send
+    private static final String rSendNo = "201"; // no send
+    private static final String rReceiveOK = "300"; // recieve ok
+    private static final String rReceiveFailed = "301"; // recieve failed
+    private static final String rModuleAccept = "400"; // accept module
+    private static final String rModuleDeny = "401"; // deny module
+    private static final String rErrorVerify = "900"; // error during verify parse
+    private static final String rErrorSend1 = "901"; // error during send parse 1
+    private static final String rErrorSend2 = "902"; // error during send parse 2
+    private static final String rErrorLoad = "903"; // error during load parse
+    private static final String rErrorUnknown = "904"; // error .. unknown command
 
 
     public EDTargetProcessor(Socket s, String sPlatform) throws Exception{
@@ -65,6 +67,7 @@ public class EDTargetProcessor implements Runnable {
 	is = socket.getInputStream();
 	os = socket.getOutputStream();
 	bin = new BufferedReader(new InputStreamReader(is));
+	dis = new DataInputStream(is);
 	platform = sPlatform;
     }
 
@@ -103,12 +106,12 @@ public class EDTargetProcessor implements Runnable {
 	
 	line = bin.readLine();
 	
-	if (!line.startsWith(SCAN)) {
+	if (!line.startsWith(cSCAN)) {
 	    throw new Exception("EDTargetProcessor: netcomm error... expectin SEND");
 	}
 	
 	System.out.println("Received scan");
-	writeOut(PLTF + " " + platform + "\n");
+	writeOut(rPlatform + " " + platform + "\n");
 	
 	/*
 	 * 1 & 2 & 3: get module name and check if we accpet it
@@ -126,10 +129,9 @@ public class EDTargetProcessor implements Runnable {
 	    
 	    command = strTok.nextToken();
 	    
-	    if (command.equals(VRFY)) {
-		System.out.println("Received verify");
+	    if (command.equals(cVRFY)) {
 		if (strTok.countTokens() != 2) {
-		    writeOut(ERRV + " Incorrect Parameters\n");
+		    writeOut(rErrorVerify + " Incorrect Parameters\n");
 		    line = bin.readLine();
 		    continue;
 		}
@@ -137,16 +139,15 @@ public class EDTargetProcessor implements Runnable {
 		String modHash = strTok.nextToken();
 		
 		if (moduleExists(modName, modHash)) {
-		    writeOut(NSND + " Module Found\n");
+		    writeOut(rSendNo + " Module Found\n");
 		}
 		else {
-		    writeOut(YSND + " Module Not Found\n");
+		    writeOut(rSendYes + " Module Not Found\n");
 		}
 	    }
-	    else if (command.equals(SEND)) {
-		System.out.println("Received send");
+	    else if (command.equals(cSEND)) {
 		if (strTok.countTokens() != 2) {
-		    writeOut(ERRS + " Incorrect Parameters\n");
+		    writeOut(rErrorSend1 + " Incorrect Parameters\n");
 		    line = bin.readLine();
 		    continue;
 		}
@@ -157,34 +158,40 @@ public class EDTargetProcessor implements Runnable {
 		    modSize = Integer.parseInt(strTok.nextToken());
 		}
 		catch (NumberFormatException e) {
-		    writeOut(ERRM + " Parse Error\n");
+		    writeOut(rErrorSend2 + " Parse Error\n");
 		    line = bin.readLine();
 		    continue;
 		}
 		
 		byte modBytes[] = new byte[modSize];
 
-		is.read(modBytes,0,modSize);
-		System.out.println("'" + new String(modBytes) + "'");
-		writeOut(RXOK + " Receive OK\n"); // Really?
+//		is.read(modBytes,0,modSize);
+		dis.readFully(modBytes);
+
+		writeOut(rReceiveOK + " Receive OK\n"); // Really?
 
 		cacheModule(modName, modBytes);
 		
 	    }
-	    else if (command.equals(LOAD)) {
-		if (strTok.countTokens() != 1) {
-		    writeOut(ERRL + " Incorrect Parameters\n");
+	    else if (command.equals(cLOAD)) {
+		if (strTok.countTokens() < 1) {
+		    writeOut(rErrorLoad + " Incorrect Parameters\n");
 		    line = bin.readLine();
 		    continue;
 		}
-		System.out.println("Received load");
-		
 		String modName = strTok.nextToken();
+		String modArgs;
+		if (strTok.hasMoreTokens()) {
+			modArgs = strTok.nextToken("").trim();
+		}
+		else {
+			modArgs = "";
+		}
 		byte[] modBytes = getModBytes(modName);
 		m = (EDModule) loadModule(modName, modBytes);
 
 		// now decide and run
-		System.out.println(m.getInfo());
+		System.out.println("Module info: " + m.getInfo());
 
 		// deciding logic/method call/policy lookup goes here
 		boolean acceptmodule = true;
@@ -192,10 +199,10 @@ public class EDTargetProcessor implements Runnable {
 
 		if (acceptmodule) {
 		    System.out.println("Module Accepted... running module " + modName);
-		    writeOut(ACPT + " Request Acepted\n");
-		    result = m.start(is,os); // run the module
+		    writeOut(rModuleAccept + " Request Acepted\n");
+		    result = m.start(is,os,modArgs); // run the module
 		} else {
-		    writeOut(DENY + " Request Denied\n");
+		    writeOut(rModuleDeny + " Request Denied\n");
 		    result = "Module has been Denied";
 		}
 		
@@ -203,13 +210,12 @@ public class EDTargetProcessor implements Runnable {
 		System.out.println(result);
 
 	    }
-	    else if (command.startsWith(QUIT)) {
-		System.out.println("Received quit");
+	    else if (command.startsWith(cQUIT)) {
 		break;
 	    }
 	    else {
 		System.out.println("Invalid command: " + command);
-		writeOut(ERRR + " Invalid Command\n");
+		writeOut(rErrorUnknown + " Invalid Command\n");
 	    }
 	    
 	    line = bin.readLine();
@@ -232,8 +238,6 @@ public class EDTargetProcessor implements Runnable {
     private final void writeOut(String s) throws IOException {
 	os.write(s.getBytes());
     }
-
-
 
     /**
      * This loads the module using the bytes as a parameter
@@ -336,7 +340,7 @@ public class EDTargetProcessor implements Runnable {
 
 	// ??????????????????
 
-	System.out.println("EDTargetProcessor: File in cache, loading " + className + "...");
+	System.out.println("EDTargetProcessor: File in cache, " + className + "...");
 	
 	return true;
     }

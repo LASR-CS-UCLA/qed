@@ -17,29 +17,30 @@ public class EDExaminer implements Runnable {
     private static final String modDir = "modules/";
 
     // command constants
-    private static final String SCAN = "SCAN";
-    private static final String VRFY = "VRFY";
-    private static final String SEND = "SEND";
-    private static final String LOAD = "LOAD";
-    private static final String QUIT = "QUIT";
+    private static final String cSCAN = "SCAN";
+    private static final String cVRFY = "VRFY";
+    private static final String cSEND = "SEND";
+    private static final String cLOAD = "LOAD";
+    private static final String cQUIT = "QUIT";
 
     // module return constants
-    private static final String SUCS = "SUCS";
-    private static final String FAIL = "FAIL";
-    private static final String MERR = "MERR";
+    private static final String mContinue = "CONT";
+    private static final String mExecute = "EXEC";
+    private static final String mError = "MERR";
 
     // response constants
-    private static final String PLTF = "100"; // platform
-    private static final String YSND = "200"; // yes send
-    private static final String NSND = "201"; // no send
-    private static final String RXOK = "300"; // recieve ok
-    private static final String ACPT = "400"; // accept module
-    private static final String DENY = "401"; // deny module
-    private static final String ERRV = "900"; // error during verify parse
-    private static final String ERRS = "901"; // error during send parse 1
-    private static final String ERRM = "902"; // error during send parse 2
-    private static final String ERRL = "903"; // error during load parse
-    private static final String ERRR = "904"; // error .. unknown command
+    private static final String rPlatform = "100"; // platform
+    private static final String rSendYes = "200"; // yes send
+    private static final String rSendNo = "201"; // no send
+    private static final String rReceiveOK = "300"; // recieve ok
+    private static final String rReceiveFailed = "301"; // recieve failed
+    private static final String rModuleAccept = "400"; // accept module
+    private static final String rModuleDeny = "401"; // deny module
+    private static final String rErrorVerify = "900"; // error during verify parse
+    private static final String rErrorSend1 = "901"; // error during send parse 1
+    private static final String rErrorSend2 = "902"; // error during send parse 2
+    private static final String rErrorLoad = "903"; // error during load parse
+    private static final String rErrorUnknown = "904"; // error .. unknown command
 
 
     private InetAddress targetIP;
@@ -68,16 +69,16 @@ public class EDExaminer implements Runnable {
 	try {
 
 	    // send the init
-	    writeOut(SCAN +"\n");
+	    writeOut(cSCAN +"\n");
 	    
 	    String line = bin.readLine();
 	    
-	    if ((line == null) || !line.startsWith(PLTF)) {
-		throw new Exception("Expected code " + PLTF);
+	    if ((line == null) || !line.startsWith(rPlatform)) {
+		throw new Exception("Expected code " + rPlatform);
 	    }
 	    
 	    if (line.length() < 5) {
-		throw new Exception("Expected platform in code " + PLTF);
+		throw new Exception("Expected platform in code " + rPlatform);
 	    }
 			
 	    String platform = line.substring(4);
@@ -88,61 +89,55 @@ public class EDExaminer implements Runnable {
 		throw new Exception("Platform not found in config");
 	    }
 	    
-	    ListIterator li = cpe.modules.listIterator(0);
-	    while (li.hasNext()) {
-		ConfModuleEntry cme = (ConfModuleEntry)li.next();
-		cme.print();
-		
-		System.out.print(VRFY + " " + cme.module + " 9999\n");
-		writeOut(VRFY + " " + cme.module + " 9999\n"); // replace 9999 with module hash (size?)
-		
-		byte modBytes[] = getModBytes(platform, cme.module, true); // prefetch from disk
-		
-		line = bin.readLine();
-		if (line.startsWith(YSND)) {
-		    // send module
-		    System.out.print(SEND + " " + cme.module + " " + modBytes.length + "\n");
-		    writeOut(SEND + " " + cme.module + " " + modBytes.length + "\n");
-		    os.flush();
-		    os.write(modBytes, 0, modBytes.length);
-		    os.flush();
-		    
-		    line = bin.readLine();
-		    System.out.println(line);
+	    ListIterator li = cpe.listIterator(0);
+	    ConfModuleEntry cme = null;
+		if (li.hasNext()) {
+			cme = (ConfModuleEntry)li.next();
 		}
-		else if (!line.startsWith(NSND)) {
-		    throw new Exception ("Invalid return 2xx");
-		}
-		// load module
-		writeOut(LOAD + " " + cme.module + "\n");
+	    while (cme != null) {
+			cme.print();
+		
+			// send target module
+			sendModule(platform, cme.getName());
 
-		
-		line = bin.readLine();
-		String result;
-		if (line.startsWith(ACPT)) {
-		    System.out.println("Target accepted module!");
-		    byte examModBytes[] = getModBytes(platform, cme.module, false);
-		    EDModule m = (EDModule) loadModule(cme.module, examModBytes);
-		    result = m.start(is,os);
-		}
-		else {
-		    System.out.println("Target rejected module!");
-		    result = MERR + " Target rejected module!";
-		}
-
-		if (result.equals(FAIL)) { // do decontamination stuff
-		    System.out.println("The decontamination would be run here");
-		} else if (result.equals(SUCS)) {
-		    System.out.println("Module " + cme.module + " was run successfully");
-		} else { // other error
-		    System.out.println(result);
-		}
-
-		
-
-	    }
-	    
-	    writeOut(QUIT + "\n");
+			// load modules
+			String result = runModule(platform, cme.getName(), cme.getArgs());
+			
+			if (result.startsWith(mContinue)) { // continue to next
+				System.out.println("Module " + cme.getName() + " was run successfully");
+				if (li.hasNext()) {
+					cme = (ConfModuleEntry)li.next();
+				}
+				else {
+					cme = null;
+				}
+			}
+			else if (result.startsWith(mExecute)) {
+				System.out.println("Module " + cme.getName() + " wants to execute " + result);
+				
+				StringTokenizer execTok = new StringTokenizer(result);
+				if (execTok.countTokens() < 2) {
+					throw new Exception("Module did not return enough parameters for exec");
+				}
+				execTok.nextToken();
+				String execName = execTok.nextToken();
+				String execArg;
+				
+				if (execTok.hasMoreTokens()) {
+					execArg = execTok.nextToken("").trim();
+				}
+				else {
+					execArg = null;
+				}
+				
+				cme = new ConfModuleEntry(execName, execArg);
+			}
+			else {
+				System.out.println(result);
+				throw new Exception(result);
+			}
+		}	    
+	    writeOut(cQUIT + "\n");
 	    // sock.close();
 	}
 	catch (Exception e) {
@@ -150,7 +145,52 @@ public class EDExaminer implements Runnable {
 	}
     }
 
+	private void sendModule(String platform, String module) throws Exception {
+		System.out.print(cVRFY + " " + module + " 9999\n");
+		writeOut(cVRFY + " " + module + " 9999\n"); // replace 9999 with module hash (size?)
 
+		byte modBytes[] = getModBytes(platform, module, true); // prefetch from disk
+
+		String line = bin.readLine();
+		if (line.startsWith(rSendYes)) {
+			// send module
+			System.out.print(cSEND + " " + module + " " + modBytes.length + "\n");
+			writeOut(cSEND + " " + module + " " + modBytes.length + "\n");
+			os.flush();
+			os.write(modBytes, 0, modBytes.length);
+			os.flush();
+
+			line = bin.readLine();
+			System.out.println(line);
+		}
+		else if (!line.startsWith(rSendNo)) {
+			throw new Exception ("Invalid return 2xx");
+		}
+	}
+	
+	private String runModule(String platform, String module, String args) throws Exception {
+		if (args != null) {
+			writeOut(cLOAD + " " + module + " " + args + "\n");
+		}
+		else {
+			writeOut(cLOAD + " " + module + "\n");
+		}
+
+		String line = bin.readLine();
+		String result;
+		if (line.startsWith(rModuleAccept)) {
+		    System.out.println("Target accepted module!");
+		    byte examModBytes[] = getModBytes(platform, module, false);
+		    EDModule m = (EDModule) loadModule(module, examModBytes);
+		    result = m.start(is,os,args);
+		}
+		else {
+		    System.out.println("Target rejected module!");
+		    result = mError + " Target rejected module!";
+		}
+		
+		return result;
+	}
     
     /**
      * This simple writes the string we want to the output
@@ -251,7 +291,7 @@ public class EDExaminer implements Runnable {
 		str = fBuf.readLine();
 		while (str != null) {
 			if (!str.startsWith("#")) {
-				StringTokenizer strTok = new StringTokenizer(str, " ");
+				StringTokenizer strTok = new StringTokenizer(str);
 				if (!strTok.hasMoreTokens()) {
 					str = fBuf.readLine();
 					continue;
@@ -272,32 +312,26 @@ public class EDExaminer implements Runnable {
 						throw new Exception("Error in config, addmodule line");
 					}
 					token = strTok.nextToken();
-					String fail;
+					String args;
 					if (strTok.hasMoreTokens()) {
-						fail = strTok.nextToken();
+						args = strTok.nextToken("").trim();
 					}
 					else {
-						fail = "";
+						args = null;
 					}
-					cpe.addEntry(token, fail);
+					cpe.addEntry(token, args);
 				}
 			}
 			str = fBuf.readLine();
 		}
 	}
 
-	private class ConfPlatformList {
-		private LinkedList platforms;
-		
-		public ConfPlatformList() {
-			platforms = new LinkedList();
-		}
-		
+	private class ConfPlatformList extends LinkedList {
 		public ConfPlatformEntry findEntry(String tag) {
-			ListIterator li = platforms.listIterator(0);
+			ListIterator li = listIterator(0);
 			while (li.hasNext()) {
 				ConfPlatformEntry cpe = (ConfPlatformEntry)li.next();
-				if (cpe.platform.equals(tag)) {
+				if (cpe.getPlatform().equals(tag)) {
 					return cpe;
 				}
 			}
@@ -309,26 +343,28 @@ public class EDExaminer implements Runnable {
 			if (cpe == null) {
 				cpe = new ConfPlatformEntry(tag);
 			}
-			platforms.add(cpe);
+			add(cpe);
 			return cpe;
 		}
 	}
 			
-	private class ConfPlatformEntry {
-		public LinkedList modules;
-		public String platform;
+	private class ConfPlatformEntry extends LinkedList {
+		private String platform;
 		
 		public ConfPlatformEntry(String sPlatform) {
 			platform = sPlatform;
-			modules = new LinkedList();
 		}
 		
-		public void addEntry(String sModule, String sFail) {
-			modules.add(new ConfModuleEntry(sModule, sFail));
+		public String getPlatform() {
+			return platform;
+		}
+		
+		public void addEntry(String sName, String sArgs) {
+			add(new ConfModuleEntry(sName, sArgs));
 		}
 		
 		public void print() {
-			ListIterator li = modules.listIterator(0);
+			ListIterator li = listIterator(0);
 			while (li.hasNext()) {
 				((ConfModuleEntry)li.next()).print();
 			}
@@ -336,16 +372,24 @@ public class EDExaminer implements Runnable {
 	}
 	
 	private class ConfModuleEntry {
-		public String module;
-		public String failmodule;
+		private String name;
+		private String args;
 		
-		public ConfModuleEntry(String sModule, String sFail) {
-			module = sModule;
-			failmodule = sFail;
+		public ConfModuleEntry(String sName, String sArgs) {
+			name = sName;
+			args = sArgs;
+		}
+		
+		public String getName() {
+			return name;
+		}
+		
+		public String getArgs() {
+			return args;
 		}
 		
 		public void print() {
-			System.out.println("Module: " + module + ", Fail: " + failmodule);
+			System.out.println("Module Name: " + name + ", Args: " + args);
 		}
 	}
 }
