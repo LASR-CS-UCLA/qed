@@ -180,6 +180,7 @@ public class EDTargetProcessor implements Runnable {
 	  cacheModule(modName, modBytes);
 	} else {
 	  writeOut(rReceiveFailed + " Receive Failed\n");
+	  System.out.println(rReceiveFailed + " Receive Failed");
 	}
 	
       }
@@ -275,7 +276,7 @@ public class EDTargetProcessor implements Runnable {
     // first read in the file
     File modFile;
     try {
-	    modFile = new File(cacheDir + "ED" + modName + "Target.class");
+      modFile = new File(cacheDir + "ED" + modName + "Target.class");
     }
     catch (NullPointerException e) {
       e.printStackTrace();

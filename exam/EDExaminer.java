@@ -22,6 +22,7 @@ public class EDExaminer implements Runnable {
   // other hash algorithms are MD2, MD5, SHA-1 ... see the following link
   // http://java.sun.com/j2se/1.4.1/docs/guide/security/CryptoSpec.html#AppA
 
+  private static final int sendRetry = 3;
 
   // command constants
   private static final String cSCAN = "SCAN";
@@ -105,7 +106,18 @@ public class EDExaminer implements Runnable {
 	cme.print();
 	
 	// send target module
-	sendModule(platform, cme.getName());
+	if (!sendModule(platform, cme.getName())) {
+	  System.out.println("!!!!!!! Module " + cme.getName() + " not sent correctly... moving on");
+
+	  // is this wrong?
+	  if (li.hasNext()) {
+	    cme = (ConfModuleEntry)li.next();
+	  }
+	  else {
+	    cme = null;
+	  }
+	  continue;
+	}
 	
 	// load modules
 	String result = runModule(platform, cme.getName(), cme.getArgs());
@@ -152,32 +164,56 @@ public class EDExaminer implements Runnable {
     }
   }
   
-  private void sendModule(String platform, String module) throws Exception {
-
+  private boolean sendModule(String platform, String module) throws Exception {
+    
+    
     // prefetch from disk so we can compute the hash
     byte modBytes[] = getModBytes(platform, module, true); 
     String modHash = getModHash(modBytes);
-
+    
     System.out.print(cVRFY + " " + module + " " + modHash + "\n");
     writeOut(cVRFY + " " + module + " " + modHash + "\n");
     
     String line = bin.readLine();
     if (line.startsWith(rSendYes)) {
+
       // send module
-      System.out.print(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
-      writeOut(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
-      os.flush();
-      os.write(modBytes, 0, modBytes.length);
-      os.flush();
-      
-      line = bin.readLine();
-      System.out.println(line);
+      int resend = sendRetry;
+
+      while (resend != 0) {
+	System.out.print(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+	writeOut(cSEND + " " + module + " " + modBytes.length + " " + modHash + "\n");
+	os.flush();
+	os.write(modBytes, 0, modBytes.length);
+	os.flush();
+	
+	line = bin.readLine();
+	if (line.startsWith(rReceiveOK)) {
+	  System.out.println(line);
+	  return true;
+	}
+	else if (line.startsWith(rReceiveFailed)) {
+	  System.out.println(line + " retrying send " + resend + " more times");
+	  resend--;
+	  if (resend == 0) 
+	    return false;
+	}
+	else {
+	  throw new Exception ("Invalid return 3xx");
+	}
+      }
+
     }
     else if (!line.startsWith(rSendNo)) {
       throw new Exception ("Invalid return 2xx");
     }
+    return true;
+
   }
-  
+
+
+
+
   private String runModule(String platform, String module, String args) throws Exception {
     if (args != null) {
       writeOut(cLOAD + " " + module + " " + args + "\n");
