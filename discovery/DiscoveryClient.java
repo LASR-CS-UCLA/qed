@@ -19,7 +19,7 @@ import qed.sphere.*;
 public class DiscoveryClient extends EventObject implements Runnable,  RawPacketListener {
     
     // -1 := listen indefinitly
-    private static final int PACKET_COUNT = -1;
+    private int PACKET_COUNT = -1;
     // port packets will be comming from
     private static final String SRCPORT = "4999"; 
     // the specific packets we are looking for
@@ -59,11 +59,11 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 
     public void close() {
 	if(die==false) {
-	die=true;
-
-	pc.close();
-	sn.close();
-}
+	    die=true;
+	    pc.close();
+	    sn.close();
+	    //wl.setMonitor(false);
+	}
     }
     
 
@@ -74,6 +74,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
     public void run() {
 	try {
 	    die = false;
+	    
 	    wl.setMonitor(true);
 	    pc = new SyncPacketCapture();
 	    sn = new SphereNotifier(sphereRenotification);
@@ -86,14 +87,15 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	    
 	    pc.addRawPacketListener(this);
 	    
-	    while(!die) {
-		
-		pc.capture(PACKET_COUNT);
-
-	    }
 	    
-	    System.out.println("Discovery agent closing.");
+	    while(!die) {
+		System.out.println("Capturing " + PACKET_COUNT);
+		pc.capture(PACKET_COUNT);
+	    
+}
+	    
 	    wl.setMonitor(false);
+
 	}
     catch (CaptureDeviceOpenException cdoE) {
       System.out.println("Invalid device name passed to Mognet.");
@@ -373,7 +375,7 @@ class SphereNotifier implements Runnable {
 	    try {
 	    Thread.sleep(notifySphereTimeout);
 	    } catch (Exception e){e.printStackTrace();}
-	    if(dc!=null) dc.rawPacketArrived(null);
+	    if(!die) if(dc!=null) dc.rawPacketArrived(null);
 	}
     }
     

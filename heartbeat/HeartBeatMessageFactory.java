@@ -1,3 +1,5 @@
+package qed.heartbeat;
+
 public class HeartBeatMessageFactory {
     byte[] flags = new byte[2];
     int seqNum;

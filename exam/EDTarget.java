@@ -68,9 +68,10 @@ public class EDTarget implements Runnable {
       thread.start();
       thread.join();
       long endtime = System.currentTimeMillis();
-      java.io.FileOutputStream logOut = new java.io.FileOutputStream("RunLog1", true);
+      /*      java.io.FileOutputStream logOut = new java.io.FileOutputStream("RunLog1", true);
       logOut.write(("TotalRuntime:" + (endtime - begintime) + "-----------------------------\n\n").getBytes());
-      logOut.close();
+      logOut.close();*/
+      System.out.println("** " + (new GregorianCalendar().getTimeInMillis()));
 
       /*
       // delete the files

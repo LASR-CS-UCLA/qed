@@ -1,3 +1,5 @@
+package qed.heartbeat;
+
 import java.security.*;
 import java.security.interfaces.*;
 import java.security.spec.*;
@@ -8,16 +10,21 @@ import java.net.*;
 
 public class HeartBeatServer {
 
-    static final int broadcastPort = 5555;
-    //    static final String broadcastIP = "131.179.192.255";
-    static final String broadcastIP = "131.179.188.255";
+    static int broadcastPort = 5555;
+    static String broadcastIP;
 
     static final int queryPort = 4444;
     static final int queryBufferSize = 2048;
 
     static long heartBeatInterval = 5000;
+    
+    public HeartBeatServer() {
 
-    public static void main(String[] args) {
+
+    }
+
+
+    public void start(String[] args) {
 	InetAddress broadcastAddress = null;
 
 	InetAddress[] added;

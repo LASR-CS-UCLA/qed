@@ -70,9 +70,7 @@ public class SwingInterface extends Interface {
 		  synchronized(sphereMgr) {    
 		      if (e.getClickCount() == 2) {
 			  int index = sphereList.locationToIndex(e.getPoint());
-			  System.out.println("SwingInterface closing DiscoveryClient.");
 			  QEDClient.dc.close();
-			  System.out.println("SwingInterface asking NetworkDevice to join new network.");
 			  (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork((Network) sphereMgr.getLocalSpheres().elementAt(index));
 		      }
 			  if(e.getButton() == MouseEvent.BUTTON3)
@@ -131,7 +129,7 @@ public class SwingInterface extends Interface {
 	
 	mainUI.getContentPane().add(jpanel);
 	mainUI.repaint();
-	mainUI.setVisible(true);
+	//	mainUI.setVisible(true);
 	
     }
 
@@ -225,12 +223,19 @@ public class SwingInterface extends Interface {
                         Vector allSeenSpheres = dm.get();
 			synchronized (sphereList) {
 			    sphereMgr.registerLocalSpheres(allSeenSpheres);
+
+			    /* Auto-join Panoply network */
 			    
-			    //for(int i=0;i<allSeenSpheres.size();i++) 
-			    //out.println(allSeenSpheres.elementAt(i));
-			    //Vector v = new Vector();
-			    //v.add("panoply:MYUUIDGOESHERE"); // fake connection
-			    //dm.set(v);
+			    for(int i=0;i<allSeenSpheres.size();i++) 
+				if ( ((Network) allSeenSpheres.elementAt(i)).networkName().equals("panoply")) {
+				    System.out.println("Found and joining panoply network.");
+				    QEDClient.dc.close();
+				    discoveryThread.join();
+				    (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork( (Network) allSeenSpheres.elementAt(i));
+				    
+				}
+			    /* End of auto-join code */
+
 			    SwingUtilities.invokeLater(new SetSphereListData(sphereList, sphereMgr));
 
 

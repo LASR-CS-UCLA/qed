@@ -1,3 +1,5 @@
+package qed.heartbeat;
+
 import java.net.*;
 
 public class HeartBeatQuery {

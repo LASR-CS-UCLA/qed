@@ -1,6 +1,7 @@
 SUBDIRS =
 
-TARGETS = SphereManager.class \
+TARGETS =  HeartBeatClient.class \
+	   HeartBeatServer.class
 
 
 PROJECT_DIR = ../

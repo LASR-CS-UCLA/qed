@@ -1,6 +1,8 @@
 package qed.network;
 
 import java.io.*;
+import java.util.*;
+import java.net.*;
 
 public class WirelessConfig {
     String iface;
@@ -89,6 +91,7 @@ public class WirelessConfig {
             //(rt.exec("echo /sbin/iwpriv " + iface + " monitor 0 0")).waitFor();
 	    
 	    Thread.sleep(500);
+	    System.out.println("WirelessConfig: Joining network");
 	    (rt.exec(new String[] { "/sbin/iwconfig", 
 				    iface, 
 				    "essid",
@@ -97,19 +100,76 @@ public class WirelessConfig {
 				    (target.managed == true ? "managed" : "ad-hoc"),
 				    "channel",
 				    new String(" " + target.channel)})).waitFor();
+	    System.out.println("** " + (new GregorianCalendar()).getTimeInMillis());
+	    System.out.println("Requesting DHCP address");
 	    getAddress(target);
+	    System.out.println("Creating SA to local gateway");
+	    startIPsec();
 	} catch (Exception ioe) {ioe.printStackTrace();}
      }    
 
+
     public void getAddress(Network target) {
+	InputStream is;
+	BufferedReader br;
+	Process p;
 	String clientapp;
-	clientapp = "/sbin/dhclient.orig";
+	String tmp;
+
+	clientapp = "/sbin/dhclient";
 
 	try {
 	    (rt.exec("rm /var/state/dhcp/dhclient.leases")).waitFor();
- 	    (rt.exec(clientapp + " " + iface)).waitFor();
+	    p = rt.exec(clientapp + " " + iface);
+	    //is = p.getErrorStream();
+	    //br = new BufferedReader(new InputStreamReader(is));
+	    p.waitFor();
+	    /*
+	      System.out.println("DHCP finished"); 
+	    while(br.ready()){
+	    tmp = br.readLine();
+	    System.out.println(tmp);
+	    }*/
+	    
 	    (rt.exec("killall " + clientapp)).waitFor();
     	     } catch (Exception ioe) {ioe.printStackTrace();}
+    }    
+
+
+    public void startIPsec() {
+	InputStream is;
+	BufferedReader br;
+	Process p;
+	String clientapp;
+	String tmp;
+
+	clientapp = "/usr/local/sbin/ipsec";
+
+	try {
+ 	    p = rt.exec(clientapp + " setup --start");
+	    //is = p.getInputStream();
+	    //br = new BufferedReader(new InputStreamReader(is));
+	    p.waitFor();
+	    /*while(br.ready()){
+		tmp = br.readLine();
+		System.out.println(tmp);
+		}*/
+	    p = rt.exec(clientapp + " whack --listen");
+	    p.waitFor();
+	    p = rt.exec(clientapp + " auto --add road");
+	    p.waitFor();
+ 	    p = rt.exec(clientapp + " auto --up road");
+
+	    is = p.getInputStream();
+	    br = new BufferedReader(new InputStreamReader(is));
+	    p.waitFor();
+	    while(br.ready()){
+		tmp = br.readLine();
+		System.out.println(tmp);
+	    }
+
+
+            } catch (Exception ioe) {ioe.printStackTrace();}
     }    
 
     public String getStrength() {
@@ -133,11 +193,43 @@ public class WirelessConfig {
 } catch (Exception e) {e.printStackTrace(); }
 	return tmp;
 }
+ 
+public InetAddress getBroadcastAddr() {
+	InputStream is;
+	BufferedReader br;
+	Process p;
+	InetAddress globalbcast = null;
+	String tmp = new String("unknown");
+
+	try {
+	    String command[] = new String[] {"/sbin/ifconfig",iface};
+	    p = rt.exec(command);
+	    is = p.getInputStream();
+	    br = new BufferedReader(new InputStreamReader(is));
+	    p.waitFor();
+	    while(br.ready()) {
+		tmp = br.readLine();
+		int i = tmp.indexOf("Bcast",0);
+		if(i>=0) {
+		    StringTokenizer st = new StringTokenizer(tmp," :\t");
+		    st.nextToken();
+		    st.nextToken();
+		    st.nextToken();
+		    st.nextToken();
+		    String bcastaddrstr=st.nextToken();
+		    return InetAddress.getByName(bcastaddrstr);
+		}
+	    }
+	    //default to global broadcast
+	    globalbcast = InetAddress.getByName("255.255.255.255");
+	} catch (Exception e) {e.printStackTrace(); }
+	
+	return globalbcast;
+}
     
     public static void main(String args[]) {
 	WirelessConfig wc = new WirelessConfig(args[0]);
-	wc.setESSID(args[1]);
-	wc.setMode(Integer.parseInt(args[2]));
+	System.out.println(wc.getBroadcastAddr());
 	
     }
     

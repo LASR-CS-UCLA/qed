@@ -1,3 +1,5 @@
+package qed.heartbeat;
+
 import java.net.*;
 
 public class HeartBeatMessage {
@@ -171,7 +173,7 @@ public class HeartBeatMessage {
 	    }
 	    try {
 		addresses[i] = 
-		    InetAddress.getByName(IPAddress.toString(address));
+		    InetAddress.getByAddress(null,address);
 	    }
 	    catch(UnknownHostException e) {
 		e.printStackTrace();

@@ -1,3 +1,5 @@
+package qed.heartbeat;
+
 import java.lang.*;
 
 public class HeartBeatClientTimer extends Thread {

@@ -1,3 +1,4 @@
+package qed.heartbeat;
 import java.net.InetAddress;
 
 public class HeartBeatMessageSpec {

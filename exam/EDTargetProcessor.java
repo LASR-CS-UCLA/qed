@@ -124,6 +124,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	}
 	String modName = strTok.nextToken();
 	String modHash = strTok.nextToken();
+	System.out.println("EDTargetProcessor: " + modName);
 		
 	if (moduleExists(modName, modHash)) {
 	  writeOut(EDConsts.rSendNo + " Module Found\n");
