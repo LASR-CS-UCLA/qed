@@ -25,8 +25,8 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     private static final String SRCPORT = "4999"; 
     // the sepcific packets we are looking for
     
-    private static final String FILTER = "udp and ip broadcast and src port " + SRCPORT;
-    //private static final String FILTER = "udp or tcp";
+    //private static final String FILTER = "udp and ip broadcast and src port " + SRCPORT;
+    private static final String FILTER = " ";
     private final String device;
     private Vector listeners;
     private Vector connectedNetworks;
@@ -91,7 +91,8 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
    */
     public void packetArrived(Packet packet) {
     // we know it must be a UDP packet because of the filter.
-	
+    System.out.println("GOT A PACKET!!!");
+    /*	
     UDPPacket udpP = (UDPPacket) packet;
     byte[] data = new byte[udpP.getUDPData().length];
     System.arraycopy( udpP.getUDPData(), 0, data, 0, data.length);
@@ -140,8 +141,10 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     catch (Exception e) {
 	e.printStackTrace();
     }
-
-  }
+*/
+	System.out.println(((EthernetPacket) packet).getProtocol());
+	System.out.println(new String(packet.getData()));  
+}
 
 
 
