@@ -85,7 +85,7 @@ public class EDTargetProcessor implements Runnable {
   public void run() {
     try {
       beginProcess();
-	    socket.close();
+      socket.close();
     }	
     catch (Exception e) {
       e.printStackTrace();
@@ -116,7 +116,6 @@ public class EDTargetProcessor implements Runnable {
       throw new Exception("EDTargetProcessor: netcomm error... expectin SEND");
     }
     
-    System.out.println("Received scan");
     writeOut(rPlatform + " " + platform + "\n");
     
     /*
@@ -126,7 +125,7 @@ public class EDTargetProcessor implements Runnable {
     line = bin.readLine();
     
     while (line != null) {
-      System.out.println("got line: " + line);
+      System.out.println(line);
       strTok = new StringTokenizer(line, " ");
       if (!strTok.hasMoreTokens()) {
 	line = bin.readLine();
@@ -176,7 +175,7 @@ public class EDTargetProcessor implements Runnable {
 	dis.readFully(modBytes);
 
 	if (modHash.equals(getModHash(modBytes))) {
-	  writeOut(rReceiveOK + " Receive OK\n"); 
+	  writeOut(rReceiveOK + " Received Module OK\n"); 
 	  cacheModule(modName, modBytes);
 	} else {
 	  writeOut(rReceiveFailed + " Receive Failed\n");
@@ -202,17 +201,18 @@ public class EDTargetProcessor implements Runnable {
 	m = (EDModule) loadModule(modName, modBytes);
 	
 	// now decide and run
-	System.out.println("Module info: " + m.getInfo());
+	System.out.println("\nModule info: " + m.getInfo() + "\n");
 	
 	// deciding logic/method call/policy lookup goes here
 	boolean acceptmodule = true;
 	String result;
 	
 	if (acceptmodule) {
-	  System.out.println("Module Accepted... running module " + modName);
+	  System.out.println(rModuleAccept + " Request Acepted\n");
 	  writeOut(rModuleAccept + " Request Acepted\n");
 	  result = m.start(is,os,modArgs); // run the module
 	} else {
+	  System.out.println(rModuleDeny + " Request Denied\n");
 	  writeOut(rModuleDeny + " Request Denied\n");
 	  result = "Module has been Denied";
 	}
@@ -370,7 +370,7 @@ public class EDTargetProcessor implements Runnable {
     }	
     
     if (!(modFile.exists() && modFile.canRead())) {
-      System.out.println("EDTargetProcessor: File not in cache or not readable: " + modName);
+      System.out.println("Module " + modName + " does not exist");
       return false;
     }
 
@@ -382,7 +382,7 @@ public class EDTargetProcessor implements Runnable {
       fis.close();
       
       if (!modHash.equals(getModHash(modBytes))) {
-	System.out.println("EDTargetProcessor: File hash does not match hash of " + modName);
+	System.out.println("Module " + modName + " hash mismatch");
 	return false;
       }
     }
@@ -391,7 +391,7 @@ public class EDTargetProcessor implements Runnable {
       return false;
     }
 
-    System.out.println("EDTargetProcessor: File in cache, " + modName + "...");
+    System.out.println("Module " + modName + " in cache");
     return true;
   }
   

@@ -80,6 +80,7 @@ public class EDExaminer implements Runnable {
       writeOut(cSCAN +"\n");
       
       String line = bin.readLine();
+      System.out.println(line);
       
       if ((line == null) || !line.startsWith(rPlatform)) {
 	throw new Exception("Expected code " + rPlatform);
@@ -90,7 +91,6 @@ public class EDExaminer implements Runnable {
       }
       
       String platform = line.substring(4);
-      System.out.println("Platform read " + platform);
       
       ConfPlatformEntry cpe = cpl.findEntry(platform);
       if (cpe == null) {
@@ -107,7 +107,7 @@ public class EDExaminer implements Runnable {
 	
 	// send target module
 	if (!sendModule(platform, cme.getName())) {
-	  System.out.println("!!!!!!! Module " + cme.getName() + " not sent correctly... moving on");
+	  System.out.println("Module " + cme.getName() + " not sent correctly... moving on");
 
 	  // is this wrong?
 	  if (li.hasNext()) {
@@ -121,9 +121,9 @@ public class EDExaminer implements Runnable {
 	
 	// load modules
 	String result = runModule(platform, cme.getName(), cme.getArgs());
+	System.out.println(result);
 	
 	if (result.startsWith(mContinue)) { // continue to next
-	  System.out.println("Module " + cme.getName() + " was run successfully");
 	  if (li.hasNext()) {
 	    cme = (ConfModuleEntry)li.next();
 	  }
@@ -132,8 +132,6 @@ public class EDExaminer implements Runnable {
 	  }
 	}
 	else if (result.startsWith(mExecute)) {
-	  System.out.println("Module " + cme.getName() + " wants to execute " + result);
-	  
 	  StringTokenizer execTok = new StringTokenizer(result);
 	  if (execTok.countTokens() < 2) {
 	    throw new Exception("Module did not return enough parameters for exec");
@@ -223,15 +221,15 @@ public class EDExaminer implements Runnable {
     }
     
     String line = bin.readLine();
+    System.out.println(line);
     String result;
     if (line.startsWith(rModuleAccept)) {
-      System.out.println("Target accepted module!");
+
       byte examModBytes[] = getModBytes(platform, module, false);
       EDModule m = (EDModule) loadModule(module, examModBytes);
       result = m.start(is,os,args);
     }
     else {
-      System.out.println("Target rejected module!");
       result = mError + " Target rejected module!";
     }
     
@@ -337,8 +335,8 @@ public class EDExaminer implements Runnable {
     
     // comment the below out eventually :
     if (Argv.length == 0) {
-	    System.out.println("usage: java EDExaminer ipaddress");
-	    System.exit(-1);
+      System.out.println("usage: java EDExaminer ipaddress");
+      System.exit(-1);
     }
     
     

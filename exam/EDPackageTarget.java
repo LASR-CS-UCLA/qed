@@ -111,7 +111,7 @@ public class EDPackageTarget extends EDModule {
   private String getRemotePackageInfo() throws Exception {
     
     String result = br.readLine();
-    System.out.println("Got from Examiner: " + result);
+    System.out.println(result);
     
     if (!result.startsWith(modID + " " + sendingAll)) {
       writeOut(modID + " Invalid command... expecting package list\n");
@@ -159,7 +159,7 @@ public class EDPackageTarget extends EDModule {
       hm.put(name, new Integer(st.nextToken()));
     }
 
-    System.out.println("Local packages we compare to: " + comparePackage);
+    //    System.out.println("Local packages we compare to: " + comparePackage);
 
     // next get the rpminfo out and do the compare
     String returnResult = "";
@@ -199,6 +199,7 @@ public class EDPackageTarget extends EDModule {
     // get package info from the examiner
     try {
       String response = br.readLine();
+      System.out.println(response);
       if (!response.equals(modID + " " + sendingNames)) {
 	System.out.println(mError + " Invalid command from Examiner ");
 	writeOut(modID + " error getting files "); 
@@ -210,7 +211,7 @@ public class EDPackageTarget extends EDModule {
 
       // now listen for the list of packages
       response = br.readLine();
-      System.out.println(" list of packages: " + response);
+      System.out.println(response);
       if (response.equals(modID + " " + targetUptoDate)) {
 	return mContinue + " local target is uptodate";
       }
@@ -241,7 +242,7 @@ public class EDPackageTarget extends EDModule {
     while (!returnResult.substring(returnResult.length()-1).equals("|")) {
       returnResult += "|" + in.readLine();
     }
-    System.out.println("sending: " + returnResult);
+    //    System.out.println("sending: " + returnResult);
     writeOut(returnResult + "\n");
     in.close();
   }

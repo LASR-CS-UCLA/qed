@@ -87,13 +87,13 @@ public class EDPackageExaminer extends EDModule {
 
       // get response
       String response = br.readLine();
+      System.out.println(response);
       if (response.equals(modID + " " + targetUptoDate)) {
-	System.out.println(mContinue + " Target Packages are up to date");
+	//	System.out.println(mContinue + " Target Packages are up to date");
 	return mContinue + " Target Packages are up to date";
       }
       else {
 	response = br.readLine();
-	System.out.println("Out of date packages... running decontamination for the following packages: " + response);
 	System.out.println(mExecute + " Null " + response);
 	return mExecute + " Null " + response;
       }
@@ -122,6 +122,7 @@ public class EDPackageExaminer extends EDModule {
       response = br.readLine();
       retry--;
     }
+    System.out.println(response);
     //      if (retry == 0) {
     //	System.out.println(mError + " Target error receiving All package info");
     //	return mError + " Target error receiving All package info";
@@ -189,7 +190,7 @@ public class EDPackageExaminer extends EDModule {
       sendPackage += name + " ";
       examHM.put(name, new Integer(st.nextToken()));
     }
-    System.out.println("Sending: " + sendPackage);
+    //    System.out.println("Sending: " + sendPackage);
 
     // now send the names and wait for response
     writeOut(modID + " " + sendingNames + "\n");
@@ -212,7 +213,7 @@ public class EDPackageExaminer extends EDModule {
    * @return String the packages which are outdated on the Target
    */
   private String doCompare(String tpi) {
-    System.out.println("Got following from target: " + tpi);
+    //    System.out.println("Got following from target: " + tpi);
     
     StringTokenizer st = new StringTokenizer(tpi, "| \n");
     String outdatedPackages = "";
@@ -231,7 +232,7 @@ public class EDPackageExaminer extends EDModule {
       }
     }
 
-    System.out.println("Target has these outdated pacakges " + outdatedPackages);
+    //    System.out.println("Target has these outdated pacakges " + outdatedPackages);
     return outdatedPackages;
 
   }
