@@ -1,5 +1,5 @@
 
-// 	$Id: DHCPSocket.java,v 1.1 2003/12/01 22:36:05 kfe Exp $	
+// 	$Id: DHCPSocket.java,v 1.2 2003/12/02 00:42:03 vrama Exp $	
 
 package edu.bucknell.net.JDHCP;
 
@@ -27,6 +27,19 @@ public class DHCPSocket extends DatagramSocket  {
     public DHCPSocket (int inPort) throws SocketException {
 	
 	super(inPort);
+	setSoTimeout(defaultSOTIME_OUT); // set default time out
+    }
+    
+    /** 
+     * Constructor for creating DHCPSocket on a specific port on the local
+     * machine and bound to a specified address. 
+     * @param inPort the port for the application to bind.
+     * @param inAddr the address for the application to bind.
+     */
+
+    public DHCPSocket (int inPort, InetAddress inAddr) throws SocketException {
+	
+	super(inPort,inAddr);
 	setSoTimeout(defaultSOTIME_OUT); // set default time out
     }
     
@@ -86,7 +99,7 @@ public class DHCPSocket extends DatagramSocket  {
 		new DatagramPacket(new byte[PACKET_SIZE], 
 				   PACKET_SIZE);
 	    //gSocket.
-	    receive(incoming); // block on receive for SO_TIMEOUT
+		receive(incoming); // block on receive for SO_TIMEOUT
 
 	    outMessage.internalize(incoming.getData());
 	} catch (java.io.IOException e) {

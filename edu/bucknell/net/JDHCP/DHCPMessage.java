@@ -1,7 +1,7 @@
 /** DHCPMessage Class */
 /* by Jason Goldschmidt and Nick Stone last updated 1999/09/12*/
 
-// $Id: DHCPMessage.java,v 1.1 2003/12/01 22:36:05 kfe Exp $
+// $Id: DHCPMessage.java,v 1.2 2003/12/02 00:42:03 vrama Exp $
 
 package edu.bucknell.net.JDHCP;
 

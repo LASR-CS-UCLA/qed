@@ -1,4 +1,4 @@
-// $Id: DHCPOptions.java,v 1.1 2003/12/01 22:36:05 kfe Exp $
+// $Id: DHCPOptions.java,v 1.2 2003/12/02 00:42:03 vrama Exp $
 
 package edu.bucknell.net.JDHCP;
 
@@ -99,9 +99,25 @@ public class DHCPOptions {
      * @return byte array containing the value for the option
      */
     private byte[] getArrayOption(int length, int position, byte options[]) {
-	byte value[] = new byte[(int) length];
-	for (int i = 0; i < (int) length; i++)
-	    value[i] = options[position + i];
+	/*if(length == (byte) 255)
+		len = 255;
+	else
+		len = (int) length;
+	if(len == 255)
+	{
+		while(true)
+		{
+			byte code = value[position + len];
+			if(code != opcode)
+				break;
+			
+	}
+	else
+	{*/
+		byte value[] = new byte[length];
+		for (int i = 0; i < (int) length; i++)
+	    		value[i] = options[position + i];
+	//}
 	return value;
     }
 
@@ -120,7 +136,28 @@ public class DHCPOptions {
     	while (optionsArray[pos] != (byte) 255) { // until end option
 	    code = optionsArray[pos++];
 	    length = optionsArray[pos++];
-	    value = getArrayOption(length, pos, optionsArray);
+	    /*if(length == (byte) 255)
+	    {
+	    	int len = 255;
+		int total_len = 255;
+		int tpos = pos;
+		while(true)
+		{
+	    		System.out.println(len);
+			byte opcode = optionsArray[tpos + len];
+			if(code != opcode)
+				break;
+			byte b = optionsArray[tpos + len + 1];
+			tpos = tpos + len + 2;
+			len = b < 0 ? 256 + b : b;
+			total_len = total_len + len;
+		}
+	    	System.out.println(total_len);
+	    }*/
+	    int len = length < 0 ? 256 + length : length;
+	    if(code == 90)
+	    	return;
+	    value = getArrayOption(len, pos, optionsArray);
 	    setOption(code, value);
 	    pos += length;	// increment position pointer
 	}
