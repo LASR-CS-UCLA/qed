@@ -72,6 +72,7 @@ public class EDTarget implements Runnable {
       logOut.write(("TotalRuntime:" + (endtime - begintime) + "-----------------------------\n\n").getBytes());
       logOut.close();
 
+      /*
       // delete the files
       java.io.File cd = new java.io.File(EDConsts.cacheDir);
       java.io.File[] allm = cd.listFiles();
@@ -85,7 +86,7 @@ public class EDTarget implements Runnable {
       proc.waitFor();
       System.out.println("OK to run Examiner");
 			  
-
+      */
 
     }
     welcomeSocket.close();

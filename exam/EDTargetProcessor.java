@@ -93,7 +93,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
     StringTokenizer strTok;
     
     line = is.readLine();
-    //    System.out.println(line);
+    System.out.println(line);
     if (!line.startsWith(EDConsts.cSCAN)) {
       throw new Exception("EDTargetProcessor: netcomm error... expectin SEND");
     }
@@ -107,7 +107,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
     line = is.readLine();
     
     while (line != null) {
-      //      System.out.println(line);
+      System.out.println(line);
       strTok = new StringTokenizer(line, " ");
       if (!strTok.hasMoreTokens()) {
 	line = is.readLine();
@@ -161,7 +161,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	  cacheModule(modName, modBytes);
 	} else {
 	  writeOut(EDConsts.rReceiveFailed + " Receive Failed\n");
-	  //	  System.out.println(EDConsts.rReceiveFailed + " Receive Failed");
+	  System.out.println(EDConsts.rReceiveFailed + " Receive Failed");
 	}
 	
       }
@@ -183,7 +183,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	m = (EDModule) loadModule(modName, modBytes);
 	
 	// now decide and run
-	//	System.out.println("\nModule info: " + m.getInfo() + "\n");
+	System.out.println("\nModule info: " + m.getInfo() + "\n");
 	edm.set("\nModule info: " + m.getInfo() + "\n" +
 		"Module args: " + modArgs + "\n\n");
 	notifyListeners();
@@ -196,7 +196,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	
 	String result;
 	if (acceptmodule) {
-	  //	  System.out.println(EDConsts.rModuleAccept + " Request Acepted, running " + modName + ":");
+	  System.out.println(EDConsts.rModuleAccept + " Request Acepted, running " + modName + ":");
 	  writeOut(EDConsts.rModuleAccept + " Request Acepted\n");
 	  long st = System.currentTimeMillis();
 	  result = m.start(is,os,modArgs); // run the module
@@ -204,13 +204,13 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	  logOutput.write((modName + " runtime: " + (fin-st) + "\n").getBytes());
 	  
 	} else {
-	  //	  System.out.println(EDConsts.rModuleDeny + " Request Denied");
+	  System.out.println(EDConsts.rModuleDeny + " Request Denied");
 	  writeOut(EDConsts.rModuleDeny + " Request Denied\n");
 	  result = "Module has been Denied";
 	}
 	
 	// just printing the result from the module for now.
-	//	System.out.println(result);
+	System.out.println(result);
 	long modDone = System.currentTimeMillis();
 	logOutput.write((modName + " loadandrun: " + (modDone-modStart) + "\n").getBytes());
 	modStart = System.currentTimeMillis();
@@ -219,7 +219,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
 	break;
       }
       else {
-	//	System.out.println("Invalid command: " + command);
+	System.out.println("Invalid command: " + command);
 	writeOut(EDConsts.rErrorUnknown + " Invalid Command\n");
       }
       
@@ -300,7 +300,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
     try {
       File cache = new File(EDConsts.cacheDir);
       if (!cache.exists()) {
-	//	System.out.println("Creating cache dir...");
+	System.out.println("Creating cache dir...");
 	cache.mkdir();
       }
       File modFile = new File(EDConsts.cacheDir + "/" + modName + "Target.class");
@@ -367,7 +367,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
     }	
     
     if (!(modFile.exists() && modFile.canRead())) {
-      //      System.out.println("Module " + modName + " does not exist");
+      System.out.println("Module " + modName + " does not exist");
       return false;
     }
 
@@ -379,7 +379,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
       fis.close();
       
       if (!modHash.equals(getModHash(modBytes))) {
-	//	System.out.println("Module " + modName + " hash mismatch");
+	System.out.println("Module " + modName + " hash mismatch");
 	return false;
       }
     }
@@ -388,7 +388,7 @@ public class EDTargetProcessor extends EventObject implements Runnable {
       return false;
     }
 
-    //    System.out.println("Module " + modName + " in cache");
+    System.out.println("Module " + modName + " in cache");
     return true;
   }
 
