@@ -68,6 +68,10 @@ public class Network implements Serializable {
 		return networkname;
 	} 
 
+	public String networkMode() {
+		return managed == false ? "ad-hoc" : "Managed";
+	}
+
 public String toString() {
 	return (new String((networktype==0 ? "panoply" : "802.11") + " : " + networkname + " : channel " + channel + " : managed " + managed ));
     }	

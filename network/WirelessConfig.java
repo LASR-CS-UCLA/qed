@@ -5,15 +5,17 @@ import java.io.*;
 public class WirelessConfig {
     String iface;
     Runtime rt;
-    boolean monitoring = false;
-    public WirelessConfig(String device) {
+    static boolean monitoring = false;
+    
+	public WirelessConfig(String device) {
 	iface = device;
 	rt = Runtime.getRuntime();
     }
     
     public void setESSID(String essid) {
 	try {
-	rt.exec("/sbin/iwconfig " + iface + " essid " + essid);
+	(rt.exec("/sbin/iwconfig " + iface + " essid " + essid)).waitFor();
+	System.out.println("Essid set to "+essid);
 	} catch (Exception ioe){ioe.printStackTrace();}
     }
     
@@ -26,7 +28,9 @@ public class WirelessConfig {
      *******************************************************************/
     public void setMode(int mode) {
 	try {
+	System.out.println("received : "+mode);
 	(rt.exec("/sbin/iwconfig " + iface + " mode " + (mode==1 ? "ad-hoc" : "managed"))).waitFor();
+	System.out.println("Mode set to "+(mode==1 ? "ad-hoc" : "managed"));
 	} catch (Exception ioe){ioe.printStackTrace();}
 
     }
@@ -40,7 +44,6 @@ public class WirelessConfig {
      *******************************************************************/
     public void setMonitor(boolean monitor) {
 	if(monitoring && (monitor==false)) { 
-	    
 	    resetIface();
 	    monitoring = false;
 	}

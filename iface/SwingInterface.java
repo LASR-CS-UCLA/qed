@@ -72,6 +72,19 @@ public class SwingInterface extends Interface {
 			  QEDClient.dc.close();
 			  (new WirelessConfig(QEDClient.getProperty("NetworkDevice"))).joinNetwork((Network) sphereMgr.getLocalSpheres().elementAt(index));
 		      }
+			  if(e.getButton() == MouseEvent.BUTTON3)
+			  {
+			  	int index = sphereList.locationToIndex(e.getPoint());
+				String[] essid = new String[1];
+				String[] mode = new String[1];
+				Network nw = (Network) sphereMgr.getLocalSpheres().elementAt(index);
+				essid[0] = nw.networkName();
+				mode[0] = nw.networkMode();
+				try{
+				NetworkDHCPProbe ndhcp = new NetworkDHCPProbe(QEDClient.getProperty("NetworkDevice"),essid,mode,1);
+				ndhcp.start();
+				} catch (Exception ex) {}
+			  }
 		  }
 	      }
 	      
@@ -133,7 +146,7 @@ public class SwingInterface extends Interface {
 	      else if (s.equals("locals")) {
 		  Vector locals = sphereMgr.getLocalSpheres();
 		  for(int i=0;i<locals.size();i++)
-		      System.out.println((String) locals.elementAt(i));
+		      System.out.println((locals.elementAt(i)).toString());
 		      }
 	      else if (s.equals("threads")) {
 		  
@@ -158,6 +171,10 @@ public class SwingInterface extends Interface {
 		  sphereMgr.clearLocalSpheres();
 		  sphereList.setListData(sphereMgr.getLocalSpheres());
 	      }
+	      
+	      else if (s.equals("rama")) {
+	      out.println("Hello there");
+		  }
 	      
 	 } 
 	  

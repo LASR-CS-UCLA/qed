@@ -76,7 +76,7 @@ public class CommandLineInterface extends Interface implements EventListener {
 		  
 		  Thread[] tarray = new Thread[100];
 		  int numThreads = Thread.enumerate(tarray);
-		  
+		 
 		  for (int i=0; i<numThreads; i++) {
 		      out.println(">>>>> " + tarray[i].toString());
 		  }
