@@ -84,7 +84,6 @@ public class EDPackageExaminer extends EDModule {
 
       // send the info
       sendAllInfo(fileBytes);
-
       // get response
       String response = br.readLine();
       System.out.println(response);
@@ -227,7 +226,7 @@ public class EDPackageExaminer extends EDModule {
       }
       else {
 	if ((new Integer(st.nextToken())).compareTo(examHM.get(pName)) < 0) {
-	  outdatedPackages += pName;
+	  outdatedPackages += pName + " ";
 	}
       }
     }

@@ -87,7 +87,7 @@ public class EDPackageTarget extends EDModule {
       }
 
       // take action
-      return "Packages which need updating are: " + needUpdates;
+      return "--Packages which need updating are: " + needUpdates;
 
     }
     catch (Exception e) {
