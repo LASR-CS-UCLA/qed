@@ -3,8 +3,8 @@ package qed.network;
 
 public class Network {
 
-    int networktype = null; //0 indicates Panoply sphere, 1 indicates legacy 802.11
-    int channel = null;
+    int networktype = 0; //0 indicates Panoply sphere, 1 indicates legacy 802.11
+    int channel = 1;
     String networkname = null;
     
     public Network(int type, String name) {
