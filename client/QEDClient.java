@@ -48,19 +48,8 @@ public class QEDClient implements EventListener {
 
   public static void main(String argv[]) throws Exception
   {
-    if (argv.length < 1) {
-      System.out.println("usage: java EDTarget platform_string");
-      System.exit(-1);
-    }
-
     QEDClient qedc = new QEDClient();
-    // argv is the platform string. see exam.conf ...
-    EDTarget ed = new EDTarget(argv[0]);
-    ed.addListener(qedc);
-    Thread thread = new Thread(ed);
-    thread.start();
-    thread.join();
-    // now just chill and wait for an event
+    qedc.go(argv);
     
   }
 
@@ -100,7 +89,7 @@ public class QEDClient implements EventListener {
     *                     not defined.
     * @return If the property is defined, it's integer value is returned.
     *         If the property is not defined, the value passed
-    *         as defaultValue is returned.
+/*         as defaultValue is returned.
     */
    public static int getIntProperty(String name, int defaultValue) {
       if (props == null) {
@@ -243,14 +232,12 @@ public class QEDClient implements EventListener {
       boolean isEdgeNode = false;
 
       readPropertiesFile(getPropsFilename(args));
-
-      /* look for options */
-      for (int i = 0; i < args.length ; i++) {
-	  
-      }
-
       
-
+      /* look for options */
+      //for (int i = 0; i < args.length ; i++) {
+	  
+      //}
+      
       if (debugLevel > 0) {
          if (Debug.on) {
             Debug.setLevel(debugLevel);
@@ -298,10 +285,13 @@ public class QEDClient implements EventListener {
          }
       }
       */
+
+
+      
    }
 
    /**
-    * Start conductor running.  Calls <code>initialize()</code> to get
+    * Start QED interface running.  Calls <code>initialize()</code> to get
     * everything ready and then calls the Interface code to handle any
     * command-line or graphics interface that might have been requested.
     * @param args The command line arguments given to Conductor.
@@ -321,6 +311,17 @@ public class QEDClient implements EventListener {
       }
 
       Interface.createAndStart();
+
+      QEDClient qedc = new QEDClient();
+      // argv is the platform string. see exam.conf ...
+      EDTarget ed = new EDTarget(getProperty("Distribution"));
+      ed.addListener(qedc);
+      Thread thread = new Thread(ed);
+      try {
+	  thread.start();
+	  thread.join();
+      } catch (InterruptedException ie) {ie.printStackTrace();}
+      // now just chill and wait for an event
    }
 
 
