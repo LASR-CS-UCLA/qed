@@ -15,7 +15,7 @@ public class HeartBeatServer {
     static final int queryPort = 4444;
     static final int queryBufferSize = 2048;
 
-    static final long heartBeatInterval = 5000;
+    static long heartBeatInterval = 5000;
 
     public static void main(String[] args) {
 	InetAddress broadcastAddress = null;
@@ -35,6 +35,8 @@ public class HeartBeatServer {
 	
 	byte[] payload;
 
+	
+	heartBeatInterval = (new Long(args[0])).longValue();
 	factory = new HeartBeatMessageFactory();
 	messageSpec = new HeartBeatMessageSpec();
 	notary = new HeartBeatMessageNotary(loadPrivateKey("keys/rsa"));
