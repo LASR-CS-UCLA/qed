@@ -306,7 +306,8 @@ public Network processPacket(RawPacket packet)
 		    System.arraycopy(frame, 4, destMac, 0, 6);
 		    System.arraycopy(frame, 10, srcMac, 0, 6);
 		    int length=frame[37] & 0xff;
-		    int webenabled=(frame[1] & P80211.FLAG_WEP) >> 6;
+		    int wepenabled=(frame[1] & P80211.FLAG_WEP) >> 6;
+		    String channel = P80211.getTaggedParams(frame,36);
 		    byte[] ssid=new byte[length];
 		    
 		    if(38+length<frame.length)
@@ -318,7 +319,7 @@ public Network processPacket(RawPacket packet)
 		    data[2]=MognetUtils.getHex(destMac);
 		    data[3]=new String(ssid);
 
-		    return (new Network(1,new String((String) data[3] +" : " + (String) data[1] + " : " + webenabled)));
+		    return (new Network(1,new String((String) data[3] +" : " + (String) data[1] + " : " + wepenabled+" : " + channel)));
 		    
 		default:
 		    data[1]=new String();

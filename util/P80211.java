@@ -288,7 +288,7 @@ public class P80211
 		return("\nCurrent address: "+MognetUtils.getHex(currentAddress));
 	}
 
-	private static String getTaggedParams(byte[] frame, int i)
+	public static String getTaggedParams(byte[] frame, int i)
 	{
 		StringBuffer detail=new StringBuffer();
 
