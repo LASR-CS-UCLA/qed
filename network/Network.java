@@ -17,7 +17,7 @@ public class Network implements Serializable {
     boolean wep = false;
     boolean answersdhcp = false;
     long timeseen = 0;
-    InetAddress ipsecgateway = null;
+    InetAddress gateway = null;
     byte []macaddr = new byte[] {0,0,0,0,0,0};
     Vector members = new Vector();
 
@@ -81,8 +81,8 @@ public class Network implements Serializable {
     	wep=haswep;
 	}
 		
-    public void setIPSecGateway(InetAddress gw) {
-	ipsecgateway = gw;
+    public void setGateway(InetAddress gw) {
+	gateway = gw;
     }
    
     public void setDHCP(boolean dhcp) {
@@ -125,7 +125,7 @@ public class Network implements Serializable {
 	sb.append("<network name="+networkname);
 	sb.append(" channel="+channel);
 	sb.append(" managed="+managed);
-	sb.append(" ipsecgw="+ipsecgateway.toString());
+	sb.append(" gw="+gateway.toString());
 	sb.append(" answersdhcp="+answersdhcp);
 	sb.append(">");
 	
@@ -146,9 +146,9 @@ public class Network implements Serializable {
 	
 	if(attr.equals("managed")) managed=(value.equals("true") ? true : false);
 	
-	if(attr.equals("ipsecgw")) 
+	if(attr.equals("gw")) 
 	    try {
-		ipsecgateway=InetAddress.getByName(value);
+		gateway=InetAddress.getByName(value);
 	    } catch (UnknownHostException uhe) {uhe.printStackTrace();}
 
 	if(attr.equals("managed")) answersdhcp=(value.equals("true") ? true : false);
