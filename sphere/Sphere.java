@@ -163,7 +163,10 @@ public class Sphere extends HashMap implements Runnable {
     //notify listeners who have registered to hear a given
     //event
     public void notifyListeners(SphereEvent event) {
-	
+	Enumeration listeners = eventListeners[event.eventtype].elements();
+	while(listeners.hasMoreElements()) {
+	    ((RegisteredListener) listeners.nextElement()).triggerListener(this, event);
+	}
     }
 
     
@@ -262,6 +265,7 @@ class SphereCommMgr extends Thread {
 	}	catch (IOException ioe) {ioe.printStackTrace();}
 	
 	event.handler(localSphere);
+	localSphere.notifyListeners(event);
     }
     
 }
