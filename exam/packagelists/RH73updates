@@ -71,7 +71,6 @@ glibc-common|1046899234|glibc-common-2.2.5-43.i386.rpm
 glibc-debug|1046899933|glibc-debug-2.2.5-43.i686.rpm
 glibc-debug-static|1046899234|glibc-debug-static-2.2.5-43.i386.rpm
 glibc-devel|1046899234|glibc-devel-2.2.5-43.i386.rpm
-glibc-kernheaders|1024415759|glibc-kernheaders-2.4-7.16.i386.rpm
 glibc-profile|1046899234|glibc-profile-2.2.5-43.i386.rpm
 glibc-utils|1046899234|glibc-utils-2.2.5-43.i386.rpm
 gnupg|1053414101|gnupg-1.0.7-7.i386.rpm
@@ -303,6 +302,7 @@ php-odbc|1033049718|php-odbc-4.1.2-7.3.6.i386.rpm
 php-pgsql|1033049718|php-pgsql-4.1.2-7.3.6.i386.rpm
 php-snmp|1033049718|php-snmp-4.1.2-7.3.6.i386.rpm
 pine|1038391032|pine-4.44-7.73.0.i386.rpm
+postfix|1059421968|postfix-1.1.12-0.7.i386.rpm
 postgresql|1040405108|postgresql-7.2.3-5.73.i386.rpm
 postgresql-contrib|1040405108|postgresql-contrib-7.2.3-5.73.i386.rpm
 postgresql-devel|1040405108|postgresql-devel-7.2.3-5.73.i386.rpm
@@ -381,6 +381,7 @@ wordtrans|1030048674|wordtrans-1.1pre8-11.i386.rpm
 wordtrans-kde|1030048674|wordtrans-kde-1.1pre8-11.i386.rpm
 wordtrans-qt|1030048674|wordtrans-qt-1.1pre8-11.i386.rpm
 wordtrans-web|1030048674|wordtrans-web-1.1pre8-11.i386.rpm
+wu-ftpd|1059390873|wu-ftpd-2.6.2-11.73.1.i386.rpm
 xchat|1021958235|xchat-1.8.9-1.73.0.i386.rpm
 xinetd|1052416505|xinetd-2.3.11-1.7x.i386.rpm
 xpdf|1057844987|xpdf-1.00-7.i386.rpm

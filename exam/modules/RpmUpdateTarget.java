@@ -75,7 +75,7 @@ public class RpmUpdateTarget extends EDModule {
 	return EDConsts.mError + " " + "Update module error " + updateResult;
       }
       
-      // delete everything
+     //  delete everything
       File tempdir = new File(EDConsts.tmpRpmDir);
       File[] allfiles = tempdir.listFiles();
       for (int i = 0; i < allfiles.length; ++i) {
@@ -100,7 +100,7 @@ public class RpmUpdateTarget extends EDModule {
   private String doUpdate() {
     try {
       Runtime rt = Runtime.getRuntime();
-      Process proc = rt.exec("rpm -U --quiet --nosignature --nodigest " + EDConsts.tmpRpmDir + "*" );
+      Process proc = rt.exec("rpm -U --quiet --nodigest " + EDConsts.tmpRpmDir + "*" );
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
 	    
       String returnResult =  "";
@@ -111,6 +111,7 @@ public class RpmUpdateTarget extends EDModule {
 	input = in.readLine();
       }
       in.close();
+      System.out.println(returnResult);
       return returnResult;
     }
     catch (Exception e) {
