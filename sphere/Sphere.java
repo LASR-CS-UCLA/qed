@@ -7,13 +7,14 @@ import qed.discovery.*;
 import qed.network.*;
 
 
-public class Sphere implements Runnable {
+public class Sphere extends HashMap implements Runnable {
 
     
     static public int INCOMING_PORT = 1701;
     boolean physical = false; //do we represent a physical area or grouping?
     
     String myname; //local identifier
+    
     //Attribute []attrs; //local attributes--structured XML?
     //Service []svcs; //services we can extend to other spheres
     
@@ -23,7 +24,7 @@ public class Sphere implements Runnable {
     
     //ConnectionGraph
     
-    Sphere spheremgr; //who manages this sphere and sphere security
+    SphereHandle spheremgr; //who manages this sphere and sphere security
     
 
     private DiscoveryServer ds;
