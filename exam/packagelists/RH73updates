@@ -1,3 +1,4 @@
+/home/qed/qed/exam/packagelists/updates/RH73
 Canna|1037164248|Canna-3.5b2-62.7.3.i386.rpm
 Canna-devel|1037164248|Canna-devel-3.5b2-62.7.3.i386.rpm
 Canna-libs|1037164248|Canna-libs-3.5b2-62.7.3.i386.rpm
@@ -57,6 +58,7 @@ fileutils|1042977891|fileutils-4.1-10.1.i386.rpm
 gaim|1030483020|gaim-0.59.1-0.7.3.i386.rpm
 gal|1048128275|gal-0.19.2-3.7x.i386.rpm
 gal-devel|1048128275|gal-devel-0.19.2-3.7x.i386.rpm
+galeon|1058468803|galeon-1.2.11-1.7.3.i386.rpm
 galeon|1032044714|galeon-1.2.6-0.7.3.i386.rpm
 gcc|1031814360|gcc-2.96-113.i386.rpm
 gcc-c++|1031814360|gcc-c++-2.96-113.i386.rpm
@@ -169,13 +171,19 @@ keduca|1040865559|keduca-3.0.5a-0.73.0.i386.rpm
 kernel|1054215227|kernel-2.4.20-18.7.i386.rpm
 kernel|1054211386|kernel-2.4.20-18.7.i586.rpm
 kernel|1054213123|kernel-2.4.20-18.7.i686.rpm
+kernel|1058292396|kernel-2.4.20-19.7.i386.rpm
+kernel|1058291824|kernel-2.4.20-19.7.i686.rpm
 kernel-BOOT|1054215227|kernel-BOOT-2.4.20-18.7.i386.rpm
+kernel-BOOT|1058292396|kernel-BOOT-2.4.20-19.7.i386.rpm
 kernel-bigmem|1054213123|kernel-bigmem-2.4.20-18.7.i686.rpm
+kernel-bigmem|1058291824|kernel-bigmem-2.4.20-19.7.i686.rpm
 kernel-debug|1047643013|kernel-debug-2.4.18-27.7.x.i686.rpm
 kernel-doc|1054215227|kernel-doc-2.4.20-18.7.i386.rpm
+kernel-doc|1058292396|kernel-doc-2.4.20-19.7.i386.rpm
 kernel-smp|1054211386|kernel-smp-2.4.20-18.7.i586.rpm
 kernel-smp|1054213123|kernel-smp-2.4.20-18.7.i686.rpm
 kernel-source|1054215227|kernel-source-2.4.20-18.7.i386.rpm
+kernel-source|1058292396|kernel-source-2.4.20-19.7.i386.rpm
 kfax|1049732130|kfax-3.0.5a-0.73.1.i386.rpm
 kfile-pdf|1049732130|kfile-pdf-3.0.5a-0.73.1.i386.rpm
 kfile-png|1049732130|kfile-png-3.0.5a-0.73.1.i386.rpm
