@@ -8,7 +8,7 @@ import java.net.*;
 
 
 public class SphereHandle implements Serializable{
-    protected Network net;  
+    Network net;  
     protected Socket sock;
     public SphereHandle(Sphere caller) {
 	net = caller.getNetwork();
@@ -23,9 +23,8 @@ public class SphereHandle implements Serializable{
 	    sock = new Socket(net.getGateway(), Sphere.EXT_INCOMING_PORT);
 	    ObjectOutputStream oos = new ObjectOutputStream(sock.getOutputStream());
 	    oos.writeObject(new SphereJoinEvent(s.getHandle()));
-
-
-
+	    oos.flush();
+	    
 	} catch (Exception e) {e.printStackTrace();}
     }
     
