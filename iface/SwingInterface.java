@@ -45,15 +45,20 @@ import javax.swing.event.*;
 import qed.*;
 import qed.client.*;
 import qed.discovery.*;
+import qed.sphere.*;
 
-public class SwingInterface extends Interface implements EventListener {
+
+public class SwingInterface extends Interface {
     protected BufferedReader in;
     protected PrintStream out;
     protected JFrame mainUI;
     protected JTabbedPane jtabs;
+    protected SphereManager sphereMgr = new SphereManager();
+    protected JList sphereList;
     
   public SwingInterface() {
       this(System.in, System.out);
+      sphereList = new JList(sphereMgr.getLocalSpheres());
    }
 
    public SwingInterface(InputStream in, PrintStream out) {
@@ -65,6 +70,7 @@ public class SwingInterface extends Interface implements EventListener {
 
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
+
       QEDClient.dc.addDiscoveryListener(this);
       Thread discoveryThread = new Thread(QEDClient.dc);
       discoveryThread.start();
@@ -77,10 +83,14 @@ public class SwingInterface extends Interface implements EventListener {
 	mainUI.setSize(300,500);
 	jpanel.setLayout(new BorderLayout());
 	jtabs.setOpaque(true);
-	createTab();
-	createTab();
-	jpanel.add("Center",jtabs);
+	
 
+	JScrollPane scrollPane = new JScrollPane();
+	scrollPane.getViewport().setView(sphereList);
+
+	createTab("Spheres", scrollPane);
+	jpanel.add("Center",jtabs);
+	
 	mainUI.getContentPane().add(jpanel);
 	mainUI.repaint();
 	mainUI.setVisible(true);
@@ -89,13 +99,22 @@ public class SwingInterface extends Interface implements EventListener {
 
     protected Interface runInterface() {
       setupThread(Thread.currentThread());
+      setupMainUI();
       try {
 	  while(true) {
 	      out.print("QED-Client> ");
 	      out.flush();
+	      while(!in.ready()) {
+		  Thread.sleep(1000);
+	      }
 	      String s = in.readLine();
-	      if (s.equals("shutdown")) System.exit(0);
+	      if (s.equals("shutdown") || s.equals("quit") ) System.exit(0);
 	      
+	      else if (s.equals("locals")) {
+		  Vector locals = sphereMgr.getLocalSpheres();
+		  for(int i=0;i<locals.size();i++)
+		      System.out.println((String) locals.elementAt(i));
+		      }
 	      else if (s.equals("threads")) {
 		  
 		  Thread[] tarray = new Thread[100];
@@ -112,23 +131,16 @@ public class SwingInterface extends Interface implements EventListener {
     }
     public void handleDiscoveryEvent(DiscoveryMessage dm)
         {
-                try {
+	    try {
                         Vector allSeenSpheres = dm.get();
-                        //
-                        // Update local info about what networks are available
-                        // currently.
-                        //
-                        for (int i = 0; i < allSeenSpheres.size(); i++) {
-                            out.println("QEDClient available network: " +                                                                                
-                                               allSeenSpheres.elementAt(i));
-                        }
-                        //
-                        // Set which networks we are connected to... probably get this
-                        // from some local information somewhere
-                        //
-                        Vector v = new Vector();
-                        v.add("panapoly:MYUUIDGOESHERE"); // fake connection
-                        dm.set(v);
+			sphereMgr.registerLocalSpheres(allSeenSpheres);
+			
+			for(int i=0;i<allSeenSpheres.size();i++) 
+			    out.println(allSeenSpheres.elementAt(i));
+                        //Vector v = new Vector();
+                        //v.add("panoply:MYUUIDGOESHERE"); // fake connection
+                        //dm.set(v);
+			sphereList.setListData(sphereMgr.getLocalSpheres());
                 }
                 catch (Exception e) {
                         e.printStackTrace();
@@ -136,38 +148,14 @@ public class SwingInterface extends Interface implements EventListener {
         }
 
 
-public void createTab() {
-    JLabel label = null;
-    switch (jtabs.getTabCount()%4) {
-      case 0:
-        label = new JLabel("Tab #" + jtabs.getTabCount(), 
-          null, SwingConstants.CENTER);
-        break;
-      case 1: 
-        label = new JLabel("Tab #" + jtabs.getTabCount(), 
-          null, SwingConstants.CENTER);
-        break;
-      case 2: 
-        label = new JLabel("Tab #" + jtabs.getTabCount(), 
-          null, SwingConstants.CENTER);
-        break;
-      case 3: 
-        label = new JLabel("Tab #" + jtabs.getTabCount(), 
-          null, SwingConstants.CENTER);
-        break;
-    }
-    label.setVerticalTextPosition(SwingConstants.BOTTOM);
-    label.setHorizontalTextPosition(SwingConstants.CENTER);
-    label.setOpaque(true);
-    label.setBackground(Color.white);
-    jtabs.addTab("Tab #" + jtabs.getTabCount(), 
-      null, label);
+public void createTab(String title, Component obj) {
+    jtabs.addTab(title, obj);
     jtabs.setBackgroundAt(jtabs.getTabCount()-1, 
       new Color(245,232,219));
     jtabs.setForegroundAt(jtabs.getTabCount()-1, 
       new Color(7,58,141));
     jtabs.setSelectedIndex(jtabs.getTabCount()-1);
-    //setStatus(jtabs.getSelectedIndex());
+
   }
 
 }

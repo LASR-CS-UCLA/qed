@@ -34,7 +34,11 @@
 
 package qed.iface;
 
+import java.util.*;
+
 import qed.*; 
+import qed.discovery.*;
+
 
 /**
  * The Interface class allows an extension module to provide an interface for 
@@ -45,10 +49,10 @@ import qed.*;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
-public class Interface {
+public class Interface implements EventListener {
 
    /**
     * Creates a new interface of the class specified in the properties
@@ -87,5 +91,9 @@ public class Interface {
     protected Interface runInterface() {
     return this;
     }
+	
+    public void handleDiscoveryEvent(DiscoveryMessage dm) {
+          //placeholder
+}
 
 }

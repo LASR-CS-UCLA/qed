@@ -6,10 +6,12 @@ import java.util.Hashtable;
 import java.util.Set;
 import java.util.Date;
 import java.util.EventObject;
+
 import net.sourceforge.jpcap.net.*;
 import net.sourceforge.jpcap.capture.*;
+
 import qed.client.QEDClient;
-import qed.iface.CommandLineInterface;
+import qed.iface.*;
 
 /**
  * The Discovery Client listens for spheres and tells the panapoly
@@ -89,8 +91,8 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     // we know it must be a UDP packet because of the filter.
 	
     UDPPacket udpP = (UDPPacket) packet;
-    byte[] data = new byte[udpP.getUDPData().length -20];
-    System.arraycopy( udpP.getUDPData(), 20, data, 0, data.length);
+    byte[] data = new byte[udpP.getUDPData().length];
+    System.arraycopy( udpP.getUDPData(), 0, data, 0, data.length);
     //System.out.println("");
     //System.out.println("Packet: " + udpP.toColoredString(true));
     //System.out.println("Data: " + new String(data) + ".");
@@ -110,7 +112,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     }
     else if ( !connectedNetworks.contains(sphere) &&
 	      (t - ((Long) spheres.get(sphere)).longValue() >= sphereRenotification))  {
-	System.out.println("\nSeen the same network... > than " + sphereRenotification + " mili-seconds... notifying listerns");
+	//	System.out.println("\nSeenDD the same network... > than " + sphereRenotification + " mili-seconds... notifying listerns");
 	spheres.put(sphere,l);
 	disMsg.set(new Vector(justSpheres));
 	notifyListeners();
@@ -136,11 +138,6 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
     catch (Exception e) {
 	e.printStackTrace();
     }
-    
-
-
-		 System.out.print(".");
-    
   }
 
 
@@ -215,10 +212,9 @@ public class DiscoveryClient extends EventObject implements Runnable,  PacketLis
    */
   public void notifyListeners() {
     for (int i = 0; i < listeners.size(); i++) {
-			 CommandLineInterface q = (CommandLineInterface) listeners.elementAt(i);
+			 Interface q = (Interface) listeners.elementAt(i);
 			//QEDClient q = (QEDClient) listeners.elementAt(i);
 			q.handleDiscoveryEvent(disMsg);
-			System.out.println("Sending DiscvoeryMessage");
     }
   }
 
