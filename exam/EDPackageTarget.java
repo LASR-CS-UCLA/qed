@@ -85,12 +85,13 @@ public class EDPackageTarget extends EDModule {
     try {
       if (needUpdates.equals("")) {
 	System.out.println(modID + " " + targetUptoDate);
-	writeOut(modID + " " + targetUptoDate);
+	writeOut(modID + " " + targetUptoDate + "\n");
 	os.flush();
       }
       else {
 	System.out.println(modID + " " + targetOutofDate + " " + needUpdates);
-	writeOut(modID + " " + targetOutofDate + " " + needUpdates);
+	writeOut(modID + " " + targetOutofDate + "\n");
+	writeOut(needUpdates + "\n");
 	os.flush();
       }
     }
