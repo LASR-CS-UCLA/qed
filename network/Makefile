@@ -7,18 +7,20 @@ SUBDIRS =
 
 TARGETS = WirelessConfig.class \
 	  Network.class \
-	  NetworkDHCPProbe.class lib 
+	  NetworkDHCPProbe.class
 
 PROJECT_DIR = ../
+
+all:: jni lib
 
 jni: NetworkDHCPProbe.h
 
 NetworkDHCPProbe.h :
-	$(JNI) $(JNIFLAGS) NetworkDHCPProbe
+	$(JNI) $(JNFLAGS) NetworkDHCPProbe
 
-lib: libhwaddr.so
+lib: ${PROJECT_DIR}/libhwaddr.so
 
 libhwaddr.so: NetworkDHCPProbe.c NetworkDHCPProbe.h
-	$(CC) $(CCOPT) NetworkDHCPProbe.c -o /usr/lib/libhwaddr.so
+	$(CC) $(CCOPT) NetworkDHCPProbe.c -o ${PROJECT_DIR}/libhwaddr.so
 
 include $(PROJECT_DIR)/Build.in

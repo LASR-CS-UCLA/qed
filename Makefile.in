@@ -2,7 +2,7 @@ include $(PROJECT_DIR)/config.in
 
 all:: local
 	@for dir in $(SUBDIRS) $(BUILD_ONLY_SUBDIRS); do \
-	   (cd $$dir && make all) || exit 1;             \
+	   (cd $$dir && make all) || exit 1;        \
 	done
 
 local:: $(TARGETS)
