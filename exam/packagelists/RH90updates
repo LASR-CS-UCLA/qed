@@ -3,6 +3,9 @@ LPRng|1049917686|LPRng-3.8.19-3.1.i386.rpm
 balsa|1048487198|balsa-2.0.6-2.i386.rpm
 bash|1049893356|bash-2.05b-20.1.i386.rpm
 bash-doc|1049893356|bash-doc-2.05b-20.1.i386.rpm
+cdda2wav|1059996491|cdda2wav-2.0-11.9.1.i386.rpm
+cdrecord|1059996491|cdrecord-2.0-11.9.1.i386.rpm
+cdrecord-devel|1059996491|cdrecord-devel-2.0-11.9.1.i386.rpm
 cups|1053037703|cups-1.1.17-13.3.i386.rpm
 cups-devel|1053037703|cups-devel-1.1.17-13.3.i386.rpm
 cups-libs|1053037703|cups-libs-1.1.17-13.3.i386.rpm
@@ -13,6 +16,7 @@ ethereal|1056376523|ethereal-0.9.13-1.90.1.i386.rpm
 ethereal-gnome|1056376523|ethereal-gnome-0.9.13-1.90.1.i386.rpm
 evolution|1048098711|evolution-1.2.2-5.i386.rpm
 foomatic|1053512510|foomatic-2.0.2-15.1.i386.rpm
+gdm|1060792385|gdm-2.4.1.3-5.1.i386.rpm
 ghostscript|1053254955|ghostscript-7.05-32.1.i386.rpm
 ghostscript-devel|1053254955|ghostscript-devel-7.05-32.1.i386.rpm
 glibc|1049758185|glibc-2.3.2-27.9.i686.rpm
@@ -42,6 +46,7 @@ krb5-libs|1049165580|krb5-libs-1.2.7-14.i386.rpm
 krb5-server|1049165580|krb5-server-1.2.7-14.i386.rpm
 krb5-workstation|1049165580|krb5-workstation-1.2.7-14.i386.rpm
 lv|1051534318|lv-4.49.4-9.9.1.i386.rpm
+mkisofs|1059996491|mkisofs-2.0-11.9.1.i386.rpm
 mod_ssl|1053440546|mod_ssl-2.0.40-21.3.i386.rpm
 mutt|1048126797|mutt-1.4.1-1.i386.rpm
 mysql|1051723941|mysql-3.23.56-1.9.i386.rpm
@@ -60,6 +65,7 @@ openssl-devel|1048105070|openssl-devel-0.9.7a-5.i386.rpm
 openssl-perl|1048105070|openssl-perl-0.9.7a-5.i386.rpm
 openssl096|1048106437|openssl096-0.9.6-17.i386.rpm
 openssl096b|1048104441|openssl096b-0.9.6b-6.i386.rpm
+pam_smb|1060975561|pam_smb-1.1.6-9.9.i386.rpm
 php|1056919095|php-4.2.2-17.2.i386.rpm
 php-devel|1056919095|php-devel-4.2.2-17.2.i386.rpm
 php-imap|1056919095|php-imap-4.2.2-17.2.i386.rpm
@@ -82,13 +88,13 @@ samba|1049604424|samba-2.2.7a-8.9.0.i386.rpm
 samba-client|1049604424|samba-client-2.2.7a-8.9.0.i386.rpm
 samba-common|1049604424|samba-common-2.2.7a-8.9.0.i386.rpm
 samba-swat|1049604424|samba-swat-2.2.7a-8.9.0.i386.rpm
-sendmail|1048690569|sendmail-8.12.8-5.90.i386.rpm
-sendmail-cf|1048690569|sendmail-cf-8.12.8-5.90.i386.rpm
-sendmail-devel|1048690569|sendmail-devel-8.12.8-5.90.i386.rpm
-sendmail-doc|1048690569|sendmail-doc-8.12.8-5.90.i386.rpm
+sendmail|1061899369|sendmail-8.12.8-6.90.i386.rpm
+sendmail-cf|1061899369|sendmail-cf-8.12.8-6.90.i386.rpm
+sendmail-devel|1061899369|sendmail-devel-8.12.8-6.90.i386.rpm
+sendmail-doc|1061899369|sendmail-doc-8.12.8-6.90.i386.rpm
 squirrelmail|1048507023|squirrelmail-1.2.11-1.noarch.rpm
 tcpdump|1052833480|tcpdump-3.7.2-1.9.1.i386.rpm
-unzip|1055451152|unzip-5.50-14.i386.rpm
+unzip|1059742304|unzip-5.50-33.i386.rpm
 up2date|1060342604|up2date-3.1.23.1-5.i386.rpm
 up2date-gnome|1060342604|up2date-gnome-3.1.23.1-5.i386.rpm
 vsftpd|1046460096|vsftpd-1.1.3-8.i386.rpm

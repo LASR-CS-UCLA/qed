@@ -66,6 +66,7 @@ gcc-g77|1031814360|gcc-g77-2.96-113.i386.rpm
 gcc-java|1031814360|gcc-java-2.96-113.i386.rpm
 gcc-objc|1031814360|gcc-objc-2.96-113.i386.rpm
 gdb|1020808279|gdb-5.2-2.i386.rpm
+gdm|1060793537|gdm-2.2.3.1-23.i386.rpm
 ggv|1033170042|ggv-1.0.2-5.1.i386.rpm
 ghostscript|1053432211|ghostscript-6.52-9.5.i386.rpm
 glibc|1046899933|glibc-2.2.5-43.i686.rpm
@@ -79,6 +80,8 @@ gnupg|1053414101|gnupg-1.0.7-7.i386.rpm
 gv|1032906947|gv-3.5.8-18.7x.i386.rpm
 hanterm-xf|1054687356|hanterm-xf-2.0.5-5.7.4.i386.rpm
 hwdata|1033070117|hwdata-0.14.1-1.noarch.rpm
+iptables|1060078646|iptables-1.2.8-8.72.3.i386.rpm
+iptables-ipv6|1060078646|iptables-ipv6-1.2.8-8.72.3.i386.rpm
 kaboodle|1040905300|kaboodle-3.0.5a-0.73.0.i386.rpm
 kamera|1049732130|kamera-3.0.5a-0.73.1.i386.rpm
 karm|1040904913|karm-3.0.5a-0.73.0.i386.rpm
@@ -293,6 +296,7 @@ openssl095a|1048107135|openssl095a-0.9.5a-20.7.i386.rpm
 openssl096|1048106721|openssl096-0.9.6-16.7.i386.rpm
 pam|1044583976|pam-0.75-46.7.3.i386.rpm
 pam-devel|1044583976|pam-devel-0.75-46.7.3.i386.rpm
+pam_smb|1060975230|pam_smb-1.1.6-9.7.i386.rpm
 perl-Digest-MD5|1020706535|perl-Digest-MD5-2.20-1.i386.rpm
 php|1033049718|php-4.1.2-7.3.6.i386.rpm
 php-devel|1033049718|php-devel-4.1.2-7.3.6.i386.rpm
@@ -366,7 +370,7 @@ tkinter2|1043980434|tkinter2-2.2.2-11.7.3.i386.rpm
 ucd-snmp|1023264833|ucd-snmp-4.2.5-7.73.0.i386.rpm
 ucd-snmp-devel|1023264833|ucd-snmp-devel-4.2.5-7.73.0.i386.rpm
 ucd-snmp-utils|1023264833|ucd-snmp-utils-4.2.5-7.73.0.i386.rpm
-unzip|1055449911|unzip-5.50-11.i386.rpm
+unzip|1059742146|unzip-5.50-31.i386.rpm
 up2date|1034113018|up2date-2.8.39-1.7.3.i386.rpm
 up2date-gnome|1034113018|up2date-gnome-2.8.39-1.7.3.i386.rpm
 util-linux|1024929023|util-linux-2.11n-12.7.3.i386.rpm
