@@ -245,7 +245,7 @@ public class EDPackageTarget extends EDModule {
   private void sendPackageInfo(String packages) throws Exception {
       Runtime rt = Runtime.getRuntime();
       System.out.println("collection package information with command: " + "rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
-      Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}|");
+      Process proc = rt.exec("rpm -q " + packages + " --queryformat %{NAME}|%{BUILDTIME}\n");
       //    BufferedReader in = new BufferedReader(new InputStreamReader(in_bufs));
       BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
       writeOut(EDConsts.modID + " " + EDConsts.gotNamesOK + "\n");
@@ -258,18 +258,13 @@ public class EDPackageTarget extends EDModule {
     // deal with
 
     System.out.println("!!!Collected package info... sending to examiner!!!");
-    String returnResult;
+    String returnResult = "";
+    String tmpstr = in.readLine();
     while(true) {
-	returnResult = in.readLine();
-	System.out.println("First line: " + returnResult);
-	//    while (!returnResult.substring(returnResult.length()-1).equals("|") && in.ready()) {
-	//String tempone = "|" + in.readLine();
-	//	System.out.println(tempone);
-	//	returnResult += tempone;
-	//	returnResult += "|" + in.readLine();
-	
-	if(returnResult.indexOf("zzzzzzzzzzzzzzz")>=0) break;
-	
+	if(tmpstr == null) break;
+	String tempone = tmpstr +"|";
+	returnResult += tempone;
+	tmpstr = in.readLine();
     }
     
     System.out.println("sending: " + returnResult + "\n");
