@@ -1,5 +1,6 @@
 
-import java.net.Socket;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 /**
  *
@@ -21,9 +22,9 @@ public abstract class EDModule {
     /**
      * This will start the module code.
      *
-     * @return int -1:=rejected, 0:=error, 1:=done
+     * @return String is the module specific return information
      */
-    public abstract int start(Socket s);
+    public abstract String start(InputStream is, OutputStream os);
     
     
     /**

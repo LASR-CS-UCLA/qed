@@ -1,6 +1,7 @@
 
-import java.io.*;
-import java.net.*;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.IOException;
 
 /**
  * This is the Client version of the NullModule. It sends a 1 to the
@@ -8,24 +9,22 @@ import java.net.*;
  */
 public class EDNullClientModule extends EDModule {
 
-    Socket _socket;
-
-    public int start(Socket s) {
-	_socket = s;
+    public String start(InputStream is, OutputStream os) {
 	try {
-	    DataOutputStream outbuf = new DataOutputStream(_socket.getOutputStream());
-	    outbuf.writeBytes("1\n");
+	    byte[] b = new byte[1];
+	    b[0] = 0x01;
+	    os.write(b);
 	}
 	catch (IOException e) {
 	    e.printStackTrace();
-	    System.out.println("EDNullServerModule: error writing to socket");
-	    return 0;
+	    System.out.println("EDNullClientModule: error writing to socket");
+	    return "EDNullClientModule: error writing to socket";
 	}
-	return 1;
+	return "EDNullClientModule: sent 0x01 sucessfully";
     }	
 
     public String getInfo() {
-	return "This is the NullClientModule. It simple returnes a '1' to the Server.";
+	return "This is the NullClientModule. It simple returnes a 0x01 to the Server.";
     }
 
 

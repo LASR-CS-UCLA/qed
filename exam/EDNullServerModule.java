@@ -1,6 +1,7 @@
 
-import java.io.*;
-import java.net.*;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.IOException;
 
 /**
  * This is the Server version of the NullModule. It listens for a -1,
@@ -9,25 +10,26 @@ import java.net.*;
  */
 public class EDNullServerModule extends EDModule {
 
-    Socket _socket;
-
-    public int start(Socket s) {
-	_socket = s;
+    public String start(InputStream is, OutputStream os) {
 	String result;
+	byte[] b = new byte[1];
+	b[0] = 0x00;
 	try {
-	    BufferedReader inbuf = new BufferedReader(new InputStreamReader(_socket.getInputStream()));
-	    result = inbuf.readLine();
+	    is.read(b);
 	}
 	catch (IOException e) {
 	    e.printStackTrace();
 	    System.out.println("EDNullServerModule: error reading from socket");
-	    return 0;
+	    return "EDNullServerModule: error reading from socket";
 	}
-	return Integer.parseInt(result);
+	if (b[0] == 0x01) {
+	    return "EDNullServerModule: Received 0x01 from Client";
+	}
+	return "EDNullServerModule: error... invalud response from Client";
     }	
 
     public String getInfo() {
-	return "This is the NullServerModule. It expects a -1, 0, or 1 form the client.";
+	return "This is the NullServerModule. It expects a 0x01 form the client.";
     }
 
 
