@@ -115,7 +115,7 @@ public class EDPackageTarget extends EDModule {
     int readBytes = 0;
     while (readBytes < size) {
       readBytes += is.read(dataBytes,readBytes,size-readBytes);
-      System.out.println(readBytes);    
+      //      System.out.println(readBytes);    
     }
 
     writeOut(EDConsts.modID + " " + EDConsts.gotAllOK + "\n");
@@ -153,22 +153,34 @@ public class EDPackageTarget extends EDModule {
       st.nextToken();
     }
 
+    FileOutputStream fs = new FileOutputStream("packages");
+    fs.write(comparePackage.getBytes());
+    fs.close();
+
     //System.out.println("Local packages we compare to: " + comparePackage);
 
     // next get the rpminfo out and do the compare
     String returnResult = "";
     Runtime rt = Runtime.getRuntime();
     Process proc = rt.exec("rpm -q " + comparePackage + " --queryformat %{NAME}\\n%{BUILDTIME}\\n");
-    BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
     String pName;
-    proc.waitFor();
+    BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream()));
+    //    Thread.sleep(4000);
+    //    System.out.println("WAiting for rpm command to finish");
+    //    proc.waitFor();
+    //    System.out.println("Rpm command done");
     while ((pName = in.readLine()) != null) {
+      //      System.out.println("looking at output: " + pName);
       if (!pName.startsWith("package ")) {
-	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
+	String hah = in.readLine();
+	//	System.out.println("2ooking at output- " + hah);
+	if ((new Integer(hah)).compareTo(hm.get(pName)) < 0) {
+	//	if ((new Integer(in.readLine())).compareTo(hm.get(pName)) < 0) {
 	  returnResult += pName + " ";
 	}
       }
     }
+
     in.close();
 
     return returnResult;
