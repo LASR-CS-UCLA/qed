@@ -13,7 +13,7 @@ public class Sphere implements Runnable {
     Sphere parents[];  //my parents
     Sphere peers[];    //other spheres with whom I have an active relationship
     
-    ConnectionGraph
+    //ConnectionGraph
     
     Sphere spheremgr; //who manages this sphere and sphere security
     
@@ -50,12 +50,13 @@ public class Sphere implements Runnable {
 	//identify other local spheres
 	//register with other spheres as appropriate
 	//wait for incoming connections
-	
-	
-	
-	
     }
 
+    public void run() {
+
+
+
+    }
 
     public static void main(String args[]) { //boot strap a sphere
 
