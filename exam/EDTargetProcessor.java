@@ -251,7 +251,6 @@ public class EDTargetProcessor extends EventObject implements Runnable {
    * @param modName is the name of the module we wish to load
    * @returns byte[] the raw bytes from the file
    */
-  
   private byte[] getModBytes(String modName) throws Exception {
     
     // first read in the file
