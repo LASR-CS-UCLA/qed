@@ -170,7 +170,7 @@ public class EDTargetProcessor implements Runnable {
 	byte modBytes[] = new byte[modSize];
 	int gotBytes = 0;
 	while (gotBytes < modSize) { // readFully
-	  gotBytes = is.read(modBytes,gotBytes,modSize-gotBytes);
+	  gotBytes += is.read(modBytes,gotBytes,modSize-gotBytes);
 	}
 
 	if (modHash.equals(getModHash(modBytes))) {
@@ -275,7 +275,7 @@ public class EDTargetProcessor implements Runnable {
     // first read in the file
     File modFile;
     try {
-      modFile = new File(cacheDir + "/" + modName + "Target.class");
+      modFile = new File(cacheDir + modName + "Target.class");
     }
     catch (NullPointerException e) {
       e.printStackTrace();
@@ -303,9 +303,13 @@ public class EDTargetProcessor implements Runnable {
    * @throws Exception if something is wrong
    */
   private void cacheModule(String modName, byte[] modBytes) throws Exception {
-    File modFile;
     try {
-      modFile = new File(cacheDir + "/" + modName + "Target.class");
+      File cache = new File(cacheDir);
+      if (!cache.exists()) {
+	System.out.println("Creating cache dir...");
+	cache.mkdir();
+      }
+      File modFile = new File(cacheDir + "/" + modName + "Target.class");
       FileOutputStream outStream = new FileOutputStream(modFile);
       outStream.write(modBytes);
       outStream.close();
