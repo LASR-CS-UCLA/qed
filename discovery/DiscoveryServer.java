@@ -60,8 +60,8 @@ public class DiscoveryServer implements Runnable  {
 	oos.writeObject(localnet);
 	
       while (!_die) {
-
-	  //System.out.println(panoplyBeacon);
+	
+	//System.out.println(new String(baos.toByteArray()));
 	  ds.send(new DatagramPacket(baos.toByteArray(),
 				     panoplyBeacon.length(),
 				     InetAddress.getByName(DESTHOST),
