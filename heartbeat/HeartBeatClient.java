@@ -13,7 +13,7 @@ public class HeartBeatClient {
 
     //    static final String broadcastIP = "131.179.192.255";
 
-    static final long timeout = 3000;
+    static final long timeout = 15000;
 
     public static void main(String[] args) {
 	System.out.println("Starting Main");
