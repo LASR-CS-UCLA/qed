@@ -53,6 +53,7 @@ public class DiscoveryClient extends EventObject implements Runnable,  RawPacket
 	connectedNetworks = new Vector();
 	listeners = new Vector();
 	wl = new WirelessConfig(device);
+	P80211.initHash();
   }
 
 
