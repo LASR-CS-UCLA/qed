@@ -10,27 +10,28 @@ import java.io.IOException;
 public class EDNullTarget extends EDModule {
 
 
-    public String start(InputStream is, OutputStream os, String args) {
-	try {
-	    byte b[] = new byte[1];
-	    b[0] = 0x01;
-	    //	    Thread.sleep(1000);
-	    os.write(b,0,1);
-	    os.flush();
-	}
-	catch (Exception e) {
-	    e.printStackTrace();
-	    System.out.println("EDNullTargetModule: error writing to stream");
-	    return "MERR error writing to stream";
-	}
-	return "CONT sent 0x01 sucessfully";
-    }	
+  public String start(InputStream is, OutputStream os, String args) {
+    try {
+      String s = new String("1\n");
 
-    public String getInfo() {
-	return "This is the NullTargetModule. It simple returnes a sucessful";
+      //	    Thread.sleep(1000);
+      os.write(s.getBytes());
+      os.flush();
+
     }
+    catch (Exception e) {
+      e.printStackTrace();
+      System.out.println("EDNullTargetModule: error writing to stream");
+      return "MERR error writing to stream";
+    }
+    return "CONT sent 1 sucessfully";
+  }	
+  
+  public String getInfo() {
+    return "This is the NullTargetModule. It simple returnes a sucessful";
+  }
 
-
+  
 
 }
 
