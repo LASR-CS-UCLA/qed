@@ -51,11 +51,13 @@ public class Sphere extends HashMap implements Runnable {
     //a new sphere is joining us
     public void addParent(SphereHandle parent) { 
 	parents.add(parent);
+	System.out.println("Adding parent.");
     } 
 
     //a new sphere is joining us
     public void addChild(SphereHandle child) { 
 	children.add(child);
+	System.out.println("Adding child.");
     } 
     
     //we're joining another sphere
