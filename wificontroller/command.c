@@ -91,7 +91,8 @@ void commandLoop(int sockfd) {
     
     /* get the command */
     n = recvfrom(sockfd, command, 1, 0, &panoplyClient, &pcSize);
-
+	
+    
     printf("-- Got command %c --\n", command[0]);
     
     /* do some error checking */
@@ -109,7 +110,6 @@ void commandLoop(int sockfd) {
       printf("No data recieved from socket!\n");
       continue;
     }
-    
     /* interpret the command */
     switch(command[0]) {
     case 's':
