@@ -1,13 +1,12 @@
 /** DHCPMessage Class */
 /* by Jason Goldschmidt and Nick Stone last updated 1999/09/12*/
 
-// $Id: DHCPMessage.java,v 1.5 2003/12/03 04:10:22 vrama Exp $
+// $Id: DHCPMessage.java,v 1.6 2003/12/03 04:11:23 vrama Exp $
 
 package edu.bucknell.net.JDHCP;
 
 import java.net.*;
 import java.io.*;
-import edu.bucknell.net.JDHCP.*;
 
 /**
  * This class represents a DHCP Message.
