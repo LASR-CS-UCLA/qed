@@ -47,7 +47,7 @@ public class RpmUpdateTarget extends EDModule {
       String line = br.readLine();
       while (!line.startsWith(doneSending)) {
 	StringTokenizer st = new StringTokenizer(line);
-	if(!st.nextToken().startsWith(sendingFile) || st.countTokens() < 3) {
+	if(!line.startsWith(sendingFile) || st.countTokens() < 3) {
 	  System.out.println("Error in file sending protocol");
 	  continue;
 	}

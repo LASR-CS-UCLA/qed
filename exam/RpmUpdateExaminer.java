@@ -45,7 +45,7 @@ public class RpmUpdateExaminer extends EDModule {
 
     // begin the send process
     while (argsST.hasMoreTokens()) {
-      sendRPM(argsST.nextToken());
+      sendRPM("packagelists/updates/RH73/" +argsST.nextToken());
     }
 
 
