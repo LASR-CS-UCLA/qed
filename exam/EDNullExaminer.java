@@ -14,17 +14,18 @@ public class EDNullExaminer extends EDModule {
 	byte[] b = new byte[1];
 	b[0] = 0x00;
 	try {
+	    System.out.println("Module waiting for response");
 	    is.read(b);
 	}
 	catch (IOException e) {
 	    e.printStackTrace();
 	    System.out.println("EDNullExaminerModule: error reading from socket");
-	    return "EDNullExaminerModule: error reading from socket";
+	    return "MERR error reading from stream";
 	}
 	if (b[0] == 0x01) {
-	    return "EDNullExaminerModule: Received 0x01 from Target";
+	    return "SUCS Received 0x01 from Target";
 	}
-	return "EDNullExaminerModule: error... invalud response from Target";
+	return "FAIL error... invalud response from Target";
     }	
 
     public String getInfo() {

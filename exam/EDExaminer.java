@@ -14,6 +14,7 @@ public class EDExaminer implements Runnable {
 
     private static final int EDTARGETPORT = 15001;
     private static final String CONFNAME = "exam.conf";
+    private static final String modDir = "modules/";
 
     // command constants
     private static final String SCAN = "SCAN";
@@ -22,11 +23,17 @@ public class EDExaminer implements Runnable {
     private static final String LOAD = "LOAD";
     private static final String QUIT = "QUIT";
 
+    // module return constants
+    private static final String SUCS = "SUCS";
+    private static final String FAIL = "FAIL";
+    private static final String MERR = "MERR";
+
     // response constants
     private static final String PLTF = "100"; // platform
     private static final String YSND = "200"; // yes send
     private static final String NSND = "201"; // no send
     private static final String RXOK = "300"; // recieve ok
+    private static final String ACPT = "400"; // accept module
     private static final String DENY = "401"; // deny module
     private static final String ERRV = "900"; // error during verify parse
     private static final String ERRS = "901"; // error during send parse 1
@@ -89,7 +96,7 @@ public class EDExaminer implements Runnable {
 		System.out.print(VRFY + " " + cme.module + " 9999\n");
 		writeOut(VRFY + " " + cme.module + " 9999\n"); // replace 9999 with module hash (size?)
 		
-		byte modBytes[] = loadModule("modules/" + platform + "/ED" + cme.module + "Target.class"); // prefetch from disk
+		byte modBytes[] = getModBytes(platform, cme.module, true); // prefetch from disk
 		
 		line = bin.readLine();
 		if (line.startsWith(YSND)) {
@@ -108,16 +115,32 @@ public class EDExaminer implements Runnable {
 		}
 		// load module
 		writeOut(LOAD + " " + cme.module + "\n");
-		
-
-		// next load module on examiner
-		// then execute module
-		// then find return code... if failed, load fail module
-		// else continue to next
-		
-
 
 		
+		line = bin.readLine();
+		String result;
+		if (line.startsWith(ACPT)) {
+		    System.out.println("Target accepted module!");
+		    byte examModBytes[] = getModBytes(platform, cme.module, false);
+		    EDModule m = (EDModule) loadModule(cme.module, examModBytes);
+		    result = m.start(is,os);
+		}
+		else {
+		    System.out.println("Target rejected module!");
+		    result = MERR + " Target rejected module!";
+		}
+
+		if (result.equals(FAIL)) { // do decontamination stuff
+		    System.out.println("The decontamination would be run here");
+		}
+		else if (result.equals(SUCS)) {
+		    System.out.println("Module " + cme.module + " was run successfully");
+		} else { // other error
+		    System.out.println(result);
+		}
+
+		
+
 	    }
 	    
 	    writeOut(QUIT + "\n");
@@ -127,6 +150,7 @@ public class EDExaminer implements Runnable {
 	    e.printStackTrace();
 	}
     }
+
 
     
     /**
@@ -142,17 +166,64 @@ public class EDExaminer implements Runnable {
 	os.write(s.getBytes());
     }
     
-    
-    private byte[] loadModule(String fileName) throws Exception {
-	System.out.println(fileName);
-	File classFile = new File(fileName);
-	
-	int length = (int) classFile.length();
-	FileInputStream inStream = new FileInputStream(classFile);
-	byte[] classBytes = new byte[length];
-	inStream.read(classBytes);
-	return classBytes;
+
+
+
+    /**
+     * This gets the bytes from a module stored on the local disk
+     *
+     * @param platform the module platform
+     * @param modName the module name
+     * @param target true means get the target mod, ow get the examiner mod
+     *
+     * @return byte[] the raw module bytes
+     */
+    private byte[] getModBytes(String platform, String modName, boolean target) throws Exception {
+	// first read in the file
+	File modFile;
+	try {
+	    if (target) {
+		modFile = new File(modDir + platform + "/ED" + modName + "Target.class");
+	    } else {
+		modFile = new File(modDir + platform + "/ED" + modName + "Examiner.class");
+	    }
+	}
+	catch (NullPointerException e) {
+	    e.printStackTrace();
+	    System.out.println("EDExaminer: Invalid path name: " + modDir + platform + "/ED" + modName);
+	    throw new FileNotFoundException("EDTargetProcessor: Somethings wrong. Class was in the cache, but has disappeared");
+	}
+
+	int length = (int) modFile.length();
+	FileInputStream inStream = new FileInputStream(modFile);
+	byte[] modBytes = new byte[length];
+	inStream.read(modBytes);
+	inStream.close();
+	return modBytes;
     }
+
+
+
+
+    /**
+     * This loads the module using the bytes as a parameter
+     *
+     * @param modName is the name of the class
+     *
+     * @return Object a new instance the EDTargetModule
+     */
+    private Object loadModule(String modName, byte[] modBytes) throws Exception {
+	// instnatiate the module
+	ModuleLoader ml = new ModuleLoader(modBytes);
+	return ml.loadModule("ED" + modName + "Examiner");
+    }
+
+
+
+
+
+
+    
     
     public static void main(String Argv[]) throws Exception {
 

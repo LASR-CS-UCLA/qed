@@ -41,11 +41,17 @@ public class EDTargetProcessor implements Runnable {
     private static final String LOAD = "LOAD";
     private static final String QUIT = "QUIT";
 
+    // module return constants
+    private static final String SUCS = "SUCS";
+    private static final String FAIL = "FAIL";
+    private static final String MERR = "MERR";
+
     // response constants
     private static final String PLTF = "100"; // platform
     private static final String YSND = "200"; // yes send
     private static final String NSND = "201"; // no send
     private static final String RXOK = "300"; // recieve ok
+    private static final String ACPT = "400"; // accept module
     private static final String DENY = "401"; // deny module
     private static final String ERRV = "900"; // error during verify parse
     private static final String ERRS = "901"; // error during send parse 1
@@ -85,9 +91,9 @@ public class EDTargetProcessor implements Runnable {
      * @throws Exception if something goes wrong
      */
     private void beginProcess() throws Exception {
-	
-	EDModule m;
 
+	EDModule m;
+	
 	/*
 	 * 0 & 0.5 get initialization and send platform name
 	 */
@@ -161,6 +167,8 @@ public class EDTargetProcessor implements Runnable {
 		is.read(modBytes,0,modSize);
 		System.out.println("'" + new String(modBytes) + "'");
 		writeOut(RXOK + " Receive OK\n"); // Really?
+
+		cacheModule(modName, modBytes);
 		
 	    }
 	    else if (command.equals(LOAD)) {
@@ -172,8 +180,28 @@ public class EDTargetProcessor implements Runnable {
 		System.out.println("Received load");
 		
 		String modName = strTok.nextToken();
-			
-		writeOut(DENY + " Request Denied\n");
+		byte[] modBytes = getModBytes(modName);
+		m = (EDModule) loadModule(modName, modBytes);
+
+		// now decide and run
+		System.out.println(m.getInfo());
+
+		// deciding logic/method call/policy lookup goes here
+		boolean acceptmodule = true;
+		String result;
+
+		if (acceptmodule) {
+		    System.out.println("Module Accepted... running module " + modName);
+		    writeOut(ACPT + " Request Acepted\n");
+		    result = m.start(is,os); // run the module
+		} else {
+		    writeOut(DENY + " Request Denied\n");
+		    result = "Module has been Denied";
+		}
+		
+		// just printing the result from the module for now.
+		System.out.println(result);
+
 	    }
 	    else if (command.startsWith(QUIT)) {
 		System.out.println("Received quit");
@@ -188,35 +216,6 @@ public class EDTargetProcessor implements Runnable {
 	    
 	}
 	
-	/*
-	  boolean acceptModule = true; 	// just accept it for now
-	    String moduleSucess;
-	    if (!acceptModule) {
-		System.out.println("EDTargetProcessor: not accepting module");
-		oneByte[0] = 0x0A;
-		os.write(oneByte);
-		moduleSucess = "0";
-	    }
-	    else {
-		System.out.println("EDTargetProcessor: accepting module and running...");
-		oneByte[0] = 0x0B;
-		os.write(oneByte);
-		moduleSucess = m.start(is,os);
-	    }
-	    
-
-	    /*
-	     * 7 & 8
-	    is.read(oneByte);
-	    if (oneByte[0] != 0x04 || oneByte[0] != 0x0C) {
-		throw new Exception("EDTargetProcessor: netcomm error... expectin 0x0C or 0x04");
-	    }
-	    System.out.println("EDTargetPRocessor: module return code: " + moduleSucess);
-
-	}
-*/
-
-	//	socket.close();
     }
     
 
@@ -237,86 +236,70 @@ public class EDTargetProcessor implements Runnable {
 
 
     /**
-     * This loads the module from the local cache directory and
-     * returns an instance of it
+     * This loads the module using the bytes as a parameter
      *
-     * @param className is the name of the class
+     * @param modName is the name of the class
      *
      * @return Object a new instance the EDTargetModule
      */
-    private Object loadLocalModule(String className) throws Exception {
+    private Object loadModule(String modName, byte[] modBytes) throws Exception {
+	// instnatiate the module
+	ModuleLoader ml = new ModuleLoader(modBytes);
+	return ml.loadModule("ED" + modName + "Target");
+    }
+
+
+    /**
+     * This reads a cached module from disk.
+     *
+     * @param modName is the name of the module we wish to load
+     * @returns byte[] the raw bytes from the file
+     */
+
+    private byte[] getModBytes(String modName) throws Exception {
 
 	// first read in the file
-	File classFile;
+	File modFile;
 	try {
-	    classFile = new File(cacheDir + "ED" + className + "Target.class");
+	    modFile = new File(cacheDir + "ED" + modName + "Target.class");
 	}
 	catch (NullPointerException e) {
 	    e.printStackTrace();
-	    System.out.println("EDTargetProcessor: Invalid path name: " + cacheDir + className);
+	    System.out.println("EDTargetProcessor: Invalid path name: " + cacheDir + modName);
 	    throw new FileNotFoundException("EDTargetProcessor: Somethings wrong. Class was in the cache, but has disappeared");
 	}
 
-	int length = (int) classFile.length();
-	FileInputStream inStream = new FileInputStream(classFile);
-	byte[] classBytes = new byte[length];
-	inStream.read(classBytes);
-	
-	// now instnatiate the module
-	ModuleLoader ml = new ModuleLoader(classBytes);
-	return ml.loadModule(className);
-
+	int length = (int) modFile.length();
+	FileInputStream inStream = new FileInputStream(modFile);
+	byte[] modBytes = new byte[length];
+	inStream.read(modBytes);
+	inStream.close();
+	return modBytes;
     }
+
 
 
     /**
      * This loads the module from the Examiner, stores it, and returns
      * an instace of it
      *
-     * @param className is the name of the class
+     * @param modName is the name of the class
+     * @param modBytes is the data
      *
-     * @return Object a new instance of the EDTargetModule
+     * @throws Exception if something is wrong
      */
-    private Object loadRemoteModule(String className) throws Exception {
-
-	/*
-	 * The protocol is:
-	 * 1 byte 0x08
-	 * 4 bytes size
-	 * rawbytes from class
-	 *
-	 */
-	byte[] oneByte = new byte[1];
-	is.read(oneByte);
-	if (oneByte[0] != 0x08) {
-	    throw new Exception("EDTargetProcessor: netcomm error... expectin 0x08");
-	}
-
-	// read the file size from the socket
-	int size = (new DataInputStream(is)).readInt();
-
-
-
-	byte[] classBytes = new byte[size];
-	is.read(classBytes);
-
-	// Save the class to the cache dir
-	File classFile;
+    private void cacheModule(String modName, byte[] modBytes) throws Exception {
+	File modFile;
 	try {
-	    classFile = new File(cacheDir + "ED" + className + "Target.class");
-	    FileOutputStream outStream = new FileOutputStream(classFile);
-	    outStream.write(classBytes);
+	    modFile = new File(cacheDir + "ED" + modName + "Target.class");
+	    FileOutputStream outStream = new FileOutputStream(modFile);
+	    outStream.write(modBytes);
 	    outStream.close();
 	}
 	catch (NullPointerException e) {
 	    e.printStackTrace();
-	    System.out.println("EDTargetProcessor: Cannot store file "  + cacheDir + className + ".class in cache...");
+	    System.out.println("EDTargetProcessor: Cannot store file "  + cacheDir + modName + ".class in cache...");
 	}
-	
-	// now instantiate the module
-	ModuleLoader ml = new ModuleLoader(classBytes);
-	return ml.loadModule(className);
-
     }
 
 

@@ -9,22 +9,24 @@ import java.io.IOException;
  */
 public class EDNullTarget extends EDModule {
 
+
     public String start(InputStream is, OutputStream os) {
 	try {
 	    byte[] b = new byte[1];
 	    b[0] = 0x01;
 	    os.write(b);
+	    os.flush();
 	}
 	catch (IOException e) {
 	    e.printStackTrace();
-	    System.out.println("EDNullTargetModule: error writing to socket");
-	    return "EDNullTargetModule: error writing to socket";
+	    System.out.println("EDNullTargetModule: error writing to stream");
+	    return "MERR error writing to stream";
 	}
-	return "EDNullTargetModule: sent 0x01 sucessfully";
+	return "SUCS sent 0x01 sucessfully";
     }	
 
     public String getInfo() {
-	return "This is the NullTargetModule. It simple returnes a 0x01 to the Examiner.";
+	return "This is the NullTargetModule. It simple returnes a sucessful";
     }
 
 
