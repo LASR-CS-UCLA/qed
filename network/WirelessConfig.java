@@ -53,15 +53,17 @@ public class WirelessConfig {
     public void resetIface() {
 	System.out.println("resetting interface.");	
              try {
-	    rt.exec("/sbin/iwpriv " + iface + " 0 0");
- 	    //rt.exec("/etc/rc.d/init.d/pcmcia restart");
+	    rt.exec("/usr/bin/killall qedhopper");
+            rt.exec("/sbin/iwpriv " + iface + " monitor 0 0");
+ 	    rt.exec("/sbin/iwpriv " + iface + " card_reset");
 	} catch (Exception ioe){ioe.printStackTrace();}
 
     }
     
     public void monitorIface() {
 	try {
-	    rt.exec("/sbin/iwpriv " + iface + " 2 2");
+	    rt.exec("/sbin/iwpriv " + iface + " monitor 2 2");
+	    rt.exec("/sbin/qedhopper " + iface + " -n 400");
 	} catch (Exception ioe){ioe.printStackTrace();}
     }
     
